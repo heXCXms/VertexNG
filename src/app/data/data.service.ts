@@ -1,215 +1,186 @@
-import { Injectable } from '@angular/core';
-import { DEPARTMENTS, IPageableData, IProductData, IUserData, ROLES } from './data';
+import {Injectable} from '@angular/core';
+import {queryOptions} from '@tanstack/angular-query-experimental';
+import {DEPARTMENTS, IPageableData, IUserData, ROLES} from './data';
 
 export interface IDataRequestOptions {
   page: number;
   pageSize: number;
-  sortField?: string;
+  sortField?: keyof IUserData;
   sortOrder?: 'asc' | 'desc';
-  filters?: Record<string, unknown>;
   search?: string;
 }
 
-export interface IDataOption {
-  label: string;
-  value: string;
-}
+export type IUserPage = IPageableData<IUserData>;
+
+const USER_COUNT = 500;
+const DEFAULT_DELAY_MS = 250;
+const SEARCH_DELAY_MS = 150;
+
+const FIRST_NAMES = [
+  'James', 'Mary', 'John', 'Patricia', 'Robert', 'Jennifer', 'Michael', 'Linda',
+  'William', 'Elizabeth', 'David', 'Barbara', 'Richard', 'Susan', 'Joseph', 'Jessica'
+] as const;
+
+const LAST_NAMES = [
+  'Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis',
+  'Rodriguez', 'Martinez', 'Hernandez', 'Lopez', 'Gonzalez', 'Wilson', 'Anderson'
+] as const;
+
+const USER_STATUSES = ['active', 'inactive', 'pending'] as const;
+
+export const userQueryKeys = {
+  all: ['users'] as const,
+  list: (options: IDataRequestOptions) => [...userQueryKeys.all, 'list', options] as const,
+  search: (query: string, limit: number) => [...userQueryKeys.all, 'search', query.trim().toLowerCase(), limit] as const
+};
 
 @Injectable({
   providedIn: 'root'
 })
 export class DataService {
-  private readonly users = this.generateUsers(500);
-  private readonly products = this.generateProducts(300);
+  private readonly users = createUsers(USER_COUNT);
 
-  private readonly firstNames = [
-    'James', 'Mary', 'John', 'Patricia', 'Robert', 'Jennifer', 'Michael', 'Linda',
-    'William', 'Elizabeth', 'David', 'Barbara', 'Richard', 'Susan', 'Joseph', 'Jessica'
-  ];
-
-  private readonly lastNames = [
-    'Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis',
-    'Rodriguez', 'Martinez', 'Hernandez', 'Lopez', 'Gonzalez', 'Wilson', 'Anderson'
-  ];
-
-  private readonly productNames = [
-    'Wireless Headphones', 'Smart Watch', 'Laptop Stand', 'USB-C Hub', 'Mechanical Keyboard',
-    'Gaming Mouse', 'Monitor Arm', 'Webcam HD', 'Desk Lamp', 'Ergonomic Chair'
-  ];
-
-  private readonly categories = [
-    'Electronics', 'Clothing', 'Books', 'Home & Garden', 'Sports', 'Toys', 'Beauty'
-  ];
-
-  async getUsers(options: IDataRequestOptions): Promise<IPageableData<IUserData>> {
-    return this.delay(this.getPageableData(this.users, options), 300);
+  usersQueryOptions(options: IDataRequestOptions) {
+    return queryOptions({
+      queryKey: userQueryKeys.list(normalizeRequestOptions(options)),
+      queryFn: () => this.getUsers(options),
+      staleTime: 5 * 60_000
+    });
   }
 
-  async getProducts(options: IDataRequestOptions): Promise<IPageableData<IProductData>> {
-    return this.delay(this.getPageableData(this.products, options), 300);
+  userSearchQueryOptions(query: string, limit = 10) {
+    const search = normalizeSearch(query);
+
+    return queryOptions({
+      queryKey: userQueryKeys.search(search, limit),
+      queryFn: () => this.searchUsers(search, limit),
+      enabled: search.length > 0,
+      initialData: [] as IUserData[],
+      staleTime: 30_000
+    });
+  }
+
+  async getUsers(options: IDataRequestOptions): Promise<IUserPage> {
+    return delay(pageUsers(this.users, normalizeRequestOptions(options)), DEFAULT_DELAY_MS);
   }
 
   async searchUsers(query: string, limit = 10): Promise<IUserData[]> {
-    const search = query.trim().toLowerCase();
+    const search = normalizeSearch(query);
 
     if (!search) {
       return [];
     }
 
-    const results = this.users
-      .filter(user =>
-        user.firstName.toLowerCase().includes(search) ||
-        user.lastName.toLowerCase().includes(search) ||
-        user.email.toLowerCase().includes(search)
-      )
-      .slice(0, limit);
+    return delay(
+      this.users
+        .filter(user => userMatchesSearch(user, search))
+        .slice(0, limit),
+      SEARCH_DELAY_MS
+    );
+  }
+}
 
-    return this.delay(results, 150);
+function normalizeRequestOptions(options: IDataRequestOptions): IDataRequestOptions {
+  return {
+    page: Math.max(1, options.page),
+    pageSize: Math.max(1, options.pageSize),
+    sortField: options.sortField,
+    sortOrder: options.sortOrder ?? 'asc',
+    search: normalizeSearch(options.search ?? '')
+  };
+}
+
+function pageUsers(users: IUserData[], options: IDataRequestOptions): IUserPage {
+  let rows = [...users];
+
+  if (options.search) {
+    rows = rows.filter(user => userMatchesSearch(user, options.search!));
   }
 
-  async searchProducts(query: string, limit = 10): Promise<IProductData[]> {
-    const search = query.trim().toLowerCase();
-
-    if (!search) {
-      return [];
-    }
-
-    const results = this.products
-      .filter(product =>
-        product.name.toLowerCase().includes(search) ||
-        product.sku.toLowerCase().includes(search)
-      )
-      .slice(0, limit);
-
-    return this.delay(results, 150);
+  if (options.sortField) {
+    rows.sort((a, b) => compareValues(a[options.sortField!], b[options.sortField!], options.sortOrder));
   }
 
-  async getDepartments(): Promise<string[]> {
-    return this.delay([...DEPARTMENTS], 100);
+  const totalRecords = rows.length;
+  const totalPages = Math.ceil(totalRecords / options.pageSize);
+  const startIndex = (options.page - 1) * options.pageSize;
+
+  return {
+    items: rows.slice(startIndex, startIndex + options.pageSize),
+    totalRecords,
+    totalPages,
+    currentPage: options.page,
+    pageSize: options.pageSize
+  };
+}
+
+function userMatchesSearch(user: IUserData, query: string): boolean {
+  return [
+    user.firstName,
+    user.lastName,
+    user.email,
+    user.department,
+    user.role,
+    user.status
+  ].some(value => value.toLowerCase().includes(query));
+}
+
+function compareValues(a: unknown, b: unknown, sortOrder: 'asc' | 'desc' = 'asc'): number {
+  const direction = sortOrder === 'asc' ? 1 : -1;
+
+  if (a == null && b == null) return 0;
+  if (a == null) return -1 * direction;
+  if (b == null) return 1 * direction;
+
+  if (a instanceof Date && b instanceof Date) {
+    return (a.getTime() - b.getTime()) * direction;
   }
 
-  async getRoles(): Promise<string[]> {
-    return this.delay([...ROLES], 100);
+  if (typeof a === 'number' && typeof b === 'number') {
+    return (a - b) * direction;
   }
 
-  async getStatuses(): Promise<IDataOption[]> {
-    return this.delay([
-      {label: 'Active', value: 'active'},
-      {label: 'Inactive', value: 'inactive'},
-      {label: 'Pending', value: 'pending'}
-    ], 100);
-  }
+  return String(a).localeCompare(String(b)) * direction;
+}
 
-  private getPageableData<T extends object>(data: T[], options: IDataRequestOptions): IPageableData<T> {
-    let filteredData = [...data];
-
-    if (options.search?.trim()) {
-      const searchLower = options.search.toLowerCase();
-      filteredData = filteredData.filter(item =>
-        JSON.stringify(item).toLowerCase().includes(searchLower)
-      );
-    }
-
-    if (options.sortField) {
-      filteredData.sort((a, b) =>
-        this.compareValues(this.getFieldValue(a, options.sortField!), this.getFieldValue(b, options.sortField!), options.sortOrder)
-      );
-    }
-
-    const totalRecords = filteredData.length;
-    const totalPages = Math.ceil(totalRecords / options.pageSize);
-    const startIndex = (options.page - 1) * options.pageSize;
+function createUsers(count: number): IUserData[] {
+  return Array.from({length: count}, (_, index) => {
+    const firstName = randomItem(FIRST_NAMES);
+    const lastName = randomItem(LAST_NAMES);
+    const id = `usr-${String(index + 1).padStart(4, '0')}`;
 
     return {
-      items: filteredData.slice(startIndex, startIndex + options.pageSize),
-      totalRecords,
-      totalPages,
-      currentPage: options.page,
-      pageSize: options.pageSize
+      id,
+      firstName,
+      lastName,
+      email: `${firstName.toLowerCase()}.${lastName.toLowerCase()}${index + 1}@company.com`,
+      phone: `+1 (${randomInt(200, 999)}) ${randomInt(100, 999)}-${randomInt(1000, 9999)}`,
+      department: randomItem(DEPARTMENTS),
+      role: randomItem(ROLES),
+      status: randomItem(USER_STATUSES),
+      joinDate: randomDate(new Date(2018, 0, 1), new Date()),
+      salary: randomInt(30000, 150000),
+      avatar: `https://i.pravatar.cc/150?u=${id}`
     };
-  }
+  });
+}
 
-  private compareValues(a: unknown, b: unknown, sortOrder: 'asc' | 'desc' = 'asc'): number {
-    const direction = sortOrder === 'asc' ? 1 : -1;
+function normalizeSearch(value: string): string {
+  return value.trim().toLowerCase();
+}
 
-    if (a == null && b == null) return 0;
-    if (a == null) return -1 * direction;
-    if (b == null) return 1 * direction;
+function delay<T>(value: T, ms: number): Promise<T> {
+  return new Promise(resolve => setTimeout(() => resolve(value), ms));
+}
 
-    if (a instanceof Date && b instanceof Date) {
-      return (a.getTime() - b.getTime()) * direction;
-    }
+function randomInt(min: number, max: number): number {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
 
-    if (typeof a === 'number' && typeof b === 'number') {
-      return (a - b) * direction;
-    }
+function randomItem<T>(array: readonly T[]): T {
+  return array[Math.floor(Math.random() * array.length)];
+}
 
-    return String(a).localeCompare(String(b)) * direction;
-  }
-
-  private getFieldValue<T extends object>(item: T, field: string): unknown {
-    return (item as Record<string, unknown>)[field];
-  }
-
-  private delay<T>(value: T, ms: number): Promise<T> {
-    return new Promise(resolve => {
-      setTimeout(() => resolve(value), ms);
-    });
-  }
-
-  private randomInt(min: number, max: number): number {
-    return Math.floor(Math.random() * (max - min + 1)) + min;
-  }
-
-  private randomFloat(min: number, max: number): number {
-    return Number((Math.random() * (max - min) + min).toFixed(2));
-  }
-
-  private randomElement<T>(array: readonly T[]): T {
-    return array[Math.floor(Math.random() * array.length)];
-  }
-
-  private randomDate(start: Date, end: Date): Date {
-    return new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));
-  }
-
-  private generateId(): string {
-    return Math.random().toString(36).substring(2, 11);
-  }
-
-  private generateUsers(count: number): IUserData[] {
-    return Array.from({length: count}, () => {
-      const firstName = this.randomElement(this.firstNames);
-      const lastName = this.randomElement(this.lastNames);
-
-      return {
-        id: this.generateId(),
-        firstName,
-        lastName,
-        email: `${firstName.toLowerCase()}.${lastName.toLowerCase()}@company.com`,
-        phone: `+1 (${this.randomInt(200, 999)}) ${this.randomInt(100, 999)}-${this.randomInt(1000, 9999)}`,
-        department: this.randomElement(DEPARTMENTS),
-        role: this.randomElement(ROLES),
-        status: this.randomElement(['active', 'inactive', 'pending'] as const),
-        joinDate: this.randomDate(new Date(2018, 0, 1), new Date()),
-        salary: this.randomInt(30000, 150000),
-        avatar: `https://i.pravatar.cc/150?u=${this.generateId()}`
-      };
-    });
-  }
-
-  private generateProducts(count: number): IProductData[] {
-    return Array.from({length: count}, () => ({
-      id: this.generateId(),
-      name: `${this.randomElement(this.productNames)} ${this.randomElement(['Pro', 'Plus', 'Max', 'Lite', ''])}`.trim(),
-      category: this.randomElement(this.categories),
-      price: this.randomFloat(9.99, 999.99),
-      stock: this.randomInt(0, 500),
-      sku: `${String.fromCharCode(65 + this.randomInt(0, 25))}${String.fromCharCode(65 + this.randomInt(0, 25))}-${this.randomInt(10000, 99999)}`,
-      description: 'High-quality product with premium features.',
-      status: this.randomElement(['available', 'out-of-stock', 'discontinued'] as const),
-      createdAt: this.randomDate(new Date(2020, 0, 1), new Date()),
-      rating: this.randomFloat(1, 5)
-    }));
-  }
+function randomDate(start: Date, end: Date): Date {
+  return new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));
 }

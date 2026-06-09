@@ -152,14 +152,10 @@ export class AllComponent {
   selectedUser = signal<IUserData | null>(null);
   selectedUsers = signal<IUserData[]>([]);
   private readonly userSearchTerm = signal('');
-  private readonly userSuggestionsQuery = injectQuery(() => ({
-    queryKey: ['users', 'search', this.userSearchTerm()],
-    queryFn: () => this.dataService.searchUsers(this.userSearchTerm(), 10),
-    enabled: this.userSearchTerm().trim().length > 0,
-    initialData: [] as IUserData[],
-    staleTime: 30_000
-  }));
+  private readonly userSuggestionsQuery = injectQuery(() => this.dataService.userSearchQueryOptions(this.userSearchTerm(), 10));
   userSuggestions = computed(() => this.userSuggestionsQuery.data() ?? []);
+  userSearchHint = computed(() => this.userSuggestionsQuery.isFetching() ? 'Searching users...' : '');
+  userSearchError = computed(() => this.userSuggestionsQuery.isError() ? 'Unable to load user suggestions' : '');
   acceptTerms = signal(false);
   subscribeNewsletter = signal(false);
   rememberMe = signal(true);
@@ -262,14 +258,11 @@ export class AllComponent {
   selectedMonth = signal<Date | null>(null);
   selectedYear = signal<Date | null>(null);
   today = signal(new Date());
-  private readonly usersTableQuery = injectQuery(() => ({
-    queryKey: ['users', 'table', {page: 1, pageSize: 100}],
-    queryFn: () => this.dataService.getUsers({page: 1, pageSize: 100}),
-    staleTime: 5 * 60_000
-  }));
+  private readonly usersTableQuery = injectQuery(() => this.dataService.usersQueryOptions({page: 1, pageSize: 100}));
   tableData = computed(() => this.usersTableQuery.data()?.items ?? []);
   tableTotalRecords = computed(() => this.usersTableQuery.data()?.totalRecords ?? 0);
   tableLoading = computed(() => this.usersTableQuery.isLoading() || this.usersTableQuery.isFetching());
+  tableError = computed(() => this.usersTableQuery.isError() ? 'Unable to load table data' : '');
   selectedTableRows = signal<IUserData[]>([]);
   tableColumns = signal<TableColumn[]>([
     {field: 'avatar', header: '', type: 'avatar', width: '60px', sortable: false, filterable: false},
@@ -283,7 +276,7 @@ export class AllComponent {
     {field: 'joinDate', header: 'Join Date', type: 'date', sortable: true},
     {field: 'actions', header: 'Actions', type: 'actions', width: '130px', sortable: false, filterable: false}
   ]);
-  tableConfig = signal<TableConfig>({
+  private readonly baseTableConfig: TableConfig = {
     paginator: true,
     rows: 10,
     rowsPerPageOptions: [5, 10, 25, 50],
@@ -293,7 +286,11 @@ export class AllComponent {
     selectionMode: 'multiple',
     scrollable: true,
     scrollHeight: '450px'
-  });
+  };
+  tableConfig = computed<TableConfig>(() => ({
+    ...this.baseTableConfig,
+    loading: this.tableLoading()
+  }));
   virtualItems = signal<any[]>(
     Array.from({length: 10000}, (_, i) => ({
       id: i + 1,

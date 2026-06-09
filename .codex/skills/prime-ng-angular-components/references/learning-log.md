@@ -23,3 +23,9 @@
 - Trigger: Added `@tanstack/angular-query-experimental` to the Angular 21 workbench.
 - Rule learned: Pin the experimental package to an exact patch version and provide it with `provideTanStackQuery(new QueryClient(...))` in `app.config.ts`; use promise-returning service methods in `injectQuery` query functions.
 - Validation command: `npm run build`.
+
+## 2026-06-09
+
+- Trigger: Cleaned `DataService` after introducing TanStack Query.
+- Rule learned: Keep `DataService` as the owner of static/generated demo data and typed `queryOptions` factories; consuming components should call those factories with `injectQuery` and bind query loading/error signals directly.
+- Validation command: `npm run build`.

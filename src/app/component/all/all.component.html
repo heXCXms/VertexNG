@@ -1059,6 +1059,8 @@
               (search)="searchUsers($event)"
               (select)="onUserSelect($event)"
               [(value)]="selectedUser"
+              [error]="userSearchError()"
+              [hint]="userSearchHint()"
               [suggestions]="userSuggestions()"
               field="firstName"
               label="Search User"
@@ -1637,6 +1639,10 @@
             [data]="tableData()"
             [totalRecords]="tableTotalRecords()"
           />
+
+          @if (tableError()) {
+            <ui-message severity="error" [text]="tableError()" />
+          }
 
           @if (selectedTableRows().length > 0) {
             <div style="margin-top: 1rem; padding: 1rem; background: white; border-radius: 6px;">
