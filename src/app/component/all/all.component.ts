@@ -1,4 +1,4 @@
-import {Component, computed, inject, signal} from '@angular/core';
+import {Component, computed, inject, signal, ChangeDetectionStrategy} from '@angular/core';
 import {
   TabPanelCompatComponent as TabPanel,
   TabViewCompatComponent as TabView
@@ -83,6 +83,7 @@ import {injectQuery} from '@tanstack/angular-query-experimental';
     UiTabsComponent
   ],
   templateUrl: './all.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './all.component.scss'
 })
 export class AllComponent {

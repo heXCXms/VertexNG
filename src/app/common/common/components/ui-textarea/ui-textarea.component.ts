@@ -1,4 +1,4 @@
-import { Component, input, output, model, computed, effect } from '@angular/core';
+import { Component, input, output, model, computed, effect, ChangeDetectionStrategy, linkedSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { FloatLabelModule } from 'primeng/floatlabel';
@@ -11,6 +11,7 @@ export type FloatLabelVariant = 'in' | 'over' | 'on';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, FormsModule, FloatLabelModule, Textarea],
   templateUrl: './ui-textarea.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-textarea.component.scss'
 })
 export class UiTextareaComponent {
@@ -37,7 +38,8 @@ export class UiTextareaComponent {
   onFocus = output<void>();
   valueChange = output<string>();
 
-  value = model<string>('');
+  valueInput = input<string>('', {alias: 'value'});
+  value = linkedSignal(this.valueInput);
 
   constructor() {
     effect(() => {

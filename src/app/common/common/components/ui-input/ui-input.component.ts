@@ -1,4 +1,4 @@
-import { Component, input, output, model, computed, effect } from '@angular/core';
+import { Component, input, output, model, computed, effect, ChangeDetectionStrategy, linkedSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
@@ -24,6 +24,7 @@ export type FloatLabelVariant = 'in' | 'over' | 'on';
     KeyFilter
   ],
   templateUrl: './ui-input.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-input.component.scss'
 })
 export class UiInputComponent {
@@ -50,7 +51,8 @@ export class UiInputComponent {
   onFocus = output<void>();
   valueChange = output<string>();
 
-  value = model<string>('');
+  valueInput = input<string>('', {alias: 'value'});
+  value = linkedSignal(this.valueInput);
 
   constructor() {
     effect(() => {

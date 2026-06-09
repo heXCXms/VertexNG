@@ -1,4 +1,4 @@
-import { Component, input, output, ViewChild } from '@angular/core';
+import { Component, input, output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 
 import { MenuModule, Menu } from 'primeng/menu';
 import { ButtonModule } from 'primeng/button';
@@ -9,6 +9,7 @@ import { MenuItem } from 'primeng/api';
   standalone: true,
   imports: [MenuModule, ButtonModule],
   templateUrl: './ui-menu.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-menu.component.scss'
 })
 export class UiMenuComponent {

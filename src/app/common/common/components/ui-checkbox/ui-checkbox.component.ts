@@ -1,4 +1,4 @@
-import { Component, input, output, model, computed, effect } from '@angular/core';
+import { Component, input, output, model, computed, effect, ChangeDetectionStrategy, linkedSignal } from '@angular/core';
 
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { CheckboxModule } from 'primeng/checkbox';
@@ -8,6 +8,7 @@ import { CheckboxModule } from 'primeng/checkbox';
   standalone: true,
   imports: [ReactiveFormsModule, FormsModule, CheckboxModule],
   templateUrl: './ui-checkbox.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-checkbox.component.scss'
 })
 export class UiCheckboxComponent {
@@ -30,7 +31,8 @@ export class UiCheckboxComponent {
 
   valueChange = output<any>();
 
-  value = model<any>(false);
+  valueInput = input<any>(false, {alias: 'value'});
+  value = linkedSignal(this.valueInput);
 
   constructor() {
     effect(() => {

@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 
 import { ChipModule } from 'primeng/chip';
 
@@ -7,6 +7,7 @@ import { ChipModule } from 'primeng/chip';
   standalone: true,
   imports: [ChipModule],
   templateUrl: './ui-chip.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-chip.component.scss'
 })
 export class UiChipComponent {

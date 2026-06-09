@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 
 import { SkeletonModule } from 'primeng/skeleton';
 
@@ -10,6 +10,7 @@ export type SkeletonAnimation = 'wave' | 'none';
   standalone: true,
   imports: [SkeletonModule],
   templateUrl: './ui-skeleton.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-skeleton.component.scss'
 })
 export class UiSkeletonComponent {

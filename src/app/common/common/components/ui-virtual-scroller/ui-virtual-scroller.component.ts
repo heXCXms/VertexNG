@@ -1,4 +1,4 @@
-import { Component, input, output, TemplateRef, ContentChild } from '@angular/core';
+import { Component, input, output, TemplateRef, ContentChild, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ScrollerModule } from 'primeng/scroller';
 import { SkeletonModule } from 'primeng/skeleton';
@@ -8,6 +8,7 @@ import { SkeletonModule } from 'primeng/skeleton';
   standalone: true,
   imports: [CommonModule, ScrollerModule, SkeletonModule],
   templateUrl: './ui-virtual-scroller.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-virtual-scroller.component.scss'
 })
 export class UiVirtualScrollerComponent<T = any> {

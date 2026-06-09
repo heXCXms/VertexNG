@@ -1,4 +1,4 @@
-import { Component, input, output, model, computed, effect } from '@angular/core';
+import { Component, input, output, model, computed, effect, ChangeDetectionStrategy, linkedSignal } from '@angular/core';
 
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { RadioButtonModule } from 'primeng/radiobutton';
@@ -16,6 +16,7 @@ export type RadioLayout = 'horizontal' | 'vertical';
   standalone: true,
   imports: [ReactiveFormsModule, FormsModule, RadioButtonModule],
   templateUrl: './ui-radio-group.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-radio-group.component.scss'
 })
 export class UiRadioGroupComponent {
@@ -34,7 +35,8 @@ export class UiRadioGroupComponent {
 
   valueChange = output<any>();
 
-  value = model<any>(null);
+  valueInput = input<any>(null, {alias: 'value'});
+  value = linkedSignal(this.valueInput);
 
   constructor() {
     effect(() => {

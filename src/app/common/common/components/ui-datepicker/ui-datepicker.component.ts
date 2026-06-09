@@ -1,4 +1,4 @@
-import { Component, input, output, model, computed, effect } from '@angular/core';
+import { Component, input, output, model, computed, effect, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { DatePickerModule } from 'primeng/datepicker';
@@ -15,6 +15,7 @@ export type HourFormat = '12' | '24';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, FormsModule, DatePickerModule, FloatLabelModule],
   templateUrl: './ui-datepicker.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-datepicker.component.scss'
 })
 export class UiDatepickerComponent {

@@ -1,4 +1,4 @@
-import { Component, input, output, model, computed, effect } from '@angular/core';
+import { Component, input, output, model, computed, effect, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { MultiSelectModule } from 'primeng/multiselect';
@@ -20,6 +20,7 @@ export interface MultiSelectOption {
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, FormsModule, MultiSelectModule, FloatLabelModule],
   templateUrl: './ui-multi-select.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-multi-select.component.scss'
 })
 export class UiMultiSelectComponent {

@@ -1,4 +1,4 @@
-import { Component, input, output, model, computed, effect } from '@angular/core';
+import { Component, input, output, model, computed, effect, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { SelectModule } from 'primeng/select';
@@ -19,6 +19,7 @@ export interface SelectOption {
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, FormsModule, SelectModule, FloatLabelModule],
   templateUrl: './ui-select.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-select.component.scss'
 })
 export class UiSelectComponent {

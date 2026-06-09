@@ -1,4 +1,4 @@
-import { Component, input, output, model, computed, effect } from '@angular/core';
+import { Component, input, output, model, computed, effect, ChangeDetectionStrategy, linkedSignal } from '@angular/core';
 
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { CheckboxModule } from 'primeng/checkbox';
@@ -16,6 +16,7 @@ export type CheckboxLayout = 'horizontal' | 'vertical';
   standalone: true,
   imports: [ReactiveFormsModule, FormsModule, CheckboxModule],
   templateUrl: './ui-checkbox-group.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-checkbox-group.component.scss'
 })
 export class UiCheckboxGroupComponent {
@@ -34,7 +35,8 @@ export class UiCheckboxGroupComponent {
 
   valueChange = output<any[]>();
 
-  value = model<any[]>([]);
+  valueInput = input<any[]>([], {alias: 'value'});
+  value = linkedSignal(this.valueInput);
 
   constructor() {
     effect(() => {

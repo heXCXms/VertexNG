@@ -1,4 +1,4 @@
-import { Component, input, output, model, computed, effect } from '@angular/core';
+import { Component, input, output, model, computed, effect, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { AutoCompleteModule, AutoCompleteCompleteEvent, AutoCompleteSelectEvent } from 'primeng/autocomplete';
@@ -9,6 +9,7 @@ import { FloatLabelModule } from 'primeng/floatlabel';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, FormsModule, AutoCompleteModule, FloatLabelModule],
   templateUrl: './ui-autocomplete.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-autocomplete.component.scss'
 })
 export class UiAutocompleteComponent {

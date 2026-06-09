@@ -1,4 +1,4 @@
-import { Component, input, output, model, computed } from '@angular/core';
+import { Component, input, output, model, computed, ChangeDetectionStrategy } from '@angular/core';
 
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
@@ -11,6 +11,7 @@ export type DialogSeverity = 'success' | 'info' | 'warn' | 'danger' | 'help' | '
   standalone: true,
   imports: [DialogModule, ButtonModule],
   templateUrl: './ui-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-dialog.component.scss'
 })
 export class UiDialogComponent {

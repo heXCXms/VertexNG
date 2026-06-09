@@ -1,4 +1,4 @@
-import { Component, input, output, model, computed, effect } from '@angular/core';
+import { Component, input, output, model, computed, effect, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { SliderModule } from 'primeng/slider';
@@ -8,6 +8,7 @@ import { SliderModule } from 'primeng/slider';
   standalone: true,
   imports: [ReactiveFormsModule, FormsModule, SliderModule],
   templateUrl: './ui-slider.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-slider.component.scss'
 })
 export class UiSliderComponent {

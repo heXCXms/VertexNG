@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 
 import { SplitButtonModule } from 'primeng/splitbutton';
 import { TooltipModule } from 'primeng/tooltip';
@@ -12,6 +12,7 @@ export type ButtonSize = 'small' | 'large' | undefined;
   standalone: true,
   imports: [SplitButtonModule, TooltipModule],
   templateUrl: './ui-split-button.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-split-button.component.scss'
 })
 export class UiSplitButtonComponent {

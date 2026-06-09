@@ -1,4 +1,4 @@
-import { Component, input, Injectable, inject } from '@angular/core';
+import { Component, input, Injectable, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
@@ -62,6 +62,7 @@ export class UiToastService {
   standalone: true,
   imports: [ToastModule],
   templateUrl: './ui-toast.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-toast.component.scss'
 })
 export class UiToastComponent {

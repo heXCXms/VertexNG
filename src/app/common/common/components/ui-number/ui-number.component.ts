@@ -1,4 +1,4 @@
-import { Component, input, output, model, computed, effect, contentChild, TemplateRef, ViewChild } from '@angular/core';
+import { Component, input, output, model, computed, effect, contentChild, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, NgTemplateOutlet } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { InputNumber, InputNumberModule, InputNumberInputEvent } from 'primeng/inputnumber';
@@ -22,6 +22,7 @@ export type TextAlign = 'left' | 'center' | 'right';
     FloatLabelModule
   ],
   templateUrl: './ui-number.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-number.component.scss'
 })
 export class UiInputNumberComponent {

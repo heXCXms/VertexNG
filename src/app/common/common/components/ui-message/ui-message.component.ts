@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 
 import { MessageModule } from 'primeng/message';
 
@@ -9,6 +9,7 @@ export type MessageSeverity = 'success' | 'info' | 'warn' | 'error' | 'secondary
   standalone: true,
   imports: [MessageModule],
   templateUrl: './ui-message.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-message.component.scss'
 })
 export class UiMessageComponent {

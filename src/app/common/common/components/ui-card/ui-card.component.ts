@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 
 import { CardModule } from 'primeng/card';
 
@@ -7,6 +7,7 @@ import { CardModule } from 'primeng/card';
   standalone: true,
   imports: [CardModule],
   templateUrl: './ui-card.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-card.component.scss'
 })
 export class UiCardComponent {

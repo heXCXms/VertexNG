@@ -1,4 +1,4 @@
-import { Component, input, output, model, computed, signal, TemplateRef, ContentChild } from '@angular/core';
+import { Component, input, output, model, computed, signal, TemplateRef, ContentChild, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
@@ -82,6 +82,7 @@ const DEFAULT_CONFIG: TableConfig = {
     InputIconModule
   ],
   templateUrl: './ui-table.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-table.component.scss'
 })
 export class UiTableComponent<T = any> {

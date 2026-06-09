@@ -1,4 +1,4 @@
-import { Component, input, output, model, signal } from '@angular/core';
+import { Component, input, output, model, signal, ChangeDetectionStrategy } from '@angular/core';
 
 import { StepperModule } from 'primeng/stepper';
 import { ButtonModule } from 'primeng/button';
@@ -16,6 +16,7 @@ export interface StepItem {
   standalone: true,
   imports: [StepperModule, ButtonModule, StyleClass],
   templateUrl: './ui-stepper.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-stepper.component.scss'
 })
 export class UiStepperComponent {

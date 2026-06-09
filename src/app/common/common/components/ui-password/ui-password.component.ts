@@ -1,4 +1,4 @@
-import { Component, input, output, model, computed, effect } from '@angular/core';
+import { Component, input, output, model, computed, effect, ChangeDetectionStrategy, linkedSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { PasswordModule } from 'primeng/password';
@@ -11,6 +11,7 @@ export type FloatLabelVariant = 'in' | 'over' | 'on';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, FormsModule, PasswordModule, FloatLabelModule],
   templateUrl: './ui-password.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-password.component.scss'
 })
 export class UiPasswordComponent {
@@ -39,7 +40,8 @@ export class UiPasswordComponent {
   onFocus = output<void>();
   valueChange = output<string>();
 
-  value = model<string>('');
+  valueInput = input<string>('', {alias: 'value'});
+  value = linkedSignal(this.valueInput);
 
   constructor() {
     effect(() => {

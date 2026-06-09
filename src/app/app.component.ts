@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {MessageService} from 'primeng/api';
 import {UiToastService} from '@ui/common/components/ui-toast/ui-toast.component';
 import {RouterLink, RouterLinkActive, RouterOutlet} from '@angular/router';
@@ -13,6 +13,7 @@ import {RouterLink, RouterLinkActive, RouterOutlet} from '@angular/router';
   ],
   providers: [MessageService, UiToastService],
   templateUrl: './app.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.component.scss'
 })
 export class AppComponent {

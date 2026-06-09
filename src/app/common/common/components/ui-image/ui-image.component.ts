@@ -1,4 +1,4 @@
-import { Component, input, output, signal, computed, effect } from '@angular/core';
+import { Component, input, output, signal, computed, effect, ChangeDetectionStrategy } from '@angular/core';
 
 import { ImageModule } from 'primeng/image';
 import { SkeletonModule } from 'primeng/skeleton';
@@ -8,6 +8,7 @@ import { SkeletonModule } from 'primeng/skeleton';
   standalone: true,
   imports: [ImageModule, SkeletonModule],
   templateUrl: './ui-image.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-image.component.scss'
 })
 export class UiImageComponent {

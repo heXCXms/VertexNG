@@ -7,7 +7,8 @@ import {
   QueryList,
   signal,
   TemplateRef,
-  ViewChild
+  ViewChild,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import {TabsModule} from 'primeng/tabs';
 
@@ -16,6 +17,7 @@ import {TabsModule} from 'primeng/tabs';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './p-tab-panel.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './p-tab-panel.component.scss'
 })
 export class TabPanelCompatComponent {
@@ -30,6 +32,7 @@ export class TabPanelCompatComponent {
   standalone: true,
   imports: [CommonModule, TabsModule],
   templateUrl: './p-tab-view.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './p-tab-view.component.scss'
 })
 export class TabViewCompatComponent implements AfterContentInit {

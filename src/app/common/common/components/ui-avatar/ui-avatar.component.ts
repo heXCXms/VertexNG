@@ -1,4 +1,4 @@
-import { Component, input, signal, computed } from '@angular/core';
+import { Component, input, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 
 import { AvatarModule } from 'primeng/avatar';
 import { AvatarGroupModule } from 'primeng/avatargroup';
@@ -12,6 +12,7 @@ export type AvatarShape = 'square' | 'circle';
   standalone: true,
   imports: [AvatarModule, AvatarGroupModule, SkeletonModule],
   templateUrl: './ui-avatar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-avatar.component.scss'
 })
 export class UiAvatarComponent {

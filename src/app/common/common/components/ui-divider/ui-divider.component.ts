@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 
 import { DividerModule } from 'primeng/divider';
 
@@ -11,6 +11,7 @@ export type DividerAlign = 'left' | 'center' | 'right' | 'top' | 'center' | 'bot
   standalone: true,
   imports: [DividerModule],
   templateUrl: './ui-divider.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-divider.component.scss'
 })
 export class UiDividerComponent {

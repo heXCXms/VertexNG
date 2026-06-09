@@ -1,4 +1,4 @@
-import { Component, input, output, model, computed, effect } from '@angular/core';
+import { Component, input, output, model, computed, effect, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { TreeSelectModule } from 'primeng/treeselect';
@@ -24,6 +24,7 @@ export type FloatLabelVariant = 'in' | 'over' | 'on';
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, FormsModule, TreeSelectModule, FloatLabelModule, StyleClass],
   templateUrl: './ui-tree-select.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-tree-select.component.scss'
 })
 export class UiTreeSelectComponent {

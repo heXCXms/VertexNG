@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
@@ -11,6 +11,7 @@ export type ButtonSize = 'small' | 'large' | undefined;
   standalone: true,
   imports: [ButtonModule, TooltipModule],
   templateUrl: './ui-button.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-button.component.scss'
 })
 export class UiButtonComponent {

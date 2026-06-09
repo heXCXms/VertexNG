@@ -1,4 +1,4 @@
-import { Component, input, output, model, computed, effect } from '@angular/core';
+import { Component, input, output, model, computed, effect, ChangeDetectionStrategy, linkedSignal } from '@angular/core';
 
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
@@ -8,6 +8,7 @@ import { ToggleSwitchModule } from 'primeng/toggleswitch';
   standalone: true,
   imports: [ReactiveFormsModule, FormsModule, ToggleSwitchModule],
   templateUrl: './ui-toggle.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-toggle.component.scss'
 })
 export class UiToggleComponent {
@@ -23,7 +24,8 @@ export class UiToggleComponent {
 
   valueChange = output<boolean>();
 
-  value = model<boolean>(false);
+  valueInput = input<boolean>(false, {alias: 'value'});
+  value = linkedSignal(this.valueInput);
 
   constructor() {
     effect(() => {

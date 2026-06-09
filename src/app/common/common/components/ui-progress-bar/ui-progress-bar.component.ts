@@ -1,4 +1,4 @@
-import { Component, input, computed } from '@angular/core';
+import { Component, input, computed, ChangeDetectionStrategy } from '@angular/core';
 
 import { ProgressBarModule } from 'primeng/progressbar';
 
@@ -9,6 +9,7 @@ export type ProgressBarMode = 'determinate' | 'indeterminate';
   standalone: true,
   imports: [ProgressBarModule],
   templateUrl: './ui-progress-bar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-progress-bar.component.scss'
 })
 export class UiProgressBarComponent {

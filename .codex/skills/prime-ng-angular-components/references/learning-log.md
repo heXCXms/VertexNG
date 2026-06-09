@@ -29,3 +29,9 @@
 - Trigger: Cleaned `DataService` after introducing TanStack Query.
 - Rule learned: Keep `DataService` as the owner of static/generated demo data and typed `queryOptions` factories; consuming components should call those factories with `injectQuery` and bind query loading/error signals directly.
 - Validation command: `npm run build`.
+
+## 2026-06-09
+
+- Trigger: Angular 22 migration validation with PrimeNG 21.1.9.
+- Rule learned: TypeScript 6 requires `compilerOptions.ignoreDeprecations: "6.0"` when `baseUrl` remains in use; PrimeNG 21.1.9 still peers Angular 21, so Angular 22 builds but leaves `npm ls` in an invalid peer state until a PrimeNG Angular 22-compatible release exists.
+- Validation command: `npm run build`; `npm ls @angular/core primeng`.

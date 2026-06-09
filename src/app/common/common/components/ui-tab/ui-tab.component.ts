@@ -2,7 +2,8 @@ import {
   Component,
   input,
   model,
-  output
+  output,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TabsModule } from 'primeng/tabs';
@@ -18,6 +19,7 @@ export interface UiTabItem {
   standalone: true,
   imports: [CommonModule, TabsModule],
   templateUrl: './ui-tab.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-tab.component.scss'
 })
 export class UiTabsComponent {
