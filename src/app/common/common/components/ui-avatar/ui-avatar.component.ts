@@ -1,5 +1,5 @@
 import { Component, input, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { AvatarModule } from 'primeng/avatar';
 import { AvatarGroupModule } from 'primeng/avatargroup';
 import { SkeletonModule } from 'primeng/skeleton';
@@ -10,7 +10,7 @@ export type AvatarShape = 'square' | 'circle';
 @Component({
   selector: 'ui-avatar',
   standalone: true,
-  imports: [CommonModule, AvatarModule, AvatarGroupModule, SkeletonModule],
+  imports: [AvatarModule, AvatarGroupModule, SkeletonModule],
   template: `
     <div class="ui-avatar-container">
       @if (loading() || imageLoading()) {

@@ -1,5 +1,5 @@
 import { Component, input, Injectable, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 
@@ -60,7 +60,7 @@ export class UiToastService {
 @Component({
   selector: 'ui-toast',
   standalone: true,
-  imports: [CommonModule, ToastModule],
+  imports: [ToastModule],
   template: `
     <p-toast
       [position]="position()"

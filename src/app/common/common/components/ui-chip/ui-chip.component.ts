@@ -1,11 +1,11 @@
 import { Component, input, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ChipModule } from 'primeng/chip';
 
 @Component({
   selector: 'ui-chip',
   standalone: true,
-  imports: [CommonModule, ChipModule],
+  imports: [ChipModule],
   template: `
     <p-chip
       [label]="label()"

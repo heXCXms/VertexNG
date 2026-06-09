@@ -1,5 +1,5 @@
 import { Component, input, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
 
@@ -9,7 +9,7 @@ export type ButtonSize = 'small' | 'large' | undefined;
 @Component({
   selector: 'ui-button',
   standalone: true,
-  imports: [CommonModule, ButtonModule, TooltipModule],
+  imports: [ButtonModule, TooltipModule],
   template: `
     <p-button
       [label]="label()"

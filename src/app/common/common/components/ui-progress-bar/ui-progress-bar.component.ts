@@ -1,5 +1,5 @@
 import { Component, input, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ProgressBarModule } from 'primeng/progressbar';
 
 export type ProgressBarMode = 'determinate' | 'indeterminate';
@@ -7,7 +7,7 @@ export type ProgressBarMode = 'determinate' | 'indeterminate';
 @Component({
   selector: 'ui-progress-bar',
   standalone: true,
-  imports: [CommonModule, ProgressBarModule],
+  imports: [ProgressBarModule],
   template: `
     <div class="ui-progress-bar-wrapper">
       @if (label() && showLabel()) {

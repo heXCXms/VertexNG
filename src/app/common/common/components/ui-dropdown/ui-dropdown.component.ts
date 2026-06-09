@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NG_VALUE_ACCESSOR, ControlValueAccessor } from '@angular/forms';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { FloatLabelModule } from 'primeng/floatlabel';
 
@@ -26,7 +26,7 @@ export interface DropdownOption {
   imports: [
     CommonModule,
     FormsModule,
-    DropdownModule,
+    SelectModule,
     MultiSelectModule,
     FloatLabelModule
   ],
@@ -82,7 +82,7 @@ export interface DropdownOption {
             (onFocus)="onFocus.emit()"
           />
         } @else {
-          <p-dropdown
+          <p-select
             [(ngModel)]="value"
             [options]="options()"
             [optionLabel]="optionLabel()"
@@ -129,12 +129,12 @@ export interface DropdownOption {
       .ui-dropdown-error { color: red; }
 
       &.has-error {
-        ::ng-deep .p-dropdown, ::ng-deep .p-multiselect {
+        ::ng-deep .p-select, ::ng-deep .p-multiselect {
           border-color: red;
         }
       }
 
-      p-dropdown, p-multiSelect { width: 100%; }
+      p-select, p-multiSelect { width: 100%; }
     }
   `]
 })

@@ -1,12 +1,12 @@
 import { Component, input, output, model, computed, effect } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { CheckboxModule } from 'primeng/checkbox';
 
 @Component({
   selector: 'ui-checkbox',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, CheckboxModule],
+  imports: [ReactiveFormsModule, FormsModule, CheckboxModule],
   template: `
     <div class="ui-checkbox-wrapper" [class.has-error]="hasError()">
       <p-checkbox

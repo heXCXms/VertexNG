@@ -1,7 +1,7 @@
 import { Component, input, output, model, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { CalendarModule } from 'primeng/calendar';
+import { DatePickerModule } from 'primeng/datepicker';
 import { FloatLabelModule } from 'primeng/floatlabel';
 
 export type FloatLabelVariant = 'in' | 'over' | 'on';
@@ -13,7 +13,7 @@ export type HourFormat = '12' | '24';
 @Component({
   selector: 'ui-datepicker',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, CalendarModule, FloatLabelModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, DatePickerModule, FloatLabelModule],
   template: `
     <div class="ui-datepicker-wrapper" [class.has-error]="hasError()">
       @if (floatLabel()) {
@@ -34,7 +34,7 @@ export type HourFormat = '12' | '24';
       }
 
       <ng-template #calendarInput>
-        <p-calendar
+        <p-datepicker
           [formControl]="activeControl()"
           [inputId]="inputId()"
           [placeholder]="placeholder()"
@@ -90,10 +90,10 @@ export type HourFormat = '12' | '24';
       .ui-error { color: red; font-size: 0.875rem; }
 
       &.has-error {
-        ::ng-deep .p-calendar .p-inputtext { border-color: red !important; }
+        ::ng-deep .p-datepicker .p-inputtext { border-color: red !important; }
       }
 
-      p-calendar { width: 100%; }
+      p-datepicker { width: 100%; }
     }
   `]
 })

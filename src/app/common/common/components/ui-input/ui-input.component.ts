@@ -5,8 +5,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { FloatLabelModule } from 'primeng/floatlabel';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
-import {KeyFilter} from 'primeng/keyfilter';
-import {KeyFilterPattern} from 'primeng/keyfilter/keyfilter.interface';
+import {KeyFilter, type KeyFilterPattern} from 'primeng/keyfilter';
 
 export type InputType = 'text' | 'email' | 'tel' | 'url';
 export type FloatLabelVariant = 'in' | 'over' | 'on';

@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { DividerModule } from 'primeng/divider';
 
 export type DividerLayout = 'horizontal' | 'vertical';
@@ -9,7 +9,7 @@ export type DividerAlign = 'left' | 'center' | 'right' | 'top' | 'center' | 'bot
 @Component({
   selector: 'ui-divider',
   standalone: true,
-  imports: [CommonModule, DividerModule],
+  imports: [DividerModule],
   template: `
     <p-divider
       [layout]="layout()"

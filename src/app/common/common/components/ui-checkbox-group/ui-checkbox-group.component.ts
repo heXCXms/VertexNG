@@ -1,5 +1,5 @@
 import { Component, input, output, model, computed, effect } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { CheckboxModule } from 'primeng/checkbox';
 
@@ -14,7 +14,7 @@ export type CheckboxLayout = 'horizontal' | 'vertical';
 @Component({
   selector: 'ui-checkbox-group',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, CheckboxModule],
+  imports: [ReactiveFormsModule, FormsModule, CheckboxModule],
   template: `
     <div class="ui-checkbox-group-wrapper" [class.has-error]="hasError()">
       @if (label()) {

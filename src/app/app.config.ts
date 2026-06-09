@@ -3,7 +3,7 @@ import {provideRouter} from '@angular/router';
 
 import {routes} from './app.routes';
 import {providePrimeNG} from 'primeng/config';
-import Aura from '@primeng/themes/aura';
+import Aura from '@primeuix/themes/aura';
 import {provideAnimationsAsync} from '@angular/platform-browser/animations/async';
 import {AlexErrorHandlerService} from './data/error-handler.service';
 

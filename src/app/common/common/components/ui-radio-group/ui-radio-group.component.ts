@@ -1,5 +1,5 @@
 import { Component, input, output, model, computed, effect } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { RadioButtonModule } from 'primeng/radiobutton';
 
@@ -14,7 +14,7 @@ export type RadioLayout = 'horizontal' | 'vertical';
 @Component({
   selector: 'ui-radio-group',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, RadioButtonModule],
+  imports: [ReactiveFormsModule, FormsModule, RadioButtonModule],
   template: `
     <div class="ui-radio-group-wrapper" [class.has-error]="hasError()">
       @if (label()) {

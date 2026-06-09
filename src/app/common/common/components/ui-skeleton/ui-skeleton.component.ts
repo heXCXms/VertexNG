@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { SkeletonModule } from 'primeng/skeleton';
 
 export type SkeletonShape = 'rectangle' | 'circle' | 'square';
@@ -8,7 +8,7 @@ export type SkeletonAnimation = 'wave' | 'none';
 @Component({
   selector: 'ui-skeleton',
   standalone: true,
-  imports: [CommonModule, SkeletonModule],
+  imports: [SkeletonModule],
   template: `
     @switch (variant()) {
       @case ('text') {

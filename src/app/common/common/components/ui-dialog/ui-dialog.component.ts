@@ -1,5 +1,5 @@
 import { Component, input, output, model, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 
@@ -9,7 +9,7 @@ export type DialogSeverity = 'success' | 'info' | 'warn' | 'danger' | 'help' | '
 @Component({
   selector: 'ui-dialog',
   standalone: true,
-  imports: [CommonModule, DialogModule, ButtonModule],
+  imports: [DialogModule, ButtonModule],
   template: `
     <p-dialog
       [(visible)]="visible"

@@ -1,12 +1,12 @@
 import { Component, input, output, model, computed, effect } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 
 @Component({
   selector: 'ui-toggle',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, ToggleSwitchModule],
+  imports: [ReactiveFormsModule, FormsModule, ToggleSwitchModule],
   template: `
     <div class="ui-toggle-wrapper" [class.has-error]="hasError()">
       <p-toggleswitch

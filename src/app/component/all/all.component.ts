@@ -1,5 +1,8 @@
 import {Component, computed, inject, OnInit, signal} from '@angular/core';
-import {TabPanel, TabView} from 'primeng/tabview';
+import {
+  TabPanelCompatComponent as TabPanel,
+  TabViewCompatComponent as TabView
+} from '@ui/common/components/primeng-tabview-compat/primeng-tabview-compat.component';
 import {UiAutocompleteComponent} from '@ui/common/components/ui-autocomplete/ui-autocomplete.component';
 import {UiAvatarComponent} from '@ui/common/components/ui-avatar/ui-avatar.component';
 import {UiButtonComponent} from '@ui/common/components/ui-button/ui-button.component';

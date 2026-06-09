@@ -1,12 +1,12 @@
 import { Component, input, output, signal, computed, effect } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ImageModule } from 'primeng/image';
 import { SkeletonModule } from 'primeng/skeleton';
 
 @Component({
   selector: 'ui-image',
   standalone: true,
-  imports: [CommonModule, ImageModule, SkeletonModule],
+  imports: [ImageModule, SkeletonModule],
   template: `
     <div
       class="ui-image-container"

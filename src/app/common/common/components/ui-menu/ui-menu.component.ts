@@ -1,5 +1,5 @@
 import { Component, input, output, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { MenuModule, Menu } from 'primeng/menu';
 import { ButtonModule } from 'primeng/button';
 import { MenuItem } from 'primeng/api';
@@ -7,7 +7,7 @@ import { MenuItem } from 'primeng/api';
 @Component({
   selector: 'ui-menu',
   standalone: true,
-  imports: [CommonModule, MenuModule, ButtonModule],
+  imports: [MenuModule, ButtonModule],
   template: `
     @if (popup()) {
       <p-button

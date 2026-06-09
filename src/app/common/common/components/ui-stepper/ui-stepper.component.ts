@@ -1,5 +1,5 @@
 import { Component, input, output, model, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { StepperModule } from 'primeng/stepper';
 import { ButtonModule } from 'primeng/button';
 import {StyleClass} from 'primeng/styleclass';
@@ -14,7 +14,7 @@ export interface StepItem {
 @Component({
   selector: 'ui-stepper',
   standalone: true,
-  imports: [CommonModule, StepperModule, ButtonModule, StyleClass],
+  imports: [StepperModule, ButtonModule, StyleClass],
   template: `
     <p-stepper
       [(value)]="activeStep"

@@ -1,11 +1,11 @@
 import { Component, input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { CardModule } from 'primeng/card';
 
 @Component({
   selector: 'ui-card',
   standalone: true,
-  imports: [CommonModule, CardModule],
+  imports: [CardModule],
   template: `
     <p-card [header]="header()" [subheader]="subheader()" [styleClass]="styleClass()">
       @if (showHeader()) {

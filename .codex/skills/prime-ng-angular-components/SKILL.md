@@ -1,13 +1,13 @@
 ---
 name: prime-ng-angular-components
-description: Project-specific guidance for working in the prime-ng-and-other-component Angular app. Use when Codex needs to add, modify, debug, or review Angular 19 standalone components, PrimeNG 19 wrapper components, Tailwind/global styling, demo pages, routes, data services, or build/test commands in this repository.
+description: Project-specific guidance for working in the prime-ng-and-other-component Angular app. Use when Codex needs to add, modify, debug, or review Angular 21 standalone components, PrimeNG 21 wrapper components, Tailwind/global styling, demo pages, routes, data services, or build/test commands in this repository.
 ---
 
 # PrimeNG Angular Components
 
 ## Overview
 
-Use this skill to work consistently in this repo's Angular 19 + PrimeNG 19 component wrapper library. Prefer local component patterns over generic Angular examples.
+Use this skill to work consistently in this repo's Angular 21 + PrimeNG 21 component wrapper library. Prefer local component patterns over generic Angular examples.
 
 ## Workflow
 

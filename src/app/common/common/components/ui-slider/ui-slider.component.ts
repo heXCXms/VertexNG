@@ -1,12 +1,12 @@
 import { Component, input, output, model, computed, effect } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { SliderModule } from 'primeng/slider';
 
 @Component({
   selector: 'ui-slider',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, SliderModule],
+  imports: [ReactiveFormsModule, FormsModule, SliderModule],
   template: `
     <div class="ui-slider-wrapper" [class.has-error]="hasError()">
       @if (label()) {

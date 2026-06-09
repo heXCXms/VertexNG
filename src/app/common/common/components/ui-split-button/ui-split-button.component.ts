@@ -1,5 +1,5 @@
 import { Component, input, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { SplitButtonModule } from 'primeng/splitbutton';
 import { TooltipModule } from 'primeng/tooltip';
 import { MenuItem } from 'primeng/api';
@@ -10,7 +10,7 @@ export type ButtonSize = 'small' | 'large' | undefined;
 @Component({
   selector: 'ui-split-button',
   standalone: true,
-  imports: [CommonModule, SplitButtonModule, TooltipModule],
+  imports: [SplitButtonModule, TooltipModule],
   template: `
     <p-splitbutton
       [label]="label()"

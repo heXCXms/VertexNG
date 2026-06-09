@@ -1,7 +1,7 @@
 import { Component, input, output, model, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { FloatLabelModule } from 'primeng/floatlabel';
 
 export type FloatLabelVariant = 'in' | 'over' | 'on';
@@ -17,7 +17,7 @@ export interface SelectOption {
 @Component({
   selector: 'ui-select',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, DropdownModule, FloatLabelModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, SelectModule, FloatLabelModule],
   template: `
     <div class="ui-select-wrapper" [class.has-error]="hasError()">
       @if (floatLabel()) {
@@ -38,7 +38,7 @@ export interface SelectOption {
       }
 
       <ng-template #selectInput>
-        <p-dropdown
+        <p-select
           [formControl]="activeControl()"
           [options]="options()"
           [optionLabel]="optionLabel()"
@@ -90,10 +90,10 @@ export interface SelectOption {
       .ui-error { color: red; font-size: 0.875rem; }
 
       &.has-error {
-        ::ng-deep .p-dropdown { border-color: red !important; }
+        ::ng-deep .p-select { border-color: red !important; }
       }
 
-      p-dropdown { width: 100%; }
+      p-select { width: 100%; }
     }
   `]
 })

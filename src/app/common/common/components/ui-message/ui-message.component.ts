@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { MessageModule } from 'primeng/message';
 
 export type MessageSeverity = 'success' | 'info' | 'warn' | 'error' | 'secondary' | 'contrast';
@@ -7,7 +7,7 @@ export type MessageSeverity = 'success' | 'info' | 'warn' | 'error' | 'secondary
 @Component({
   selector: 'ui-message',
   standalone: true,
-  imports: [CommonModule, MessageModule],
+  imports: [MessageModule],
   template: `
     <p-message
       [severity]="severity()"
