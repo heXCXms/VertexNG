@@ -1,0 +1,28 @@
+<ng-template #popoverTemplate>
+  <div
+    class="ui-popover"
+    [class.has-arrow]="showArrow() && !isMobile()"
+    [class.ui-popover--mobile]="isMobile()"
+    [class.ui-popover--centered]="isMobile() && mobileDisplayMode() === 'center'"
+    [class.ui-popover--bottom-sheet]="isMobile() && mobileDisplayMode() === 'bottom-sheet'"
+    [class.ui-popover--loading]="loading()"
+    [attr.data-arrow-side]="arrowSide()"
+    [style.--arrow-size.px]="arrowSize()"
+    [style.--computed-max-height]="computedMaxHeight()"
+    @popoverAnimation
+  >
+    @if (showArrow() && !isMobile()) {
+      <div class="ui-popover-arrow"></div>
+    }
+
+    <div class="ui-popover-content" [@contentAnimation]="contentState()">
+      @if (loading()) {
+        <div class="ui-popover-loader" [class]="loaderClass()">
+          <mat-spinner diameter="24"></mat-spinner>
+        </div>
+      } @else {
+        <ng-content></ng-content>
+      }
+    </div>
+  </div>
+</ng-template>
