@@ -11,25 +11,8 @@ export type ButtonSize = 'small' | 'large' | undefined;
   selector: 'ui-split-button',
   standalone: true,
   imports: [SplitButtonModule, TooltipModule],
-  template: `
-    <p-splitbutton
-      [label]="label()"
-      [icon]="icon()"
-      [model]="items()"
-      [severity]="variant()"
-      [size]="size()"
-      [outlined]="outlined()"
-      [text]="text()"
-      [rounded]="rounded()"
-      [raised]="raised()"
-      [disabled]="disabled()"
-      [menuStyleClass]="menuStyleClass()"
-      [pTooltip]="tooltip()"
-      [tooltipPosition]="tooltipPosition()"
-      (onClick)="onClick.emit($event)"
-      (onDropdownClick)="onDropdownClick.emit($event)"
-    />
-  `
+  templateUrl: './ui-split-button.component.html',
+  styleUrl: './ui-split-button.component.scss'
 })
 export class UiSplitButtonComponent {
   label = input<string>('');

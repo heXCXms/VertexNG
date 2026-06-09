@@ -6,24 +6,8 @@ import { CardModule } from 'primeng/card';
   selector: 'ui-card',
   standalone: true,
   imports: [CardModule],
-  template: `
-    <p-card [header]="header()" [subheader]="subheader()" [styleClass]="styleClass()">
-      @if (showHeader()) {
-        <ng-template pTemplate="header">
-          <ng-content select="[card-header]" />
-        </ng-template>
-      }
-
-      <ng-content />
-
-      @if (showFooter()) {
-        <ng-template pTemplate="footer">
-          <ng-content select="[card-footer]" />
-        </ng-template>
-      }
-    </p-card>
-  `,
-  styles: [`:host { display: block; }`]
+  templateUrl: './ui-card.component.html',
+  styleUrl: './ui-card.component.scss'
 })
 export class UiCardComponent {
   header = input<string>('');

@@ -15,11 +15,8 @@ import {TabsModule} from 'primeng/tabs';
   selector: 'p-tabPanel',
   standalone: true,
   imports: [CommonModule],
-  template: `
-    <ng-template>
-      <ng-content />
-    </ng-template>
-  `
+  templateUrl: './p-tab-panel.component.html',
+  styleUrl: './p-tab-panel.component.scss'
 })
 export class TabPanelCompatComponent {
   header = input<string>('');
@@ -32,24 +29,8 @@ export class TabPanelCompatComponent {
   selector: 'p-tabView',
   standalone: true,
   imports: [CommonModule, TabsModule],
-  template: `
-    <p-tabs [value]="activeIndex()" [scrollable]="scrollable()">
-      <p-tablist>
-        @for (panel of panelsArray(); track $index) {
-          <p-tab [value]="$index" [disabled]="panel.disabled()">
-            {{ panel.header() }}
-          </p-tab>
-        }
-      </p-tablist>
-      <p-tabpanels>
-        @for (panel of panelsArray(); track $index) {
-          <p-tabpanel [value]="$index">
-            <ng-container *ngTemplateOutlet="panel.content" />
-          </p-tabpanel>
-        }
-      </p-tabpanels>
-    </p-tabs>
-  `
+  templateUrl: './p-tab-view.component.html',
+  styleUrl: './p-tab-view.component.scss'
 })
 export class TabViewCompatComponent implements AfterContentInit {
   scrollable = input<boolean>(false);

@@ -23,87 +23,8 @@ export type FloatLabelVariant = 'in' | 'over' | 'on';
     InputIconModule,
     KeyFilter
   ],
-  template: `
-    <div class="ui-input-wrapper" [class.has-error]="hasError()">
-      @if (floatLabel()) {
-        <p-floatlabel [variant]="floatLabelVariant()">
-          <ng-container *ngTemplateOutlet="inputTemplate" />
-          <label [for]="inputId()">{{ label() }}</label>
-        </p-floatlabel>
-      } @else {
-        @if (label()) {
-          <label [for]="inputId()" class="ui-label">
-            {{ label() }}
-            @if (required()) {
-              <span class="required-mark">*</span>
-            }
-          </label>
-        }
-        <ng-container *ngTemplateOutlet="inputTemplate" />
-      }
-
-      <ng-template #inputTemplate>
-        @if (leftIcon() || rightIcon()) {
-          <p-iconfield [iconPosition]="leftIcon() ? 'left' : 'right'">
-            @if (leftIcon()) {
-              <p-inputicon [styleClass]="leftIcon()" />
-            }
-            <ng-container *ngTemplateOutlet="basicInput" />
-            @if (rightIcon()) {
-              <p-inputicon [styleClass]="rightIcon()" />
-            }
-          </p-iconfield>
-        } @else {
-          <ng-container *ngTemplateOutlet="basicInput" />
-        }
-      </ng-template>
-
-      <ng-template #basicInput>
-        <input
-          pInputText
-          [type]="type()"
-          [pKeyFilter]="keyToFilter()"
-          [formControl]="activeControl()"
-          [id]="inputId()"
-          [readOnly]="readonly()"
-          [placeholder]="placeholder()"
-          [attr.maxlength]="maxLength()"
-          (blur)="handleBlur()"
-          (focus)="onFocus.emit()"
-        />
-      </ng-template>
-
-      @if (hint() && !hasError()) {
-        <small class="ui-hint">{{ hint() }}</small>
-      }
-      @if (hasError()) {
-        <small class="ui-error">{{ errorMessage() }}</small>
-      }
-    </div>
-  `,
-  styles: [`
-    .ui-input-wrapper {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      width: 100%;
-
-      .ui-label {
-        font-weight: 500;
-        color: #1e293b;
-        .required-mark { color: red; margin-left: 2px; }
-      }
-
-      .ui-hint { color: #64748b; font-size: 0.875rem; }
-      .ui-error { color: red; font-size: 0.875rem; }
-
-      &.has-error {
-        input { border-color: red !important; }
-      }
-
-      input, p-iconfield { width: 100%; }
-    }
-  `]
+  templateUrl: './ui-input.component.html',
+  styleUrl: './ui-input.component.scss'
 })
 export class UiInputComponent {
   protected internalControl = new FormControl('');

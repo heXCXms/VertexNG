@@ -61,14 +61,8 @@ export class UiToastService {
   selector: 'ui-toast',
   standalone: true,
   imports: [ToastModule],
-  template: `
-    <p-toast
-      [position]="position()"
-      [key]="key()"
-      [preventOpenDuplicates]="preventDuplicates()"
-      [styleClass]="styleClass()"
-    />
-  `
+  templateUrl: './ui-toast.component.html',
+  styleUrl: './ui-toast.component.scss'
 })
 export class UiToastComponent {
   position = input<ToastPosition>('top-right');

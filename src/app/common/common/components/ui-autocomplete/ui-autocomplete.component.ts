@@ -8,85 +8,8 @@ import { FloatLabelModule } from 'primeng/floatlabel';
   selector: 'ui-autocomplete',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, FormsModule, AutoCompleteModule, FloatLabelModule],
-  template: `
-    <div class="ui-autocomplete-wrapper" [class.has-error]="hasError()">
-      @if (floatLabel()) {
-        <p-floatlabel [variant]="floatLabelVariant()">
-          <ng-container *ngTemplateOutlet="autocompleteInput" />
-          <label [for]="inputId()">{{ label() }}</label>
-        </p-floatlabel>
-      } @else {
-        @if (label()) {
-          <label [for]="inputId()" class="ui-label">
-            {{ label() }}
-            @if (required()) {
-              <span class="required-mark">*</span>
-            }
-          </label>
-        }
-        <ng-container *ngTemplateOutlet="autocompleteInput" />
-      }
-
-      <ng-template #autocompleteInput>
-        <p-autoComplete
-          [formControl]="activeControl()"
-          [suggestions]="suggestions()"
-          [optionLabel]="field()"
-          [inputId]="inputId()"
-          [placeholder]="placeholder()"
-          [dropdown]="dropdown()"
-          [multiple]="multiple()"
-          [forceSelection]="forceSelection()"
-          [minLength]="minLength()"
-          [delay]="delay()"
-          [showEmptyMessage]="showEmptyMessage()"
-          [emptyMessage]="emptyMessage()"
-          [completeOnFocus]="completeOnFocus()"
-          [showClear]="showClear()"
-          [styleClass]="styleClass()"
-          [virtualScroll]="virtualScroll()"
-          [virtualScrollItemSize]="virtualScrollItemSize()"
-          appendTo="body"
-          (completeMethod)="onSearch($event)"
-          (onSelect)="onItemSelect($event)"
-          (onUnselect)="onItemUnselect($event)"
-          (onClear)="onClearEvent()"
-          (onBlur)="handleBlur()"
-          (onFocus)="onFocus.emit()"
-        />
-      </ng-template>
-
-      @if (hint() && !hasError()) {
-        <small class="ui-hint">{{ hint() }}</small>
-      }
-      @if (hasError()) {
-        <small class="ui-error">{{ errorMessage() }}</small>
-      }
-    </div>
-  `,
-  styles: [`
-    .ui-autocomplete-wrapper {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      width: 100%;
-
-      .ui-label {
-        font-weight: 500;
-        color: #1e293b;
-        .required-mark { color: red; margin-left: 2px; }
-      }
-
-      .ui-hint { color: #64748b; font-size: 0.875rem; }
-      .ui-error { color: red; font-size: 0.875rem; }
-
-      &.has-error {
-        ::ng-deep .p-autocomplete .p-inputtext { border-color: red !important; }
-      }
-
-      p-autoComplete { width: 100%; }
-    }
-  `]
+  templateUrl: './ui-autocomplete.component.html',
+  styleUrl: './ui-autocomplete.component.scss'
 })
 export class UiAutocompleteComponent {
   protected internalControl = new FormControl<any>(null);

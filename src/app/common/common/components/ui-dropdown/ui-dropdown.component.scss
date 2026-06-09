@@ -1,0 +1,22 @@
+.ui-dropdown-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      width: 100%;
+
+      .ui-dropdown-label {
+        font-weight: 500;
+        .required-mark { color: red; margin-left: 2px; }
+      }
+
+      .ui-dropdown-hint { color: #64748b; }
+      .ui-dropdown-error { color: red; }
+
+      &.has-error {
+        ::ng-deep .p-select, ::ng-deep .p-multiselect {
+          border-color: red;
+        }
+      }
+
+      p-select, p-multiSelect { width: 100%; }
+    }

@@ -17,42 +17,8 @@ export interface UiTabItem {
   selector: 'ui-tabs',
   standalone: true,
   imports: [CommonModule, TabsModule],
-  template: `
-    <p-tabs
-      [(value)]="valueModel"
-      [scrollable]="scrollable()"
-      [lazy]="lazy()"
-      [selectOnFocus]="selectOnFocus()"
-      [showNavigators]="showNavigators()"
-    >
-      <p-tablist>
-        @for (tab of tabs(); track tab.value) {
-          <p-tab
-            [value]="tab.value"
-            [disabled]="tab.disabled"
-          >
-            {{ tab.label }}
-          </p-tab>
-        }
-      </p-tablist>
-
-      <p-tabpanels>
-        @for (tab of tabs(); track tab.value) {
-          <p-tabpanel [value]="tab.value">
-            <ng-container
-              *ngTemplateOutlet="contentTemplate(); context: { $implicit: tab }"
-            />
-          </p-tabpanel>
-        }
-      </p-tabpanels>
-    </p-tabs>
-  `,
-  styles: [`
-    :host {
-      display: block;
-      width: 100%;
-    }
-  `]
+  templateUrl: './ui-tab.component.html',
+  styleUrl: './ui-tab.component.scss'
 })
 export class UiTabsComponent {
 

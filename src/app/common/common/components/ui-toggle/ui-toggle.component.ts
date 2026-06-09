@@ -7,54 +7,8 @@ import { ToggleSwitchModule } from 'primeng/toggleswitch';
   selector: 'ui-toggle',
   standalone: true,
   imports: [ReactiveFormsModule, FormsModule, ToggleSwitchModule],
-  template: `
-    <div class="ui-toggle-wrapper" [class.has-error]="hasError()">
-      <p-toggleswitch
-        [formControl]="activeControl()"
-        [inputId]="inputId()"
-      />
-      @if (label()) {
-        <label [for]="inputId()" class="ui-toggle-label">
-          {{ label() }}
-          @if (required()) {
-            <span class="required-mark">*</span>
-          }
-        </label>
-      }
-
-      @if (hint() && !hasError()) {
-        <small class="ui-hint">{{ hint() }}</small>
-      }
-      @if (hasError()) {
-        <small class="ui-error">{{ errorMessage() }}</small>
-      }
-    </div>
-  `,
-  styles: [`
-    .ui-toggle-wrapper {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.75rem;
-
-      .ui-toggle-label {
-        cursor: pointer;
-        user-select: none;
-        .required-mark { color: red; margin-left: 2px; }
-      }
-
-      .ui-hint {
-        width: 100%;
-        color: #64748b;
-        font-size: 0.875rem;
-      }
-      .ui-error {
-        width: 100%;
-        color: red;
-        font-size: 0.875rem;
-      }
-    }
-  `]
+  templateUrl: './ui-toggle.component.html',
+  styleUrl: './ui-toggle.component.scss'
 })
 export class UiToggleComponent {
   protected internalControl = new FormControl<boolean>(false);

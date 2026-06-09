@@ -10,73 +10,8 @@ export type FloatLabelVariant = 'in' | 'over' | 'on';
   selector: 'ui-password',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, FormsModule, PasswordModule, FloatLabelModule],
-  template: `
-    <div class="ui-password-wrapper" [class.has-error]="hasError()">
-      @if (floatLabel()) {
-        <p-floatlabel [variant]="floatLabelVariant()">
-          <ng-container *ngTemplateOutlet="passwordInput" />
-          <label [for]="inputId()">{{ label() }}</label>
-        </p-floatlabel>
-      } @else {
-        @if (label()) {
-          <label [for]="inputId()" class="ui-label">
-            {{ label() }}
-            @if (required()) {
-              <span class="required-mark">*</span>
-            }
-          </label>
-        }
-        <ng-container *ngTemplateOutlet="passwordInput" />
-      }
-
-      <ng-template #passwordInput>
-        <p-password
-          [formControl]="activeControl()"
-          [inputId]="inputId()"
-          [placeholder]="placeholder()"
-          [toggleMask]="toggleMask()"
-          [feedback]="feedback()"
-          [promptLabel]="promptLabel()"
-          [weakLabel]="weakLabel()"
-          [mediumLabel]="mediumLabel()"
-          [strongLabel]="strongLabel()"
-          [styleClass]="styleClass()"
-          (onBlur)="handleBlur()"
-          (onFocus)="onFocus.emit()"
-        />
-      </ng-template>
-
-      @if (hint() && !hasError()) {
-        <small class="ui-hint">{{ hint() }}</small>
-      }
-      @if (hasError()) {
-        <small class="ui-error">{{ errorMessage() }}</small>
-      }
-    </div>
-  `,
-  styles: [`
-    .ui-password-wrapper {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      width: 100%;
-
-      .ui-label {
-        font-weight: 500;
-        color: #1e293b;
-        .required-mark { color: red; margin-left: 2px; }
-      }
-
-      .ui-hint { color: #64748b; font-size: 0.875rem; }
-      .ui-error { color: red; font-size: 0.875rem; }
-
-      &.has-error {
-        ::ng-deep .p-password-input { border-color: red !important; }
-      }
-
-      p-password { width: 100%; }
-    }
-  `]
+  templateUrl: './ui-password.component.html',
+  styleUrl: './ui-password.component.scss'
 })
 export class UiPasswordComponent {
   protected internalControl = new FormControl('');

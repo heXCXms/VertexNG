@@ -1,0 +1,86 @@
+<div
+      class="ui-image-container"
+      [style.width]="width()"
+      [style.height]="height()"
+      [style.aspectRatio]="aspectRatio()"
+    >
+      <!-- Skeleton Loader -->
+      @if (loading() || imageLoading()) {
+        <div class="ui-image-skeleton">
+          <p-skeleton
+            width="100%"
+            height="100%"
+            [animation]="skeletonAnimation()"
+          />
+          @if (showLoadingIcon()) {
+            <div class="ui-image-loading-icon">
+              <i class="pi pi-image"></i>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Error State -->
+      @if (imageError() && !loading()) {
+        <div class="ui-image-error" [style.background]="errorBackground()">
+          <i [class]="errorIcon()"></i>
+          @if (errorMessage()) {
+            <span>{{ errorMessage() }}</span>
+          }
+        </div>
+      }
+
+      <!-- Actual Image -->
+      @if (!loading() && !imageError()) {
+        <div class="ui-image-wrapper" [class.hidden]="imageLoading()">
+          @if (preview()) {
+            <p-image
+              [src]="src()"
+              [alt]="alt()"
+              [width]="width()"
+              [height]="height()"
+              [preview]="true"
+              [previewImageSrc]="previewSrc() || src()"
+              [styleClass]="styleClass()"
+              (onShow)="onPreviewShow.emit()"
+              (onHide)="onPreviewHide.emit()"
+            >
+              <ng-template pTemplate="indicator">
+                <i [class]="indicatorIcon()"></i>
+              </ng-template>
+              <ng-template pTemplate="image">
+                <img
+                  [src]="src()"
+                  [alt]="alt()"
+                  [style.width]="width()"
+                  [style.height]="height()"
+                  [style.objectFit]="objectFit()"
+                  [style.borderRadius]="borderRadius()"
+                  (load)="onImageLoad()"
+                  (error)="onImageError()"
+                />
+              </ng-template>
+            </p-image>
+          } @else {
+            <img
+              [src]="src()"
+              [alt]="alt()"
+              [style.width]="'100%'"
+              [style.height]="'100%'"
+              [style.objectFit]="objectFit()"
+              [style.borderRadius]="borderRadius()"
+              [class]="styleClass()"
+              (load)="onImageLoad()"
+              (error)="onImageError()"
+            />
+          }
+        </div>
+      }
+
+      <!-- Caption -->
+      @if (caption() && !imageLoading() && !imageError()) {
+        <div class="ui-image-caption">
+          {{ caption() }}
+        </div>
+      }
+    </div>

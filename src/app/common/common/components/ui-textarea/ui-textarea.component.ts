@@ -10,83 +10,8 @@ export type FloatLabelVariant = 'in' | 'over' | 'on';
   selector: 'ui-textarea',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, FormsModule, FloatLabelModule, Textarea],
-  template: `
-    <div class="ui-textarea-wrapper" [class.has-error]="hasError()">
-      @if (floatLabel()) {
-        <p-floatlabel [variant]="floatLabelVariant()">
-          <ng-container *ngTemplateOutlet="textareaInput" />
-          <label [for]="inputId()">{{ label() }}</label>
-        </p-floatlabel>
-      } @else {
-        @if (label()) {
-          <label [for]="inputId()" class="ui-label">
-            {{ label() }}
-            @if (required()) {
-              <span class="required-mark">*</span>
-            }
-          </label>
-        }
-        <ng-container *ngTemplateOutlet="textareaInput" />
-      }
-
-      <ng-template #textareaInput>
-        <textarea
-          pTextarea
-          [formControl]="activeControl()"
-          [id]="inputId()"
-          [placeholder]="placeholder()"
-          [rows]="rows()"
-          [cols]="cols()"
-          [autoResize]="activeControl().value !== null && activeControl().value !== undefined && autoResize()"
-          [attr.maxlength]="maxLength()"
-          (blur)="handleBlur()"
-          (focus)="onFocus.emit()"
-        ></textarea>
-      </ng-template>
-
-      <div class="ui-textarea-footer">
-        @if (hint() && !hasError()) {
-          <small class="ui-hint">{{ hint() }}</small>
-        }
-        @if (hasError()) {
-          <small class="ui-error">{{ errorMessage() }}</small>
-        }
-        @if (showCharCount() && maxLength()) {
-          <small class="ui-char-count">{{ (this.activeControl().value ?? '').length }}/{{ maxLength() }}</small>
-        }
-      </div>
-    </div>
-  `,
-  styles: [`
-    .ui-textarea-wrapper {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      width: 100%;
-
-      .ui-label {
-        font-weight: 500;
-        color: #1e293b;
-        .required-mark { color: red; margin-left: 2px; }
-      }
-
-      .ui-textarea-footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-
-      .ui-hint { color: #64748b; font-size: 0.875rem; }
-      .ui-error { color: red; font-size: 0.875rem; }
-      .ui-char-count { color: #64748b; font-size: 0.75rem; margin-left: auto; }
-
-      &.has-error {
-        textarea { border-color: red !important; }
-      }
-
-      textarea { width: 100%; }
-    }
-  `]
+  templateUrl: './ui-textarea.component.html',
+  styleUrl: './ui-textarea.component.scss'
 })
 export class UiTextareaComponent {
   protected internalControl = new FormControl('');

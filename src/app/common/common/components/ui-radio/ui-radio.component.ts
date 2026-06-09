@@ -7,33 +7,8 @@ import { RadioButtonModule } from 'primeng/radiobutton';
   selector: 'ui-radio',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, FormsModule, RadioButtonModule],
-  template: `
-    <div class="ui-radio-wrapper">
-      <p-radioButton
-        [formControl]="activeControl()"
-        [inputId]="inputId()"
-        [name]="name()"
-        [value]="radioValue()"
-      />
-      @if (label()) {
-        <label [for]="inputId()" class="ui-radio-label">
-          {{ label() }}
-        </label>
-      }
-    </div>
-  `,
-  styles: [`
-    .ui-radio-wrapper {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-
-      .ui-radio-label {
-        cursor: pointer;
-        user-select: none;
-      }
-    }
-  `]
+  templateUrl: './ui-radio.component.html',
+  styleUrl: './ui-radio.component.scss'
 })
 export class UiRadioComponent {
   protected internalControl = new FormControl<any>(null);

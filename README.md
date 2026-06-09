@@ -9,6 +9,7 @@ The shared component wrappers live under `src/app/common`. Treat that folder as 
 - Angular `21.2`
 - PrimeNG `21.1`
 - PrimeUIX Aura theme through `@primeuix/themes`
+- TanStack Angular Query for async demo data caching
 - Tailwind CSS with `tw-` prefix
 - Standalone Angular components and signal APIs
 

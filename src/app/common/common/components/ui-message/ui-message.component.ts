@@ -8,22 +8,8 @@ export type MessageSeverity = 'success' | 'info' | 'warn' | 'error' | 'secondary
   selector: 'ui-message',
   standalone: true,
   imports: [MessageModule],
-  template: `
-    <p-message
-      [severity]="severity()"
-      [text]="text()"
-      [icon]="icon()"
-      [closable]="closable()"
-      [styleClass]="styleClass()"
-    >
-      <ng-content />
-    </p-message>
-  `,
-  styles: [`
-    :host {
-      display: block;
-    }
-  `]
+  templateUrl: './ui-message.component.html',
+  styleUrl: './ui-message.component.scss'
 })
 export class UiMessageComponent {
   severity = input<MessageSeverity>('info');

@@ -8,29 +8,8 @@ import { MenuItem } from 'primeng/api';
   selector: 'ui-menu',
   standalone: true,
   imports: [MenuModule, ButtonModule],
-  template: `
-    @if (popup()) {
-      <p-button
-        [label]="triggerLabel()"
-        [icon]="triggerIcon()"
-        [severity]="triggerVariant()"
-        [outlined]="triggerOutlined()"
-        [rounded]="triggerRounded()"
-        [text]="triggerText()"
-        (onClick)="toggle($event)"
-      />
-    }
-
-    <p-menu
-      #menu
-      [model]="items()"
-      [popup]="popup()"
-      [appendTo]="appendTo()"
-      [styleClass]="styleClass()"
-      (onShow)="onShowEvent()"
-      (onHide)="onHideEvent()"
-    />
-  `
+  templateUrl: './ui-menu.component.html',
+  styleUrl: './ui-menu.component.scss'
 })
 export class UiMenuComponent {
   @ViewChild('menu') menu!: Menu;

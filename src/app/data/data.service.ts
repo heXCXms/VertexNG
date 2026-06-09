@@ -1,61 +1,171 @@
-import { Injectable, signal } from '@angular/core';
-import { Observable, of, delay } from 'rxjs';
-import { IPageableData, IUserData, IProductData, DEPARTMENTS, ROLES } from './data';
+import { Injectable } from '@angular/core';
+import { DEPARTMENTS, IPageableData, IProductData, IUserData, ROLES } from './data';
 
 export interface IDataRequestOptions {
   page: number;
   pageSize: number;
   sortField?: string;
   sortOrder?: 'asc' | 'desc';
-  filters?: Record<string, any>;
+  filters?: Record<string, unknown>;
   search?: string;
+}
+
+export interface IDataOption {
+  label: string;
+  value: string;
 }
 
 @Injectable({
   providedIn: 'root'
 })
 export class DataService {
+  private readonly users = this.generateUsers(500);
+  private readonly products = this.generateProducts(300);
 
-  private usersCache = signal<IUserData[]>([]);
-  private productsCache = signal<IProductData[]>([]);
-
-  constructor() {
-    this.usersCache.set(this.generateUsers(500));
-    this.productsCache.set(this.generateProducts(300));
-  }
-
-  // ============================================
-  // GENERATORS
-  // ============================================
-
-  private firstNames = [
+  private readonly firstNames = [
     'James', 'Mary', 'John', 'Patricia', 'Robert', 'Jennifer', 'Michael', 'Linda',
     'William', 'Elizabeth', 'David', 'Barbara', 'Richard', 'Susan', 'Joseph', 'Jessica'
   ];
 
-  private lastNames = [
+  private readonly lastNames = [
     'Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis',
     'Rodriguez', 'Martinez', 'Hernandez', 'Lopez', 'Gonzalez', 'Wilson', 'Anderson'
   ];
 
-  private productNames = [
+  private readonly productNames = [
     'Wireless Headphones', 'Smart Watch', 'Laptop Stand', 'USB-C Hub', 'Mechanical Keyboard',
     'Gaming Mouse', 'Monitor Arm', 'Webcam HD', 'Desk Lamp', 'Ergonomic Chair'
   ];
 
-  private categories = [
+  private readonly categories = [
     'Electronics', 'Clothing', 'Books', 'Home & Garden', 'Sports', 'Toys', 'Beauty'
   ];
+
+  async getUsers(options: IDataRequestOptions): Promise<IPageableData<IUserData>> {
+    return this.delay(this.getPageableData(this.users, options), 300);
+  }
+
+  async getProducts(options: IDataRequestOptions): Promise<IPageableData<IProductData>> {
+    return this.delay(this.getPageableData(this.products, options), 300);
+  }
+
+  async searchUsers(query: string, limit = 10): Promise<IUserData[]> {
+    const search = query.trim().toLowerCase();
+
+    if (!search) {
+      return [];
+    }
+
+    const results = this.users
+      .filter(user =>
+        user.firstName.toLowerCase().includes(search) ||
+        user.lastName.toLowerCase().includes(search) ||
+        user.email.toLowerCase().includes(search)
+      )
+      .slice(0, limit);
+
+    return this.delay(results, 150);
+  }
+
+  async searchProducts(query: string, limit = 10): Promise<IProductData[]> {
+    const search = query.trim().toLowerCase();
+
+    if (!search) {
+      return [];
+    }
+
+    const results = this.products
+      .filter(product =>
+        product.name.toLowerCase().includes(search) ||
+        product.sku.toLowerCase().includes(search)
+      )
+      .slice(0, limit);
+
+    return this.delay(results, 150);
+  }
+
+  async getDepartments(): Promise<string[]> {
+    return this.delay([...DEPARTMENTS], 100);
+  }
+
+  async getRoles(): Promise<string[]> {
+    return this.delay([...ROLES], 100);
+  }
+
+  async getStatuses(): Promise<IDataOption[]> {
+    return this.delay([
+      {label: 'Active', value: 'active'},
+      {label: 'Inactive', value: 'inactive'},
+      {label: 'Pending', value: 'pending'}
+    ], 100);
+  }
+
+  private getPageableData<T extends object>(data: T[], options: IDataRequestOptions): IPageableData<T> {
+    let filteredData = [...data];
+
+    if (options.search?.trim()) {
+      const searchLower = options.search.toLowerCase();
+      filteredData = filteredData.filter(item =>
+        JSON.stringify(item).toLowerCase().includes(searchLower)
+      );
+    }
+
+    if (options.sortField) {
+      filteredData.sort((a, b) =>
+        this.compareValues(this.getFieldValue(a, options.sortField!), this.getFieldValue(b, options.sortField!), options.sortOrder)
+      );
+    }
+
+    const totalRecords = filteredData.length;
+    const totalPages = Math.ceil(totalRecords / options.pageSize);
+    const startIndex = (options.page - 1) * options.pageSize;
+
+    return {
+      items: filteredData.slice(startIndex, startIndex + options.pageSize),
+      totalRecords,
+      totalPages,
+      currentPage: options.page,
+      pageSize: options.pageSize
+    };
+  }
+
+  private compareValues(a: unknown, b: unknown, sortOrder: 'asc' | 'desc' = 'asc'): number {
+    const direction = sortOrder === 'asc' ? 1 : -1;
+
+    if (a == null && b == null) return 0;
+    if (a == null) return -1 * direction;
+    if (b == null) return 1 * direction;
+
+    if (a instanceof Date && b instanceof Date) {
+      return (a.getTime() - b.getTime()) * direction;
+    }
+
+    if (typeof a === 'number' && typeof b === 'number') {
+      return (a - b) * direction;
+    }
+
+    return String(a).localeCompare(String(b)) * direction;
+  }
+
+  private getFieldValue<T extends object>(item: T, field: string): unknown {
+    return (item as Record<string, unknown>)[field];
+  }
+
+  private delay<T>(value: T, ms: number): Promise<T> {
+    return new Promise(resolve => {
+      setTimeout(() => resolve(value), ms);
+    });
+  }
 
   private randomInt(min: number, max: number): number {
     return Math.floor(Math.random() * (max - min + 1)) + min;
   }
 
   private randomFloat(min: number, max: number): number {
-    return parseFloat((Math.random() * (max - min) + min).toFixed(2));
+    return Number((Math.random() * (max - min) + min).toFixed(2));
   }
 
-  private randomElement<T>(array: T[]): T {
+  private randomElement<T>(array: readonly T[]): T {
     return array[Math.floor(Math.random() * array.length)];
   }
 
@@ -68,9 +178,10 @@ export class DataService {
   }
 
   private generateUsers(count: number): IUserData[] {
-    return Array.from({ length: count }, () => {
+    return Array.from({length: count}, () => {
       const firstName = this.randomElement(this.firstNames);
       const lastName = this.randomElement(this.lastNames);
+
       return {
         id: this.generateId(),
         firstName,
@@ -88,102 +199,17 @@ export class DataService {
   }
 
   private generateProducts(count: number): IProductData[] {
-    return Array.from({ length: count }, () => ({
+    return Array.from({length: count}, () => ({
       id: this.generateId(),
       name: `${this.randomElement(this.productNames)} ${this.randomElement(['Pro', 'Plus', 'Max', 'Lite', ''])}`.trim(),
       category: this.randomElement(this.categories),
       price: this.randomFloat(9.99, 999.99),
       stock: this.randomInt(0, 500),
       sku: `${String.fromCharCode(65 + this.randomInt(0, 25))}${String.fromCharCode(65 + this.randomInt(0, 25))}-${this.randomInt(10000, 99999)}`,
-      description: `High-quality product with premium features.`,
+      description: 'High-quality product with premium features.',
       status: this.randomElement(['available', 'out-of-stock', 'discontinued'] as const),
       createdAt: this.randomDate(new Date(2020, 0, 1), new Date()),
       rating: this.randomFloat(1, 5)
     }));
-  }
-
-  // ============================================
-  // DATA METHODS
-  // ============================================
-
-  private getPageableData<T>(data: T[], options: IDataRequestOptions): Observable<IPageableData<T>> {
-    let filteredData = [...data];
-
-    if (options.search?.trim()) {
-      const searchLower = options.search.toLowerCase();
-      filteredData = filteredData.filter(item =>
-        JSON.stringify(item).toLowerCase().includes(searchLower)
-      );
-    }
-
-    if (options.sortField) {
-      filteredData.sort((a, b) => {
-        const aVal = (a as any)[options.sortField!];
-        const bVal = (b as any)[options.sortField!];
-        if (aVal < bVal) return options.sortOrder === 'asc' ? -1 : 1;
-        if (aVal > bVal) return options.sortOrder === 'asc' ? 1 : -1;
-        return 0;
-      });
-    }
-
-    const totalRecords = filteredData.length;
-    const totalPages = Math.ceil(totalRecords / options.pageSize);
-    const startIndex = (options.page - 1) * options.pageSize;
-    const items = filteredData.slice(startIndex, startIndex + options.pageSize);
-
-    return of({
-      items,
-      totalRecords,
-      totalPages,
-      currentPage: options.page,
-      pageSize: options.pageSize
-    }).pipe(delay(300));
-  }
-
-  getUsers(options: IDataRequestOptions): Observable<IPageableData<IUserData>> {
-    return this.getPageableData(this.usersCache(), options);
-  }
-
-  getProducts(options: IDataRequestOptions): Observable<IPageableData<IProductData>> {
-    return this.getPageableData(this.productsCache(), options);
-  }
-
-  searchUsers(query: string, limit: number = 10): Observable<IUserData[]> {
-    const queryLower = query.toLowerCase();
-    const results = this.usersCache()
-      .filter(u =>
-        u.firstName.toLowerCase().includes(queryLower) ||
-        u.lastName.toLowerCase().includes(queryLower) ||
-        u.email.toLowerCase().includes(queryLower)
-      )
-      .slice(0, limit);
-    return of(results).pipe(delay(150));
-  }
-
-  searchProducts(query: string, limit: number = 10): Observable<IProductData[]> {
-    const queryLower = query.toLowerCase();
-    const results = this.productsCache()
-      .filter(p =>
-        p.name.toLowerCase().includes(queryLower) ||
-        p.sku.toLowerCase().includes(queryLower)
-      )
-      .slice(0, limit);
-    return of(results).pipe(delay(150));
-  }
-
-  getDepartments(): Observable<string[]> {
-    return of(DEPARTMENTS).pipe(delay(100));
-  }
-
-  getRoles(): Observable<string[]> {
-    return of(ROLES).pipe(delay(100));
-  }
-
-  getStatuses(): Observable<{ label: string; value: string }[]> {
-    return of([
-      { label: 'Active', value: 'active' },
-      { label: 'Inactive', value: 'inactive' },
-      { label: 'Pending', value: 'pending' }
-    ]).pipe(delay(100));
   }
 }

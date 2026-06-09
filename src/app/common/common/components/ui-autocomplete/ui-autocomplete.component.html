@@ -1,0 +1,54 @@
+<div class="ui-autocomplete-wrapper" [class.has-error]="hasError()">
+      @if (floatLabel()) {
+        <p-floatlabel [variant]="floatLabelVariant()">
+          <ng-container *ngTemplateOutlet="autocompleteInput" />
+          <label [for]="inputId()">{{ label() }}</label>
+        </p-floatlabel>
+      } @else {
+        @if (label()) {
+          <label [for]="inputId()" class="ui-label">
+            {{ label() }}
+            @if (required()) {
+              <span class="required-mark">*</span>
+            }
+          </label>
+        }
+        <ng-container *ngTemplateOutlet="autocompleteInput" />
+      }
+
+      <ng-template #autocompleteInput>
+        <p-autoComplete
+          [formControl]="activeControl()"
+          [suggestions]="suggestions()"
+          [optionLabel]="field()"
+          [inputId]="inputId()"
+          [placeholder]="placeholder()"
+          [dropdown]="dropdown()"
+          [multiple]="multiple()"
+          [forceSelection]="forceSelection()"
+          [minLength]="minLength()"
+          [delay]="delay()"
+          [showEmptyMessage]="showEmptyMessage()"
+          [emptyMessage]="emptyMessage()"
+          [completeOnFocus]="completeOnFocus()"
+          [showClear]="showClear()"
+          [styleClass]="styleClass()"
+          [virtualScroll]="virtualScroll()"
+          [virtualScrollItemSize]="virtualScrollItemSize()"
+          appendTo="body"
+          (completeMethod)="onSearch($event)"
+          (onSelect)="onItemSelect($event)"
+          (onUnselect)="onItemUnselect($event)"
+          (onClear)="onClearEvent()"
+          (onBlur)="handleBlur()"
+          (onFocus)="onFocus.emit()"
+        />
+      </ng-template>
+
+      @if (hint() && !hasError()) {
+        <small class="ui-hint">{{ hint() }}</small>
+      }
+      @if (hasError()) {
+        <small class="ui-error">{{ errorMessage() }}</small>
+      }
+    </div>

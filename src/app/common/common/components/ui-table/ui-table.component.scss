@@ -1,0 +1,50 @@
+.ui-table-container {
+      width: 100%;
+
+      .ui-table-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        background: white;
+        border: 1px solid white;
+        border-bottom: none;
+        border-radius: 6px 6px 0 0;
+        gap: 1rem;
+        flex-wrap: wrap;
+
+        .toolbar-left, .toolbar-right {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+        }
+
+        .global-search {
+          min-width: 250px;
+        }
+      }
+
+      .avatar-img {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+
+      .action-buttons {
+        display: flex;
+        gap: 0.25rem;
+        justify-content: center;
+      }
+
+      .empty-message {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 3rem;
+        color: #64748b;
+
+        i { font-size: 3rem; margin-bottom: 1rem; opacity: 0.5; }
+        p { margin: 0; font-size: 1.1rem; }
+      }
+    }

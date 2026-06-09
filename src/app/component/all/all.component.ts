@@ -1,4 +1,4 @@
-import {Component, computed, inject, OnInit, signal} from '@angular/core';
+import {Component, computed, inject, signal} from '@angular/core';
 import {
   TabPanelCompatComponent as TabPanel,
   TabViewCompatComponent as TabView
@@ -42,6 +42,7 @@ import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {DataService} from '../../data/data.service';
 import {DecimalPipe} from '@angular/common';
 import {UiTabsComponent} from '@ui/common/components/ui-tab/ui-tab.component';
+import {injectQuery} from '@tanstack/angular-query-experimental';
 
 @Component({
   selector: 'app-all',
@@ -84,7 +85,10 @@ import {UiTabsComponent} from '@ui/common/components/ui-tab/ui-tab.component';
   templateUrl: './all.component.html',
   styleUrl: './all.component.scss'
 })
-export class AllComponent implements OnInit{
+export class AllComponent {
+  private readonly dataService = inject(DataService);
+  private readonly toastService = inject(UiToastService);
+
   buttonLoading = signal(false);
   textValue = signal('');
   emailValue = signal('');
@@ -147,7 +151,15 @@ export class AllComponent implements OnInit{
   ]);
   selectedUser = signal<IUserData | null>(null);
   selectedUsers = signal<IUserData[]>([]);
-  userSuggestions = signal<IUserData[]>([]);
+  private readonly userSearchTerm = signal('');
+  private readonly userSuggestionsQuery = injectQuery(() => ({
+    queryKey: ['users', 'search', this.userSearchTerm()],
+    queryFn: () => this.dataService.searchUsers(this.userSearchTerm(), 10),
+    enabled: this.userSearchTerm().trim().length > 0,
+    initialData: [] as IUserData[],
+    staleTime: 30_000
+  }));
+  userSuggestions = computed(() => this.userSuggestionsQuery.data() ?? []);
   acceptTerms = signal(false);
   subscribeNewsletter = signal(false);
   rememberMe = signal(true);
@@ -250,9 +262,14 @@ export class AllComponent implements OnInit{
   selectedMonth = signal<Date | null>(null);
   selectedYear = signal<Date | null>(null);
   today = signal(new Date());
-  tableData = signal<IUserData[]>([]);
-  tableTotalRecords = signal(0);
-  tableLoading = signal(false);
+  private readonly usersTableQuery = injectQuery(() => ({
+    queryKey: ['users', 'table', {page: 1, pageSize: 100}],
+    queryFn: () => this.dataService.getUsers({page: 1, pageSize: 100}),
+    staleTime: 5 * 60_000
+  }));
+  tableData = computed(() => this.usersTableQuery.data()?.items ?? []);
+  tableTotalRecords = computed(() => this.usersTableQuery.data()?.totalRecords ?? 0);
+  tableLoading = computed(() => this.usersTableQuery.isLoading() || this.usersTableQuery.isFetching());
   selectedTableRows = signal<IUserData[]>([]);
   tableColumns = signal<TableColumn[]>([
     {field: 'avatar', header: '', type: 'avatar', width: '60px', sortable: false, filterable: false},
@@ -402,8 +419,6 @@ export class AllComponent implements OnInit{
     { label: 'Disabled', value: 3, disabled: true }
   ]);
 
-  private dataService = inject(DataService);
-  private toastService = inject(UiToastService);
   splitButtonItems = signal<MenuItem[]>([
     {label: 'Update', icon: 'pi pi-refresh', command: () => this.toastService.info('Update', 'Data updated')},
     {label: 'Delete', icon: 'pi pi-trash', command: () => this.toastService.warn('Delete', 'Item deleted')},
@@ -421,11 +436,6 @@ export class AllComponent implements OnInit{
     {label: 'Logout', icon: 'pi pi-sign-out', command: () => this.toastService.warn('Logout', 'Logging out...')}
   ]);
 
-  ngOnInit(): void {
-    this.loadTableData();
-  }
-
-
   onButtonClick(type: string): void {
     this.toastService.success('Button Clicked', `You clicked the ${type} button`);
   }
@@ -440,30 +450,13 @@ export class AllComponent implements OnInit{
 
 
   searchUsers(query: string): void {
-    this.dataService.searchUsers(query, 10).subscribe(users => {
-      this.userSuggestions.set(users);
-    });
+    this.userSearchTerm.set(query);
   }
 
   onUserSelect(user: IUserData): void {
     this.toastService.info('User Selected', `${user.firstName} ${user.lastName}`);
   }
 
-
-  loadTableData(): void {
-    this.tableLoading.set(true);
-    this.dataService.getUsers({page: 1, pageSize: 100}).subscribe({
-      next: (response) => {
-        this.tableData.set(response.items);
-        this.tableTotalRecords.set(response.totalRecords);
-        this.tableLoading.set(false);
-      },
-      error: () => {
-        this.tableLoading.set(false);
-        this.toastService.error('Error', 'Failed to load data');
-      }
-    });
-  }
 
   onTableAction(event: { action: string; row: IUserData }): void {
     const {action, row} = event;

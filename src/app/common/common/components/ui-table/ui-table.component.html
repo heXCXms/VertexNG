@@ -1,0 +1,170 @@
+<div class="ui-table-container">
+      <!-- Toolbar -->
+      @if (mergedConfig().globalFilter || mergedConfig().exportable) {
+        <div class="ui-table-toolbar">
+          <div class="toolbar-left">
+            @if (mergedConfig().globalFilter) {
+              <p-iconfield iconPosition="left">
+                <p-inputicon styleClass="pi pi-search" />
+                <input
+                  pInputText
+                  type="text"
+                  [(ngModel)]="globalFilterValue"
+                  (input)="onGlobalFilter($event)"
+                  placeholder="Search..."
+                  class="global-search"
+                />
+              </p-iconfield>
+            }
+          </div>
+          <div class="toolbar-right">
+            @if (globalFilterValue()) {
+              <p-button
+                icon="pi pi-filter-slash"
+                label="Clear"
+                severity="secondary"
+                [text]="true"
+                (onClick)="clearFilters()"
+              />
+            }
+            @if (mergedConfig().exportable) {
+              <p-button
+                icon="pi pi-download"
+                label="Export"
+                severity="secondary"
+                [outlined]="true"
+                (onClick)="exportData()"
+              />
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Table -->
+      <p-table
+        #dt
+        [value]="data()"
+        [columns]="columns()"
+        [totalRecords]="totalRecords()"
+        [paginator]="mergedConfig().paginator"
+        [rows]="mergedConfig().rows"
+        [rowsPerPageOptions]="mergedConfig().rowsPerPageOptions"
+        [showCurrentPageReport]="mergedConfig().showCurrentPageReport"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+        [selectionMode]="mergedConfig().selectionMode"
+        [(selection)]="selection"
+        [dataKey]="mergedConfig().dataKey"
+        [stripedRows]="mergedConfig().stripedRows"
+        [showGridlines]="mergedConfig().gridLines"
+        [scrollable]="mergedConfig().scrollable"
+        [scrollHeight]="mergedConfig().scrollHeight"
+        [virtualScroll]="mergedConfig().virtualScroll"
+        [virtualScrollItemSize]="mergedConfig().virtualScrollItemSize"
+        [loading]="mergedConfig().loading"
+        [lazy]="mergedConfig().lazy"
+        [resizableColumns]="mergedConfig().resizableColumns"
+        [reorderableColumns]="mergedConfig().reorderableColumns"
+        [globalFilterFields]="filterFields()"
+        styleClass="ui-table"
+        (onLazyLoad)="onLazyLoadEvent($event)"
+        (onRowSelect)="onRowSelectEvent($event)"
+        (onRowUnselect)="onRowUnselectEvent($event)"
+        (onSort)="onSortEvent($event)"
+        (onPage)="onPageEvent($event)"
+      >
+        <!-- Header -->
+        <ng-template pTemplate="header">
+          <tr>
+            @if (mergedConfig().selectionMode === 'multiple') {
+              <th style="width: 4rem">
+                <p-tableHeaderCheckbox />
+              </th>
+            }
+            @for (col of columns(); track col.field) {
+              <th
+                [pSortableColumn]="col.sortable !== false ? col.field : undefined"
+                [style.width]="col.width"
+                [style.text-align]="col.align || 'left'"
+              >
+                {{ col.header }}
+                @if (col.sortable !== false) {
+                  <p-sortIcon [field]="col.field" />
+                }
+              </th>
+            }
+          </tr>
+        </ng-template>
+
+        <!-- Body -->
+        <ng-template pTemplate="body" let-row let-rowIndex="rowIndex">
+          <tr [pSelectableRow]="row" [pSelectableRowIndex]="rowIndex">
+            @if (mergedConfig().selectionMode === 'multiple') {
+              <td>
+                <p-tableCheckbox [value]="row" />
+              </td>
+            }
+            @for (col of columns(); track col.field) {
+              <td [style.text-align]="col.align || 'left'">
+                @switch (col.type) {
+                  @case ('currency') {
+                    {{ formatCurrency(row[col.field]) }}
+                  }
+                  @case ('date') {
+                    {{ formatDate(row[col.field]) }}
+                  }
+                  @case ('boolean') {
+                    <i class="pi" [class.pi-check]="row[col.field]" [class.pi-times]="!row[col.field]"
+                       [style.color]="row[col.field] ? 'greenyellow' : 'red'"></i>
+                  }
+                  @case ('status') {
+                    <p-tag [value]="row[col.field]" [severity]="getStatusSeverity(row[col.field])" />
+                  }
+                  @case ('avatar') {
+                    <img [src]="row[col.field]" [alt]="row['name'] || 'Avatar'" class="avatar-img" />
+                  }
+                  @case ('actions') {
+                    <div class="action-buttons">
+                      <p-button icon="pi pi-eye" [rounded]="true" [text]="true" severity="info" pTooltip="View" (onClick)="onAction('view', row)" />
+                      <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" severity="success" pTooltip="Edit" (onClick)="onAction('edit', row)" />
+                      <p-button icon="pi pi-trash" [rounded]="true" [text]="true" severity="danger" pTooltip="Delete" (onClick)="onAction('delete', row)" />
+                    </div>
+                  }
+                  @case ('template') {
+                    <ng-container *ngTemplateOutlet="col.template; context: { $implicit: row, column: col }" />
+                  }
+                  @default {
+                    {{ row[col.field] }}
+                  }
+                }
+              </td>
+            }
+          </tr>
+        </ng-template>
+
+        <!-- Empty -->
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td [attr.colspan]="columns().length + (mergedConfig().selectionMode === 'multiple' ? 1 : 0)">
+              <div class="empty-message">
+                <i class="pi pi-inbox"></i>
+                <p>{{ mergedConfig().emptyMessage }}</p>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+
+        <!-- Loading -->
+        <ng-template pTemplate="loadingbody">
+          @for (_ of [1,2,3,4,5]; track $index) {
+            <tr>
+              @if (mergedConfig().selectionMode === 'multiple') {
+                <td><p-skeleton width="1.5rem" height="1.5rem" /></td>
+              }
+              @for (col of columns(); track col.field) {
+                <td><p-skeleton [width]="col.width || '100%'" height="1.2rem" /></td>
+              }
+            </tr>
+          }
+        </ng-template>
+      </p-table>
+    </div>

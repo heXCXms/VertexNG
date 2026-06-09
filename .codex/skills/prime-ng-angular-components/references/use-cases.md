@@ -45,6 +45,15 @@ Use for Angular, PrimeNG, Tailwind, or TypeScript upgrades.
 - Query package peer dependencies before forcing installs.
 - Replace deprecated PrimeNG exports instead of externalizing missing paths.
 
+## Query Data
+
+Use for async demo data, caching, and server-state style examples.
+
+- Provide TanStack Query once in `src/app/app.config.ts`.
+- Keep demo service methods promise-based so they can be passed directly to `injectQuery`.
+- Prefer query signals over manual component subscriptions.
+- Pin `@tanstack/angular-query-experimental` to an exact patch version because it is experimental.
+
 ## Documentation
 
 Use for README and skill updates.

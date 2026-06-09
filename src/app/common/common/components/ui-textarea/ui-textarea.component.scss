@@ -1,0 +1,28 @@
+.ui-textarea-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      width: 100%;
+
+      .ui-label {
+        font-weight: 500;
+        color: #1e293b;
+        .required-mark { color: red; margin-left: 2px; }
+      }
+
+      .ui-textarea-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .ui-hint { color: #64748b; font-size: 0.875rem; }
+      .ui-error { color: red; font-size: 0.875rem; }
+      .ui-char-count { color: #64748b; font-size: 0.75rem; margin-left: auto; }
+
+      &.has-error {
+        textarea { border-color: red !important; }
+      }
+
+      textarea { width: 100%; }
+    }

@@ -6,45 +6,8 @@ import { ChipModule } from 'primeng/chip';
   selector: 'ui-chip',
   standalone: true,
   imports: [ChipModule],
-  template: `
-    <p-chip
-      [label]="label()"
-      [icon]="icon()"
-      [image]="image()"
-      [alt]="alt()"
-      [removable]="removable()"
-      [styleClass]="chipClass()"
-      (onRemove)="onRemoveEvent($event)"
-    />
-  `,
-  styles: [`
-    :host {
-      display: inline-flex;
-    }
-
-    ::ng-deep {
-      .chip-success {
-        background: greenyellow !important;
-        color: green !important;
-      }
-      .chip-info {
-        background: cornflowerblue !important;
-        color: blue !important;
-      }
-      .chip-warn {
-        background: yellowgreen !important;
-        color: yellow !important;
-      }
-      .chip-danger {
-        background: indianred !important;
-        color: red !important;
-      }
-      .chip-secondary {
-        background: white !important;
-        color: #64748b !important;
-      }
-    }
-  `]
+  templateUrl: './ui-chip.component.html',
+  styleUrl: './ui-chip.component.scss'
 })
 export class UiChipComponent {
   label = input<string>('');

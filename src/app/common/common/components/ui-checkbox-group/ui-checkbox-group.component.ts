@@ -15,83 +15,8 @@ export type CheckboxLayout = 'horizontal' | 'vertical';
   selector: 'ui-checkbox-group',
   standalone: true,
   imports: [ReactiveFormsModule, FormsModule, CheckboxModule],
-  template: `
-    <div class="ui-checkbox-group-wrapper" [class.has-error]="hasError()">
-      @if (label()) {
-        <label class="ui-group-label">
-          {{ label() }}
-          @if (required()) {
-            <span class="required-mark">*</span>
-          }
-        </label>
-      }
-
-      <div class="ui-checkbox-group" [class.horizontal]="layout() === 'horizontal'" [class.vertical]="layout() === 'vertical'">
-        @for (option of options(); track option.value) {
-          <div class="ui-checkbox-item">
-            <p-checkbox
-              [formControl]="activeControl()"
-              [inputId]="inputId() + '_' + option.value"
-              [name]="name()"
-              [value]="option.value"
-              [disabled]="option.disabled"
-            />
-            <label [for]="inputId() + '_' + option.value" class="ui-checkbox-label">
-              {{ option.label }}
-            </label>
-          </div>
-        }
-      </div>
-
-      @if (hint() && !hasError()) {
-        <small class="ui-hint">{{ hint() }}</small>
-      }
-      @if (hasError()) {
-        <small class="ui-error">{{ errorMessage() }}</small>
-      }
-    </div>
-  `,
-  styles: [`
-    .ui-checkbox-group-wrapper {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-
-      .ui-group-label {
-        font-weight: 500;
-        color: #1e293b;
-        .required-mark { color: red; margin-left: 2px; }
-      }
-
-      .ui-checkbox-group {
-        display: flex;
-        gap: 1rem;
-
-        &.horizontal {
-          flex-direction: row;
-          flex-wrap: wrap;
-        }
-
-        &.vertical {
-          flex-direction: column;
-        }
-
-        .ui-checkbox-item {
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-
-          .ui-checkbox-label {
-            cursor: pointer;
-            user-select: none;
-          }
-        }
-      }
-
-      .ui-hint { color: #64748b; font-size: 0.875rem; }
-      .ui-error { color: red; font-size: 0.875rem; }
-    }
-  `]
+  templateUrl: './ui-checkbox-group.component.html',
+  styleUrl: './ui-checkbox-group.component.scss'
 })
 export class UiCheckboxGroupComponent {
   protected internalControl = new FormControl<any[]>([]);

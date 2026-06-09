@@ -1,0 +1,13 @@
+<div class="ui-radio-wrapper">
+      <p-radioButton
+        [formControl]="activeControl()"
+        [inputId]="inputId()"
+        [name]="name()"
+        [value]="radioValue()"
+      />
+      @if (label()) {
+        <label [for]="inputId()" class="ui-radio-label">
+          {{ label() }}
+        </label>
+      }
+    </div>

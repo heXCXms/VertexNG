@@ -1,0 +1,28 @@
+<div class="ui-checkbox-wrapper" [class.has-error]="hasError()">
+      <p-checkbox
+        [formControl]="activeControl()"
+        [inputId]="inputId()"
+        [name]="name()"
+        [value]="checkboxValue()"
+        [binary]="binary()"
+        [trueValue]="trueValue()"
+        [falseValue]="falseValue()"
+        [readonly]="readonly()"
+        [styleClass]="styleClass()"
+      />
+      @if (label()) {
+        <label [for]="inputId()" class="ui-checkbox-label">
+          {{ label() }}
+          @if (required()) {
+            <span class="required-mark">*</span>
+          }
+        </label>
+      }
+
+      @if (hint() && !hasError()) {
+        <small class="ui-hint">{{ hint() }}</small>
+      }
+      @if (hasError()) {
+        <small class="ui-error">{{ errorMessage() }}</small>
+      }
+    </div>

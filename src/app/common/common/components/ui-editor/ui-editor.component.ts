@@ -7,56 +7,8 @@ import { EditorModule } from 'primeng/editor';
   selector: 'ui-editor',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, FormsModule, EditorModule],
-  template: `
-    <div class="ui-editor-wrapper" [class.has-error]="hasError()">
-      @if (label()) {
-        <label class="ui-label">
-          {{ label() }}
-          @if (required()) {
-            <span class="required-mark">*</span>
-          }
-        </label>
-      }
-
-      <p-editor
-        [formControl]="activeControl()"
-        [style]="{ height: height() }"
-        [placeholder]="placeholder()"
-        [readonly]="readonly()"
-        [formats]="formats()"
-        (onTextChange)="onTextChangeEvent($event)"
-        (onSelectionChange)="onSelectionChangeEvent($event)"
-      />
-
-      @if (hint() && !hasError()) {
-        <small class="ui-hint">{{ hint() }}</small>
-      }
-      @if (hasError()) {
-        <small class="ui-error">{{ errorMessage() }}</small>
-      }
-    </div>
-  `,
-  styles: [`
-    .ui-editor-wrapper {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      width: 100%;
-
-      .ui-label {
-        font-weight: 500;
-        color: #1e293b;
-        .required-mark { color: red; margin-left: 2px; }
-      }
-
-      .ui-hint { color: #64748b; font-size: 0.875rem; }
-      .ui-error { color: red; font-size: 0.875rem; }
-
-      &.has-error {
-        ::ng-deep .p-editor-container { border-color: red !important; }
-      }
-    }
-  `]
+  templateUrl: './ui-editor.component.html',
+  styleUrl: './ui-editor.component.scss'
 })
 export class UiEditorComponent {
   protected internalControl = new FormControl<string>('');

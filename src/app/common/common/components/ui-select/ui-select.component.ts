@@ -18,84 +18,8 @@ export interface SelectOption {
   selector: 'ui-select',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, FormsModule, SelectModule, FloatLabelModule],
-  template: `
-    <div class="ui-select-wrapper" [class.has-error]="hasError()">
-      @if (floatLabel()) {
-        <p-floatlabel [variant]="floatLabelVariant()">
-          <ng-container *ngTemplateOutlet="selectInput" />
-          <label [for]="inputId()">{{ label() }}</label>
-        </p-floatlabel>
-      } @else {
-        @if (label()) {
-          <label [for]="inputId()" class="ui-label">
-            {{ label() }}
-            @if (required()) {
-              <span class="required-mark">*</span>
-            }
-          </label>
-        }
-        <ng-container *ngTemplateOutlet="selectInput" />
-      }
-
-      <ng-template #selectInput>
-        <p-select
-          [formControl]="activeControl()"
-          [options]="options()"
-          [optionLabel]="optionLabel()"
-          [optionValue]="optionValue()"
-          [optionDisabled]="optionDisabled()"
-          [optionGroupLabel]="optionGroupLabel()"
-          [optionGroupChildren]="optionGroupChildren()"
-          [placeholder]="placeholder()"
-          [filter]="filter()"
-          [filterPlaceholder]="filterPlaceholder()"
-          [showClear]="showClear()"
-          [editable]="editable()"
-          [inputId]="inputId()"
-          [styleClass]="styleClass()"
-          [virtualScroll]="virtualScroll()"
-          [virtualScrollItemSize]="virtualScrollItemSize()"
-          [scrollHeight]="scrollHeight()"
-          [lazy]="lazy()"
-          appendTo="body"
-          (onBlur)="handleBlur()"
-          (onFocus)="onFocus.emit()"
-          (onChange)="onSelectionChange($event)"
-          (onLazyLoad)="onLazyLoadEvent($event)"
-        />
-      </ng-template>
-
-      @if (hint() && !hasError()) {
-        <small class="ui-hint">{{ hint() }}</small>
-      }
-      @if (hasError()) {
-        <small class="ui-error">{{ errorMessage() }}</small>
-      }
-    </div>
-  `,
-  styles: [`
-    .ui-select-wrapper {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      width: 100%;
-
-      .ui-label {
-        font-weight: 500;
-        color: #1e293b;
-        .required-mark { color: red; margin-left: 2px; }
-      }
-
-      .ui-hint { color: #64748b; font-size: 0.875rem; }
-      .ui-error { color: red; font-size: 0.875rem; }
-
-      &.has-error {
-        ::ng-deep .p-select { border-color: red !important; }
-      }
-
-      p-select { width: 100%; }
-    }
-  `]
+  templateUrl: './ui-select.component.html',
+  styleUrl: './ui-select.component.scss'
 })
 export class UiSelectComponent {
   protected internalControl = new FormControl<any>(null);

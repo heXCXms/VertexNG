@@ -1,0 +1,21 @@
+.ui-select-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      width: 100%;
+
+      .ui-label {
+        font-weight: 500;
+        color: #1e293b;
+        .required-mark { color: red; margin-left: 2px; }
+      }
+
+      .ui-hint { color: #64748b; font-size: 0.875rem; }
+      .ui-error { color: red; font-size: 0.875rem; }
+
+      &.has-error {
+        ::ng-deep .p-select { border-color: red !important; }
+      }
+
+      p-select { width: 100%; }
+    }

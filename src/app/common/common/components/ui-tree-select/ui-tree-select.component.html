@@ -1,0 +1,44 @@
+<div class="ui-tree-select-wrapper" [class.has-error]="hasError()">
+      @if (floatLabel()) {
+        <p-floatlabel [variant]="floatLabelVariant()">
+          <ng-container *ngTemplateOutlet="treeSelectInput" />
+          <label [for]="inputId()">{{ label() }}</label>
+        </p-floatlabel>
+      } @else {
+        @if (label()) {
+          <label [for]="inputId()" class="ui-label">
+            {{ label() }}
+            @if (required()) {
+              <span class="required-mark">*</span>
+            }
+          </label>
+        }
+        <ng-container *ngTemplateOutlet="treeSelectInput" />
+      }
+
+      <ng-template #treeSelectInput>
+        <p-treeSelect
+          [formControl]="activeControl()"
+          [options]="options()"
+          [inputId]="inputId()"
+          [placeholder]="placeholder()"
+          [selectionMode]="selectionMode()"
+          [filter]="filter()"
+          [filterPlaceholder]="filterPlaceholder()"
+          [showClear]="showClear()"
+          [display]="display()"
+          [scrollHeight]="scrollHeight()"
+          [pStyleClass]="styleClass()"
+          appendTo="body"
+          (onNodeSelect)="onNodeSelectEvent($event)"
+          (onNodeUnselect)="onNodeUnselectEvent($event)"
+        />
+      </ng-template>
+
+      @if (hint() && !hasError()) {
+        <small class="ui-hint">{{ hint() }}</small>
+      }
+      @if (hasError()) {
+        <small class="ui-error">{{ errorMessage() }}</small>
+      }
+    </div>

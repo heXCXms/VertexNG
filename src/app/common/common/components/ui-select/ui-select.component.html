@@ -1,0 +1,53 @@
+<div class="ui-select-wrapper" [class.has-error]="hasError()">
+      @if (floatLabel()) {
+        <p-floatlabel [variant]="floatLabelVariant()">
+          <ng-container *ngTemplateOutlet="selectInput" />
+          <label [for]="inputId()">{{ label() }}</label>
+        </p-floatlabel>
+      } @else {
+        @if (label()) {
+          <label [for]="inputId()" class="ui-label">
+            {{ label() }}
+            @if (required()) {
+              <span class="required-mark">*</span>
+            }
+          </label>
+        }
+        <ng-container *ngTemplateOutlet="selectInput" />
+      }
+
+      <ng-template #selectInput>
+        <p-select
+          [formControl]="activeControl()"
+          [options]="options()"
+          [optionLabel]="optionLabel()"
+          [optionValue]="optionValue()"
+          [optionDisabled]="optionDisabled()"
+          [optionGroupLabel]="optionGroupLabel()"
+          [optionGroupChildren]="optionGroupChildren()"
+          [placeholder]="placeholder()"
+          [filter]="filter()"
+          [filterPlaceholder]="filterPlaceholder()"
+          [showClear]="showClear()"
+          [editable]="editable()"
+          [inputId]="inputId()"
+          [styleClass]="styleClass()"
+          [virtualScroll]="virtualScroll()"
+          [virtualScrollItemSize]="virtualScrollItemSize()"
+          [scrollHeight]="scrollHeight()"
+          [lazy]="lazy()"
+          appendTo="body"
+          (onBlur)="handleBlur()"
+          (onFocus)="onFocus.emit()"
+          (onChange)="onSelectionChange($event)"
+          (onLazyLoad)="onLazyLoadEvent($event)"
+        />
+      </ng-template>
+
+      @if (hint() && !hasError()) {
+        <small class="ui-hint">{{ hint() }}</small>
+      }
+      @if (hasError()) {
+        <small class="ui-error">{{ errorMessage() }}</small>
+      }
+    </div>

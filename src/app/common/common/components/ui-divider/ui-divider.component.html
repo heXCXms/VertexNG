@@ -1,0 +1,11 @@
+<p-divider
+      [layout]="layout()"
+      [type]="type()"
+      [align]="align()"
+      [styleClass]="styleClass()"
+    >
+      @if (label()) {
+        <span class="ui-divider-label">{{ label() }}</span>
+      }
+      <ng-content />
+    </p-divider>

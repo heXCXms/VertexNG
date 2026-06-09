@@ -17,3 +17,9 @@
 - Trigger: User requested no current changes inside `src/app/common`.
 - Rule learned: Treat `src/app/common` as the protected shared component surface unless the task explicitly asks to modify it.
 - Validation command: `rg --files -g '!src/app/common/**'`.
+
+## 2026-06-09
+
+- Trigger: Added `@tanstack/angular-query-experimental` to the Angular 21 workbench.
+- Rule learned: Pin the experimental package to an exact patch version and provide it with `provideTanStackQuery(new QueryClient(...))` in `app.config.ts`; use promise-returning service methods in `injectQuery` query functions.
+- Validation command: `npm run build`.

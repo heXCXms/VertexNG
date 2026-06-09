@@ -10,69 +10,8 @@ export type DialogSeverity = 'success' | 'info' | 'warn' | 'danger' | 'help' | '
   selector: 'ui-dialog',
   standalone: true,
   imports: [DialogModule, ButtonModule],
-  template: `
-    <p-dialog
-      [(visible)]="visible"
-      [header]="header()"
-      [modal]="modal()"
-      [draggable]="draggable()"
-      [resizable]="resizable()"
-      [closable]="closable()"
-      [closeOnEscape]="closeOnEscape()"
-      [dismissableMask]="dismissableMask()"
-      [maximizable]="maximizable()"
-      [style]="dialogStyle()"
-      [breakpoints]="breakpoints()"
-      [position]="position()"
-      [contentStyle]="contentStyle()"
-      [styleClass]="styleClass()"
-      (onShow)="onShow.emit()"
-      (onHide)="onHideDialog()"
-    >
-      @if (showHeaderTemplate()) {
-        <ng-template pTemplate="header">
-          <ng-content select="[dialog-header]" />
-        </ng-template>
-      }
-
-      <ng-content />
-
-      @if (showFooter()) {
-        <ng-template pTemplate="footer">
-          <ng-content select="[dialog-footer]" />
-          @if (!hasCustomFooter()) {
-            <div class="dialog-footer-buttons">
-              @if (showCancelButton()) {
-                <p-button
-                  [label]="cancelLabel()"
-                  [icon]="cancelIcon()"
-                  severity="secondary"
-                  [outlined]="true"
-                  (onClick)="onCancel()"
-                />
-              }
-              @if (showConfirmButton()) {
-                <p-button
-                  [label]="confirmLabel()"
-                  [icon]="confirmIcon()"
-                  [severity]="confirmSeverity()"
-                  [loading]="confirmLoading()"
-                  (onClick)="onConfirmClick()"
-                />
-              }
-            </div>
-          }
-        </ng-template>
-      }
-    </p-dialog>
-  `,
-  styles: [`
-    .dialog-footer-buttons {
-      display: flex;
-      gap: 0.5rem;
-      justify-content: flex-end;
-    }
-  `]
+  templateUrl: './ui-dialog.component.html',
+  styleUrl: './ui-dialog.component.scss'
 })
 export class UiDialogComponent {
   header = input<string>('');

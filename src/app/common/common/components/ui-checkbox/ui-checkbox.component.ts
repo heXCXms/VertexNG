@@ -7,61 +7,8 @@ import { CheckboxModule } from 'primeng/checkbox';
   selector: 'ui-checkbox',
   standalone: true,
   imports: [ReactiveFormsModule, FormsModule, CheckboxModule],
-  template: `
-    <div class="ui-checkbox-wrapper" [class.has-error]="hasError()">
-      <p-checkbox
-        [formControl]="activeControl()"
-        [inputId]="inputId()"
-        [name]="name()"
-        [value]="checkboxValue()"
-        [binary]="binary()"
-        [trueValue]="trueValue()"
-        [falseValue]="falseValue()"
-        [readonly]="readonly()"
-        [styleClass]="styleClass()"
-      />
-      @if (label()) {
-        <label [for]="inputId()" class="ui-checkbox-label">
-          {{ label() }}
-          @if (required()) {
-            <span class="required-mark">*</span>
-          }
-        </label>
-      }
-
-      @if (hint() && !hasError()) {
-        <small class="ui-hint">{{ hint() }}</small>
-      }
-      @if (hasError()) {
-        <small class="ui-error">{{ errorMessage() }}</small>
-      }
-    </div>
-  `,
-  styles: [`
-    .ui-checkbox-wrapper {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-
-      .ui-checkbox-label {
-        cursor: pointer;
-        user-select: none;
-        .required-mark { color: red; margin-left: 2px; }
-      }
-
-      .ui-hint {
-        width: 100%;
-        color: #64748b;
-        font-size: 0.875rem;
-      }
-      .ui-error {
-        width: 100%;
-        color: red;
-        font-size: 0.875rem;
-      }
-    }
-  `]
+  templateUrl: './ui-checkbox.component.html',
+  styleUrl: './ui-checkbox.component.scss'
 })
 export class UiCheckboxComponent {
   protected internalControl = new FormControl<any>(false);

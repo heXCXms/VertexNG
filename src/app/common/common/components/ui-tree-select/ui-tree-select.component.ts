@@ -23,75 +23,8 @@ export type FloatLabelVariant = 'in' | 'over' | 'on';
   selector: 'ui-tree-select',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, FormsModule, TreeSelectModule, FloatLabelModule, StyleClass],
-  template: `
-    <div class="ui-tree-select-wrapper" [class.has-error]="hasError()">
-      @if (floatLabel()) {
-        <p-floatlabel [variant]="floatLabelVariant()">
-          <ng-container *ngTemplateOutlet="treeSelectInput" />
-          <label [for]="inputId()">{{ label() }}</label>
-        </p-floatlabel>
-      } @else {
-        @if (label()) {
-          <label [for]="inputId()" class="ui-label">
-            {{ label() }}
-            @if (required()) {
-              <span class="required-mark">*</span>
-            }
-          </label>
-        }
-        <ng-container *ngTemplateOutlet="treeSelectInput" />
-      }
-
-      <ng-template #treeSelectInput>
-        <p-treeSelect
-          [formControl]="activeControl()"
-          [options]="options()"
-          [inputId]="inputId()"
-          [placeholder]="placeholder()"
-          [selectionMode]="selectionMode()"
-          [filter]="filter()"
-          [filterPlaceholder]="filterPlaceholder()"
-          [showClear]="showClear()"
-          [display]="display()"
-          [scrollHeight]="scrollHeight()"
-          [pStyleClass]="styleClass()"
-          appendTo="body"
-          (onNodeSelect)="onNodeSelectEvent($event)"
-          (onNodeUnselect)="onNodeUnselectEvent($event)"
-        />
-      </ng-template>
-
-      @if (hint() && !hasError()) {
-        <small class="ui-hint">{{ hint() }}</small>
-      }
-      @if (hasError()) {
-        <small class="ui-error">{{ errorMessage() }}</small>
-      }
-    </div>
-  `,
-  styles: [`
-    .ui-tree-select-wrapper {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      width: 100%;
-
-      .ui-label {
-        font-weight: 500;
-        color: #1e293b;
-        .required-mark { color: red; margin-left: 2px; }
-      }
-
-      .ui-hint { color: #64748b; font-size: 0.875rem; }
-      .ui-error { color: red; font-size: 0.875rem; }
-
-      &.has-error {
-        ::ng-deep .p-treeselect { border-color: red !important; }
-      }
-
-      p-treeSelect { width: 100%; }
-    }
-  `]
+  templateUrl: './ui-tree-select.component.html',
+  styleUrl: './ui-tree-select.component.scss'
 })
 export class UiTreeSelectComponent {
   protected internalControl = new FormControl<any>(null);

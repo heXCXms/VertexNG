@@ -9,22 +9,8 @@ export type SplitterStateStorage = 'session' | 'local';
   selector: 'ui-splitter',
   standalone: true,
   imports: [CommonModule, SplitterModule],
-  template: `
-    <p-splitter
-      [layout]="layout()"
-      [gutterSize]="gutterSize()"
-      [stateKey]="stateKey()"
-      [stateStorage]="stateStorage()"
-      [minSizes]="minSizes()"
-      [panelSizes]="panelSizes()"
-      [styleClass]="styleClass()"
-      [style]="style()"
-      (onResizeStart)="onResizeStartEvent($event)"
-      (onResizeEnd)="onResizeEndEvent($event)"
-    >
-      <ng-content />
-    </p-splitter>
-  `
+  templateUrl: './ui-splitter.component.html',
+  styleUrl: './ui-splitter.component.scss'
 })
 export class UiSplitterComponent {
   layout = input<SplitterLayout>('horizontal');

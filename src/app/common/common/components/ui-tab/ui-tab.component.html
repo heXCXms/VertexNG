@@ -1,0 +1,28 @@
+<p-tabs
+      [(value)]="valueModel"
+      [scrollable]="scrollable()"
+      [lazy]="lazy()"
+      [selectOnFocus]="selectOnFocus()"
+      [showNavigators]="showNavigators()"
+    >
+      <p-tablist>
+        @for (tab of tabs(); track tab.value) {
+          <p-tab
+            [value]="tab.value"
+            [disabled]="tab.disabled"
+          >
+            {{ tab.label }}
+          </p-tab>
+        }
+      </p-tablist>
+
+      <p-tabpanels>
+        @for (tab of tabs(); track tab.value) {
+          <p-tabpanel [value]="tab.value">
+            <ng-container
+              *ngTemplateOutlet="contentTemplate(); context: { $implicit: tab }"
+            />
+          </p-tabpanel>
+        }
+      </p-tabpanels>
+    </p-tabs>

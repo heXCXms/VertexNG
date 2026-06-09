@@ -7,70 +7,8 @@ import { SliderModule } from 'primeng/slider';
   selector: 'ui-slider',
   standalone: true,
   imports: [ReactiveFormsModule, FormsModule, SliderModule],
-  template: `
-    <div class="ui-slider-wrapper" [class.has-error]="hasError()">
-      @if (label()) {
-        <div class="ui-slider-header">
-          <label class="ui-label">
-            {{ label() }}
-            @if (required()) {
-              <span class="required-mark">*</span>
-            }
-          </label>
-          @if (showValue()) {
-            <span class="ui-slider-value">{{ displayValue() }}</span>
-          }
-        </div>
-      }
-
-      <p-slider
-        [formControl]="activeControl()"
-        [min]="min()"
-        [max]="max()"
-        [step]="step()"
-        [range]="range()"
-        [orientation]="orientation()"
-        [styleClass]="styleClass()"
-        (onChange)="onChangeEvent($event)"
-        (onSlideEnd)="onSlideEndEvent($event)"
-      />
-
-      @if (hint() && !hasError()) {
-        <small class="ui-hint">{{ hint() }}</small>
-      }
-      @if (hasError()) {
-        <small class="ui-error">{{ errorMessage() }}</small>
-      }
-    </div>
-  `,
-  styles: [`
-    .ui-slider-wrapper {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      width: 100%;
-
-      .ui-slider-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-
-      .ui-label {
-        font-weight: 500;
-        color: #1e293b;
-        .required-mark { color: red; margin-left: 2px; }
-      }
-
-      .ui-slider-value {
-        font-weight: 600;
-        color: #3b82f6;
-      }
-
-      .ui-hint { color: #64748b; font-size: 0.875rem; }
-      .ui-error { color: red; font-size: 0.875rem; }
-    }
-  `]
+  templateUrl: './ui-slider.component.html',
+  styleUrl: './ui-slider.component.scss'
 })
 export class UiSliderComponent {
   protected internalControl = new FormControl<number | number[]>(0);

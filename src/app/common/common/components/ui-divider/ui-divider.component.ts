@@ -10,25 +10,8 @@ export type DividerAlign = 'left' | 'center' | 'right' | 'top' | 'center' | 'bot
   selector: 'ui-divider',
   standalone: true,
   imports: [DividerModule],
-  template: `
-    <p-divider
-      [layout]="layout()"
-      [type]="type()"
-      [align]="align()"
-      [styleClass]="styleClass()"
-    >
-      @if (label()) {
-        <span class="ui-divider-label">{{ label() }}</span>
-      }
-      <ng-content />
-    </p-divider>
-  `,
-  styles: [`
-    .ui-divider-label {
-      font-size: 0.875rem;
-      color: #64748b;
-    }
-  `]
+  templateUrl: './ui-divider.component.html',
+  styleUrl: './ui-divider.component.scss'
 })
 export class UiDividerComponent {
   layout = input<DividerLayout>('horizontal');

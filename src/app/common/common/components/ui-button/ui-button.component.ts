@@ -10,29 +10,8 @@ export type ButtonSize = 'small' | 'large' | undefined;
   selector: 'ui-button',
   standalone: true,
   imports: [ButtonModule, TooltipModule],
-  template: `
-    <p-button
-      [label]="label()"
-      [icon]="icon()"
-      [iconPos]="iconPos()"
-      [severity]="variant()"
-      [size]="size()"
-      [outlined]="outlined()"
-      [text]="text()"
-      [rounded]="rounded()"
-      [raised]="raised()"
-      [disabled]="disabled()"
-      [loading]="loading()"
-      [loadingIcon]="loadingIcon()"
-      [badge]="badge()"
-      [badgeSeverity]="badgeSeverity()"
-      [pTooltip]="tooltip()"
-      [tooltipPosition]="tooltipPosition()"
-      (onClick)="onClick.emit($event)"
-    >
-      <ng-content />
-    </p-button>
-  `
+  templateUrl: './ui-button.component.html',
+  styleUrl: './ui-button.component.scss'
 })
 export class UiButtonComponent {
   label = input<string>('');

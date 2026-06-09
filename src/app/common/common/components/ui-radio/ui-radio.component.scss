@@ -1,0 +1,10 @@
+.ui-radio-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+
+      .ui-radio-label {
+        cursor: pointer;
+        user-select: none;
+      }
+    }

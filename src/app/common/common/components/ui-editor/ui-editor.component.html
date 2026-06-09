@@ -1,0 +1,27 @@
+<div class="ui-editor-wrapper" [class.has-error]="hasError()">
+      @if (label()) {
+        <label class="ui-label">
+          {{ label() }}
+          @if (required()) {
+            <span class="required-mark">*</span>
+          }
+        </label>
+      }
+
+      <p-editor
+        [formControl]="activeControl()"
+        [style]="{ height: height() }"
+        [placeholder]="placeholder()"
+        [readonly]="readonly()"
+        [formats]="formats()"
+        (onTextChange)="onTextChangeEvent($event)"
+        (onSelectionChange)="onSelectionChangeEvent($event)"
+      />
+
+      @if (hint() && !hasError()) {
+        <small class="ui-hint">{{ hint() }}</small>
+      }
+      @if (hasError()) {
+        <small class="ui-error">{{ errorMessage() }}</small>
+      }
+    </div>
