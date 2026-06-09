@@ -1,40 +1,61 @@
-# PrimeNgAndOtherComponent
+# PrimeNG Design System Workbench
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.9.
+Angular 21 + PrimeNG 21 workbench for building and validating a reusable PrimeNG-based design system.
 
-## Development server
+The shared component wrappers live under `src/app/common`. Treat that folder as the design-system implementation area. The surrounding app is the documentation and testing workbench.
 
-To start a local development server, run:
+## Stack
 
-```bash
-ng serve
+- Angular `21.2`
+- PrimeNG `21.1`
+- PrimeUIX Aura theme through `@primeuix/themes`
+- Tailwind CSS with `tw-` prefix
+- Standalone Angular components and signal APIs
+
+## Commands
+
+Start the workbench:
+
+```sh
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Build for production:
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+```sh
+npm run build
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Run the default verification:
 
-```bash
-ng generate --help
+```sh
+npm run check
 ```
 
-## Building
+Run tests when specs are present:
 
-To build the project run:
-
-```bash
-ng build
+```sh
+npm test
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Project Layout
+
+- `src/app/common`: reusable UI component wrappers and shared resources.
+- `src/app/component/all`: main design-system workbench page.
+- `src/app/component/test`: isolated playground for experiments before promoting examples.
+- `src/app/data`: deterministic demo data services for workbench scenarios.
+- `.codex/skills/prime-ng-angular-components`: local Codex skill for this design-system repo.
+
+## Working Rules
+
+- Do not make broad changes inside `src/app/common` unless the task is explicitly about a shared component.
+- Use the workbench pages to document behavior, variants, and integration examples.
+- Keep examples realistic: forms, tables, overlays, navigation, loading states, validation, and empty states.
+- Run `npm run build` before handing off production-facing changes.
+
+## Angular Compatibility
+
+Angular 21 requires Node `^20.19.0 || ^22.12.0 || ^24.0.0`, TypeScript `>=5.9.0 <6.0.0`, and RxJS `^6.5.3 || ^7.4.0`.
 
 ## Running unit tests
 

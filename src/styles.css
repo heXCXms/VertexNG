@@ -11,11 +11,26 @@ html, body {
   margin: 0;
   padding: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-  background: white;
-  color: #1e293b;
+  background: var(--ds-surface-ground);
+  color: var(--ds-text);
 }
 
 :root {
+  color-scheme: light;
+  --ds-surface-ground: #f8fafc;
+  --ds-surface-card: #ffffff;
+  --ds-surface-muted: #f1f5f9;
+  --ds-border: #e2e8f0;
+  --ds-primary: #2563eb;
+  --ds-primary-soft: #eff6ff;
+  --ds-primary-border: #bfdbfe;
+  --ds-text: #0f172a;
+  --ds-text-muted: #64748b;
+  --ds-success: #16a34a;
+  --ds-danger: #dc2626;
+  --ds-warning: #ca8a04;
+  --ds-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.08);
+
   --surface-ground: #f8fafc;
   --surface-card: #ffffff;
   --surface-border: #e2e8f0;
@@ -24,6 +39,31 @@ html, body {
   --primary-color: #3b82f6;
 }
 
-.text-green-500 { color: #1e293b; }
-.text-red-500 { color: #ef4444; }
-.text-yellow-500 { color: #eab308; }
+.dark {
+  color-scheme: dark;
+  --ds-surface-ground: #020617;
+  --ds-surface-card: #0f172a;
+  --ds-surface-muted: #1e293b;
+  --ds-border: #334155;
+  --ds-primary: #60a5fa;
+  --ds-primary-soft: rgba(37, 99, 235, 0.18);
+  --ds-primary-border: rgba(96, 165, 250, 0.32);
+  --ds-text: #f8fafc;
+  --ds-text-muted: #94a3b8;
+  --ds-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+.text-green-500 { color: var(--ds-success); }
+.text-red-500 { color: var(--ds-danger); }
+.text-yellow-500 { color: var(--ds-warning); }

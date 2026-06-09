@@ -2,16 +2,29 @@ import { ErrorHandler, Injectable } from '@angular/core';
 
 @Injectable()
 export class AlexErrorHandlerService implements ErrorHandler {
-	chunkFailedMessage =
-		/error loading dynamically imported module|is not a valid JavaScript MIME type|Loading chunk .* failed|Failed to load module script|Expected a JavaScript module script but the server responded with a MIME type of|Failed to fetch dynamically imported module/gm;
+  private readonly chunkFailedMessage =
+    /error loading dynamically imported module|is not a valid JavaScript MIME type|Loading chunk .* failed|Failed to load module script|Expected a JavaScript module script but the server responded with a MIME type of|Failed to fetch dynamically imported module/i;
 
-  constructor() {
-    console.log('AlexErrorHandlerService CHUNK FAILED MESSAGE: ', this.chunkFailedMessage.toString().replace(/\n|\r/gm, ' ').trim() + '');
+  handleError(error: unknown): void {
+    const message = this.getErrorMessage(error);
+
+    if (this.chunkFailedMessage.test(message)) {
+      console.warn('A lazy-loaded application chunk failed to load. Refresh the page after a deployment.');
+      return;
+    }
+
+    console.error(error);
   }
 
-	handleError(error: any): void {
-		console.error(error);
-		if (this.chunkFailedMessage.test(error.message)) {
-		}
-	}
+  private getErrorMessage(error: unknown): string {
+    if (error instanceof Error) {
+      return error.message;
+    }
+
+    if (typeof error === 'string') {
+      return error;
+    }
+
+    return '';
+  }
 }

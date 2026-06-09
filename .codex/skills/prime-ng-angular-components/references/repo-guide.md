@@ -14,7 +14,8 @@
 - `src/app/common/common/components`: reusable `ui-*` standalone wrappers.
 - `src/app/common/common/resources/interface`: shared interfaces.
 - `src/app/common/common/resources/mapper`: shared data mappers.
-- `src/app/component/all`: broad component demo page.
+- `src/app/component/all`: main design-system workbench page.
+- `src/app/component/test`: isolated playground for unstable examples.
 - `src/app/data`: sample data and app services.
 
 ## Wrapper Pattern
@@ -61,6 +62,13 @@ export class UiExampleComponent {
 
 ## Verification
 
-- Run `npm run build` for most component edits.
+- Run `npm run check` or `npm run build` for most changes.
 - Run `npm test` when specs exist or the change is logic-heavy.
 - If Angular reports template type errors, fix the wrapper API or imports rather than suppressing type checking.
+
+## Change Boundaries
+
+- Do not edit `src/app/common` unless the user explicitly asks for shared component changes.
+- Use `src/app/component/test` for exploratory examples.
+- Promote mature examples to `src/app/component/all`.
+- Keep global tokens in `src/styles.css` and route/shell behavior in `src/app/app.*`.
