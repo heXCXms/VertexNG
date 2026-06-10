@@ -32,6 +32,7 @@ type TimePickerOption = {
 	label: string;
 	disabled: boolean;
 };
+type TimeSegment = 'hour' | 'minute' | 'ampmToggle';
 
 @Component({
 	selector: 'lib-time-picker, lib-custom-time-picker',
@@ -239,6 +240,19 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 		this.menuTrigger()?.closeMenu();
 	}
 
+	focusTimeInput(event: MouseEvent): void {
+		if (this.control().disabled) {
+			return;
+		}
+		const target = event.target as HTMLElement;
+		if (target.closest('input, button')) {
+			return;
+		}
+		const input = this.timeForm.controls.hour.value ? this.minuteInput()?.nativeElement : this.hourInput()?.nativeElement;
+		input?.focus();
+		input?.select();
+	}
+
 	onHourInput(event: Event) {
 		if (this.control().disabled) {
 			event.preventDefault();
@@ -258,8 +272,9 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 			this.onTimeChange();
 		}
 		if (value?.length === 2 && !this.hoursOnly()) {
-			this.minuteInput()?.nativeElement?.focus();
-			this.minuteInput()?.nativeElement?.select();
+			const minuteInput = this.minuteInput()?.nativeElement;
+			minuteInput?.focus();
+			minuteInput?.setSelectionRange(minuteInput.value.length, minuteInput.value.length);
 		}
 		this.updateTime();
 	}
@@ -332,12 +347,15 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 		return Boolean(formattedTime) && formattedTime === this.control().value;
 	}
 
-	onKeyDown(event: KeyboardEvent, type: 'hour' | 'minute' | 'ampmToggle') {
+	onKeyDown(event: KeyboardEvent, type: TimeSegment) {
 		if (this.control().disabled) {
 			event.preventDefault();
 			return;
 		}
 		const input = event.target as HTMLInputElement;
+		if (this.handleBackspaceNavigation(event, type, input)) {
+			return;
+		}
 		const allowedKeys = ['Backspace', 'ArrowLeft', 'ArrowRight', 'Delete', 'Tab'];
 		const key = event.key;
 
@@ -366,6 +384,17 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 			if (event.isTrusted) this.onTimeChange();
 		}
 		this.updateTime();
+	}
+
+	private handleBackspaceNavigation(event: KeyboardEvent, type: TimeSegment, input: HTMLInputElement): boolean {
+		if (type !== 'minute' || event.key !== 'Backspace' || input.value) {
+			return false;
+		}
+		event.preventDefault();
+		const hourInput = this.hourInput()?.nativeElement;
+		hourInput?.focus();
+		hourInput?.select();
+		return true;
 	}
 
 	getConcatTime(time: number): string {

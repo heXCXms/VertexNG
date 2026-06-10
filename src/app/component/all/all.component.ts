@@ -274,6 +274,8 @@ export class AllComponent {
   customBorderlessTimeControl = new FormControl<string>('12:00');
   requiredTimeControl = new FormControl<string>('', [Validators.required]);
   disabledTimeControl = new FormControl<string>({ value: '18:00', disabled: true });
+  dependentStartTime24Control = new FormControl<string>('09:30', [Validators.required]);
+  dependentEndTime24Control = new FormControl<string>('10:15', [Validators.required]);
   dependentStartTimeControl = new FormControl<string>('09:30', [Validators.required]);
   dependentEndTimeControl = new FormControl<string>('10:15', [Validators.required]);
   dateRange = signal<Date[]>([]);

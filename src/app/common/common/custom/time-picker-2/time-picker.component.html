@@ -12,10 +12,10 @@
 	@if (isLabel()) {
 		<label
 			class="nz-floating-label time-picker-label"
-			[class.floated]="control().value"
+			[class.floated]="control().value || isFocused() || isRequired() || timeForm.value.hour || timeForm.value.minutes"
 			[class.label-bg-darker]="labelBGDarker()"
 			[class.time-picker-label--hide-on-focus]="hideLabelOnFocus() && isFocused()">
-			{{ label() }}
+			{{ label() || '' }}
 			@if (isRequired()) {
 				<span class="required-asterisk" aria-hidden="true"> *</span>
 			}
@@ -27,8 +27,9 @@
 		[class.isFocused]="isFocused()"
 		[class.ant-picker-focused]="isFocused()"
 		[class.ant-picker-disabled]="control().disabled"
-		[class.ant-picker-status-error]="control().invalid && (control().dirty || control().touched)">
-		<div [class]="classes().join(' ') + ' ant-picker-input time-input-field hour-field'">
+		[class.ant-picker-status-error]="control().invalid && (control().dirty || control().touched)"
+		(click)="focusTimeInput($event)">
+		<div [class]="classes().join(' ') + ' ant-picker-input time-input-field hour-field time-segment'">
 			<input
 				#hourInput
 				type="text"
@@ -45,7 +46,7 @@
 
 		<span class="separator-symbol">:</span>
 
-		<div [class]="classes().join(' ') + ' ant-picker-input time-input-field minutes-field'">
+		<div [class]="classes().join(' ') + ' ant-picker-input time-input-field minutes-field time-segment'">
 			<input
 				#minuteInput
 				type="text"
@@ -94,7 +95,7 @@
 			@if (control()?.invalid) {
 				@if (control()?.hasError('required')) {
 					<div class="line-height-10px">
-						{{ requiredErrorMessage() ? requiredErrorMessage() : 'This field is required' }}
+						{{ requiredErrorMessage() || 'This field is required' }}
 					</div>
 				} @else {
 					@if (control()?.hasError('invalidStartTimeRange')) {
@@ -123,13 +124,15 @@
 				<div class="color-secondary-text font-bold border-b border-hr py-5px px-10px min-w-72px text-center">Hours</div>
 				<div class="scrollable-section">
 					@for (hour of hourOptions(); track hour.value) {
-						<div
+						<button
+							type="button"
+							[disabled]="hour.disabled"
 							[class.pointer-event-none]="hour.disabled"
 							[class.color-accent-500]="hour.disabled"
 							[class.hover-color]="hour.value === +timeForm.value.hour"
 							(click)="selectHour(hour, $event)">
 							{{ hour.label }}
-						</div>
+						</button>
 					}
 				</div>
 			</div>
@@ -137,18 +140,18 @@
 			<div class="vertical-divider"></div>
 
 			<div class="title-with-scroll-section">
-				<div class="color-secondary-text font-bold border-b border-hr py-5px px-10px min-w-72px text-center">
-					Minutes
-				</div>
+				<div class="color-secondary-text font-bold border-b border-hr py-5px px-10px min-w-72px text-center">Minutes</div>
 				<div class="scrollable-section">
 					@for (minute of minuteOptions(); track minute.value) {
-						<div
+						<button
+							type="button"
+							[disabled]="minute.disabled"
 							[class.pointer-event-none]="minute.disabled"
 							[class.color-accent-500]="minute.disabled"
 							[class.hover-color]="minute.value === +timeForm.value.minutes"
 							(click)="selectMinute(minute)">
 							{{ minute.label }}
-						</div>
+						</button>
 					}
 				</div>
 			</div>

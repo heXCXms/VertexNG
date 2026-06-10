@@ -1529,6 +1529,33 @@
         <ui-divider/>
 
         <ui-card header="Dependent Time Range">
+          <h4>24 Hour</h4>
+          <div class="demo-grid">
+            <lib-time-picker
+              [control]="dependentStartTime24Control"
+              [isRequired]="true"
+              label="Start Time"
+              placeholderText="Start"
+            />
+
+            <lib-time-picker
+              [control]="dependentEndTime24Control"
+              [min]="dependentStartTime24Control.value ?? ''"
+              [isRequired]="true"
+              label="End Time"
+              placeholderText="End"
+            />
+          </div>
+
+          <div class="form-status">
+            <div><strong>Start:</strong> {{ dependentStartTime24Control.value || 'None' }}</div>
+            <div><strong>End:</strong> {{ dependentEndTime24Control.value || 'None' }}</div>
+            <div><strong>Range Valid:</strong> {{ dependentEndTime24Control.valid }}</div>
+          </div>
+
+          <ui-divider/>
+
+          <h4>12 Hour</h4>
           <div class="demo-grid">
             <lib-time-picker
               [control]="dependentStartTimeControl"
