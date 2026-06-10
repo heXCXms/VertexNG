@@ -1,6 +1,17 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
-import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import {
+	AfterViewInit,
+	Component,
+	ElementRef,
+	OnInit,
+	effect,
+	input,
+	output,
+	signal,
+	viewChild,
+} from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 
 export interface ITimeSelection {
 	hour: string | undefined | FormControl<string | undefined>;
@@ -15,103 +26,82 @@ export class TimeSelectionFormModel implements ITimeSelection {
 }
 
 export type InputTimePickerSize = 'xs' | 'sm' | 'md' | 'lg';
+type Meridian = 'AM' | 'PM';
+type TimePickerOption = {
+	value: number;
+	label: string;
+	disabled: boolean;
+};
 
 @Component({
 	selector: 'lib-time-picker, lib-custom-time-picker',
 	standalone: true,
-	imports: [CommonModule, ReactiveFormsModule],
+	imports: [CommonModule, ReactiveFormsModule, MatMenuModule],
 	templateUrl: './time-picker.component.html',
 	styleUrls: ['./time-picker.component.scss'],
 })
-export class TimePickerComponent implements OnInit, OnChanges, AfterViewInit {
-	@Input() label: string = '';
-	@Input() isRequired: boolean = false;
-	@Input() resetControl: boolean = false;
-	@Input() requiredErrorMessage: string;
-	@Input() pickerName: string = '';
-	@Input() appearance: 'outline' | 'fill' = 'outline';
-	@Input() emitIfDiff: boolean = false;
-	@Input() sameDateValidation: boolean = false;
-	@Input() min: string;
-	@Input() max: string;
-	@Input() updatedValue: string;
-	@Input() classField: string;
-	@Input() classInput: string;
-	@Input() isInline = false;
-	@Input() isClearHidden = false;
-	@Input() isLabel = true;
-	@Input() hideLabelOnFocus = false;
-	@Input() size: InputTimePickerSize = 'lg';
-	@Input() hoursOnly = false;
-	@Input() isIconPrimary = false;
-	@Input() labelBGDarker = false;
-	@Input() isSimple = false;
-	@Input() isHorizontalPaddingReset = false;
-	@Input() placeholderText = ' ';
-	@Input() isTextSmall = false;
+export class TimePickerComponent implements OnInit, AfterViewInit {
+	label = input('');
+	isRequired = input(false);
+	resetControl = input(false);
+	requiredErrorMessage = input<string>();
+	pickerName = input('');
+	appearance = input<'outline' | 'fill'>('outline');
+	emitIfDiff = input(false);
+	sameDateValidation = input(false);
+	min = input<string>();
+	max = input<string>();
+	updatedValue = input<string>();
+	classField = input<string>();
+	classInput = input<string>();
+	isInline = input(false);
+	isClearHidden = input(false);
+	isLabel = input(true);
+	hideLabelOnFocus = input(false);
+	size = input<InputTimePickerSize>('lg');
+	hoursOnly = input(false);
+	isIconPrimary = input(false);
+	labelBGDarker = input(false);
+	isSimple = input(false);
+	isHorizontalPaddingReset = input(false);
+	placeholderText = input(' ');
+	isTextSmall = input(false);
+	is12HourFormat = input(false);
+	showClockIcon = input(true);
+	control = input<FormControl<string>>(new FormControl<string>(''));
 
-	is24Hour = true;
-	showClockIconMenu = true;
+	hourInput = viewChild<ElementRef<HTMLInputElement>>('hourInput');
+	minuteInput = viewChild<ElementRef<HTMLInputElement>>('minuteInput');
+	ampmButton = viewChild<ElementRef<HTMLElement>>('ampmButton');
+	menuTrigger = viewChild<MatMenuTrigger>('menuTrigger');
 
-	@Input() set placeholder(value: string) {
-		this.placeholderText = value;
-	}
+	minHour = signal(0);
+	maxHour = signal(23);
+	minMinutes = signal(0);
+	disableAMPMChange = signal(false);
+	fullAccess = signal(true);
+	isFocused = signal(false);
+	isDirty = signal(false);
+	classes = signal(['w-fit-content']);
+	hours = signal<number[]>(this.buildRange(0, 23));
+	minutes = signal<number[]>(this.buildRange(0, 59));
+	hourOptions = signal<TimePickerOption[]>([]);
+	minuteOptions = signal<TimePickerOption[]>([]);
 
-	@Input() set is12HourFormat(value: boolean | undefined) {
-		this.is24Hour = !value;
-	}
-
-	@Input() set showClockIcon(value: boolean) {
-		this.showClockIconMenu = value;
-	}
-
-	_control = new FormControl<string>('');
-	@Input() set control(abstractControl: AbstractControl) {
-		this._control = abstractControl as FormControl;
-	}
-
-	@ViewChild('hourInput') hourInput: ElementRef<HTMLInputElement>;
-	@ViewChild('minuteInput') minuteInput: ElementRef<HTMLInputElement>;
-	@ViewChild('ampmButton') ampmButton: ElementRef<HTMLElement>;
-
-	minHour: number = 1;
-	maxHour: number = 12;
-	minMinutes: number = 0;
-	disableAMPMChange: boolean = false;
-	fullAccess: boolean = true;
-	updatedTime: string;
-	isFocused: boolean = false;
-	isDirty: boolean = false;
-	isMenuOpen = false;
 	timer: ReturnType<typeof setTimeout>;
 	timer2: ReturnType<typeof setTimeout>;
-	timeForm: FormGroup<TimeSelectionFormModel>;
-	classes = ['w-fit-content'];
-	hours: number[] = Array.from({ length: 12 }, (_, i) => i + 1);
-	minutes: number[] = Array.from({ length: 60 }, (_, i) => i);
+	timeForm: FormGroup<TimeSelectionFormModel> = new FormGroup(new TimeSelectionFormModel());
 
-	@Output() onClose: EventEmitter<string> = new EventEmitter<string>();
+	onClose = output<string>();
+
+	constructor() {
+		this.setupEffects();
+	}
 
 	ngOnInit(): void {
 		this.initForm();
-		this.classes.push(this.classField);
-	}
-
-	ngOnChanges(changes: SimpleChanges) {
-		if (changes['resetControl'] && !changes['resetControl'].firstChange) {
-			this.timeForm?.reset();
-			this.timeForm.controls.ampm.setValue('AM');
-			this.timeForm.updateValueAndValidity();
-			this.isDirty = false;
-			this.disableAMPMChange = false;
-		}
-		if (changes['updatedValue'] && !changes['updatedValue'].firstChange) {
-			this.setTimeInputs(changes['updatedValue']?.currentValue);
-			this.addPadStart();
-		}
-		if (changes['min'] && !changes['min'].firstChange && changes['min'].currentValue) {
-			this.valueChangeMethods();
-			this.addValidationForEndDate();
+		if (this.classField()) {
+			this.classes.update((classes) => [...classes, this.classField()]);
 		}
 	}
 
@@ -119,9 +109,55 @@ export class TimePickerComponent implements OnInit, OnChanges, AfterViewInit {
 		this.addPadStart();
 	}
 
+	private setupEffects(): void {
+		let previousResetControl = this.resetControl();
+		let previousUpdatedValue = this.updatedValue();
+		let previousMin = this.min();
+
+		effect(() => {
+			const resetControl = this.resetControl();
+			if (resetControl !== previousResetControl) {
+				this.timeForm?.reset();
+				this.timeForm.controls.ampm.setValue('AM');
+				this.timeForm.updateValueAndValidity();
+				this.isDirty.set(false);
+				this.disableAMPMChange.set(false);
+			}
+			previousResetControl = resetControl;
+		});
+
+		effect(() => {
+			const updatedValue = this.updatedValue();
+			if (updatedValue !== previousUpdatedValue) {
+				this.setTimeInputs(updatedValue);
+				this.addPadStart();
+			}
+			previousUpdatedValue = updatedValue;
+		});
+
+		effect(() => {
+			const min = this.min();
+			if (min && min !== previousMin) {
+				this.valueChangeMethods();
+				this.addValidationForEndDate();
+			}
+			previousMin = min;
+		});
+
+		effect(() => {
+			const is12HourFormat = this.is12HourFormat();
+			this.hours.set(is12HourFormat ? this.buildRange(1, 12) : this.buildRange(0, 23));
+			this.minHour.set(is12HourFormat ? 1 : 0);
+			this.maxHour.set(is12HourFormat ? 12 : 23);
+			this.setTimeInputs();
+			this.setMinMax();
+			this.refreshMenuOptions();
+		});
+	}
+
 	initForm() {
 		this.timeForm = new FormGroup(new TimeSelectionFormModel());
-		if (this._control.disabled) {
+		if (this.control().disabled) {
 			this.timeForm.disable();
 			this.timeForm.updateValueAndValidity();
 		}
@@ -130,26 +166,26 @@ export class TimePickerComponent implements OnInit, OnChanges, AfterViewInit {
 	}
 
 	addPadStart() {
-		if (this.isFocused) return;
-		this.onBlur(this.hourInput?.nativeElement, false);
-		this.onBlur(this.minuteInput?.nativeElement, false);
+		if (this.isFocused()) return;
+		this.onBlur(this.hourInput()?.nativeElement, false);
+		this.onBlur(this.minuteInput()?.nativeElement, false);
 	}
 
 	addValidationForEndDate() {
 		const validators: ValidatorFn[] = [this.timeRequireValidator()];
-		if (this.isRequired || this._control.hasValidator(Validators.required)) {
+		if (this.isRequired() || this.control().hasValidator(Validators.required)) {
 			validators.push(Validators.required);
 		}
-		if (this.min || this.max) {
+		if (this.min() || this.max()) {
 			validators.push(this.timeRangeValidator());
 		}
-		this._control.setValidators(validators);
-		this._control.updateValueAndValidity({ emitEvent: false });
+		this.control().setValidators(validators);
+		this.control().updateValueAndValidity({ emitEvent: false });
 	}
 
 	setTimeInputs(time?: string) {
-		if ((time || this._control?.value) && this.timeForm && !this.isFocused) {
-			const controlTime = this.getTime(time || this._control?.value);
+		if ((time || this.control()?.value) && this.timeForm && !this.isFocused()) {
+			const controlTime = this.getTime(time || this.control()?.value);
 			const { hour, minutes, ampm } = this.convertToHoursAndMinutes(controlTime);
 			this.timeForm.patchValue({ hour, minutes, ampm }, { emitEvent: false });
 			this.updateTime();
@@ -161,15 +197,15 @@ export class TimePickerComponent implements OnInit, OnChanges, AfterViewInit {
 	}
 
 	isFocus(state: boolean) {
-		this.isFocused = state;
-		this.isDirty = true;
+		this.isFocused.set(state);
+		this.isDirty.set(true);
 	}
 
-	convertToHoursAndMinutes(time: string): { hour: string; minutes: string; ampm: 'AM' | 'PM' } {
+	convertToHoursAndMinutes(time: string): { hour: string; minutes: string; ampm: Meridian } {
 		const parsed = this.parseTime(time);
 		if (!parsed) return { hour: '', minutes: '', ampm: 'AM' };
-		const ampm = parsed.hour >= 12 ? 'PM' : 'AM';
-		const hour = parsed.hour % 12 || 12;
+		const ampm: Meridian = parsed.hour >= 12 ? 'PM' : 'AM';
+		const hour = this.is12HourFormat() ? parsed.hour % 12 || 12 : parsed.hour;
 		return { hour: this.getConcatTime(hour), minutes: this.getConcatTime(parsed.minutes), ampm };
 	}
 
@@ -178,60 +214,58 @@ export class TimePickerComponent implements OnInit, OnChanges, AfterViewInit {
 			clearTimeout(this.timer2);
 		}
 		this.timer2 = setTimeout(() => {
-			if (this.isDirty) {
-				this.onClose.emit(this._control.value);
+			if (this.isDirty()) {
+				this.onClose.emit(this.control().value);
 			}
 			this.updateControlValueAndValidity();
 		}, 100);
 	}
 
 	toggleTime(btnClick: Event) {
-		if (this._control.disabled) {
+		if (this.control().disabled || !this.is12HourFormat()) {
 			btnClick.preventDefault();
 			return;
 		}
 		const { ampm } = this.timeForm.controls;
 		ampm.patchValue(ampm.value === 'AM' ? 'PM' : 'AM');
-		this.isDirty = true;
+		this.isDirty.set(true);
 		this.setMinMax();
 		this.updateControlValueAndValidity();
 		this.addValidationForEndDate();
 		this.updateTime();
 	}
 
-	toggleMenu(event: Event) {
-		event.stopPropagation();
-		if (!this._control.disabled) {
-			this.isMenuOpen = !this.isMenuOpen;
-		}
+	closeMenu(): void {
+		this.menuTrigger()?.closeMenu();
 	}
 
 	onHourInput(event: Event) {
-		if (this._control.disabled) {
+		if (this.control().disabled) {
 			event.preventDefault();
 			return;
 		}
 		const input = event.target as HTMLInputElement;
 		const value = input.value ? input.value.replace(/\D/g, '') : undefined;
 		input.value = value ?? '';
-		if (this.isFocused && input.value.length === 2) {
+		if (this.isFocused() && input.value.length === 2) {
 			input.select();
 		}
 		this.setMaxHour();
-		const updatedValue = value && +value > this.maxHour ? Math.min(Math.max(+value, 1), this.maxHour).toString() : undefined;
+		const minHour = this.is12HourFormat() ? 1 : 0;
+		const updatedValue = value && +value > this.maxHour() ? Math.min(Math.max(+value, minHour), this.maxHour()).toString() : undefined;
 		this.timeForm.controls.hour.setValue(updatedValue ? updatedValue : value);
 		if (event.isTrusted) {
 			this.onTimeChange();
 		}
-		if (value?.length === 2) {
-			this.minuteInput?.nativeElement?.focus();
-			this.minuteInput?.nativeElement?.select();
+		if (value?.length === 2 && !this.hoursOnly()) {
+			this.minuteInput()?.nativeElement?.focus();
+			this.minuteInput()?.nativeElement?.select();
 		}
 		this.updateTime();
 	}
 
 	onMinuteInput(event: Event) {
-		if (this._control.disabled) {
+		if (this.control().disabled) {
 			event.preventDefault();
 			return;
 		}
@@ -239,22 +273,22 @@ export class TimePickerComponent implements OnInit, OnChanges, AfterViewInit {
 		const value = input.value ? input.value.replace(/\D/g, '') : undefined;
 		input.value = value ?? '';
 		const updatedValue = value && +value > 59 ? Math.min(Math.max(+value, 0), 59).toString() : undefined;
-		if (this.isFocused && input?.value?.length === 2) {
+		if (this.isFocused() && input?.value?.length === 2) {
 			input.select();
 		}
 		this.timeForm.controls.minutes.setValue(updatedValue ? updatedValue : value);
 		if (event.isTrusted) {
 			this.onTimeChange();
 		}
-		if (this.timeForm.controls.hour.value?.length === 2 && value?.length === 2) {
+		if (this.is12HourFormat() && this.timeForm.controls.hour.value?.length === 2 && value?.length === 2) {
 			input.blur();
-			this.ampmButton?.nativeElement.querySelector('button')?.focus();
+			this.ampmButton()?.nativeElement.querySelector('button')?.focus();
 		}
 		this.updateTime();
 	}
 
 	onBlur(event: EventTarget | HTMLInputElement, markAsTouched: boolean = true, isHour: boolean = false) {
-		if (this._control.disabled) {
+		if (this.control().disabled) {
 			return;
 		}
 		const input = event as HTMLInputElement;
@@ -262,7 +296,7 @@ export class TimePickerComponent implements OnInit, OnChanges, AfterViewInit {
 		if (input?.value && input.value?.length < 2) {
 			input.value = input.value.padStart(2, '0');
 		}
-		if (isHour && (input.value === '0' || input.value === '00')) {
+		if (isHour && this.is12HourFormat() && (input.value === '0' || input.value === '00')) {
 			this.timeForm.controls.hour.setValue('12');
 			if (!this.timeForm.value.minutes || +this.timeForm.value?.minutes < 1) {
 				this.timeForm.controls.minutes.setValue('00');
@@ -273,7 +307,7 @@ export class TimePickerComponent implements OnInit, OnChanges, AfterViewInit {
 		}
 		this.addDefaultMinutes();
 		if (markAsTouched) {
-			this._control?.markAsTouched();
+			this.control()?.markAsTouched();
 			this.addValidationForEndDate();
 		}
 	}
@@ -281,28 +315,25 @@ export class TimePickerComponent implements OnInit, OnChanges, AfterViewInit {
 	addDefaultMinutes() {
 		clearTimeout(this.timer);
 		this.timer = setTimeout(() => {
-			const minuteInput = this.minuteInput?.nativeElement;
-			if (minuteInput && !minuteInput.value && this.timeForm.value?.hour && !this.isFocused) {
+			const minuteInput = this.minuteInput()?.nativeElement;
+			if (minuteInput && !minuteInput.value && this.timeForm.value?.hour && !this.isFocused()) {
 				this.timeForm.controls?.minutes.setValue('00');
 				minuteInput.value = minuteInput.value.padStart(2, '0');
 				this.updateTime();
 			}
-			if (!this.isFocused && !this.isSameTime()) {
+			if (!this.isFocused() && !this.isSameTime()) {
 				this.onTimeChange();
 			}
 		}, 50);
 	}
 
 	isSameTime() {
-		const { hour, minutes, ampm } = this.timeForm?.value;
-		if (!hour || !minutes) return false;
-		const time12Hour = `${hour}:${minutes} ${ampm}`;
-		const formattedTime = this.is24Hour ? this.to24HourTime(time12Hour) : this.normalize12HourTime(time12Hour);
-		return formattedTime === this._control.value;
+		const formattedTime = this.getFormattedControlTime();
+		return Boolean(formattedTime) && formattedTime === this.control().value;
 	}
 
 	onKeyDown(event: KeyboardEvent, type: 'hour' | 'minute' | 'ampmToggle') {
-		if (this._control.disabled) {
+		if (this.control().disabled) {
 			event.preventDefault();
 			return;
 		}
@@ -314,24 +345,24 @@ export class TimePickerComponent implements OnInit, OnChanges, AfterViewInit {
 			event.preventDefault();
 		}
 
-		const newVal = this.min ? (type === 'hour' ? this.minHour : this.minMinutes) : type === 'hour' ? 1 : 0;
+		const newVal = this.min() ? (type === 'hour' ? this.minHour() : this.minMinutes()) : type === 'hour' ? this.minHour() : 0;
 		const currentValue = parseInt(input?.value ? input?.value : (newVal - 1).toString(), 10);
 		const { hour, minutes, ampm } = this.timeForm.controls;
 		this.setMaxHour();
 
 		if (event.key === 'ArrowUp') {
 			event.preventDefault();
-			if (type === 'hour') hour.setValue(this.getConcatTime(Math.min(currentValue + 1, this.maxHour)));
+			if (type === 'hour') hour.setValue(this.getConcatTime(Math.min(currentValue + 1, this.maxHour())));
 			if (type === 'minute') minutes.setValue(this.getConcatTime(Math.min(currentValue + 1, 59)));
-			if (type === 'ampmToggle') ampm.setValue('AM');
+			if (type === 'ampmToggle' && this.is12HourFormat()) ampm.setValue('AM');
 			if (event.isTrusted) this.onTimeChange();
 		} else if (event.key === 'ArrowDown') {
 			event.preventDefault();
-			if (type === 'hour') hour.setValue(this.getConcatTime(Math.max(currentValue - 1, this.minHour)));
+			if (type === 'hour') hour.setValue(this.getConcatTime(Math.max(currentValue - 1, this.minHour())));
 			if (type === 'minute') {
-				minutes.setValue(this.getConcatTime(Math.max(currentValue - 1, +hour.value === this.minHour ? this.minMinutes : 0)));
+				minutes.setValue(this.getConcatTime(Math.max(currentValue - 1, +hour.value === this.minHour() ? this.minMinutes() : 0)));
 			}
-			if (type === 'ampmToggle') ampm.setValue('PM');
+			if (type === 'ampmToggle' && this.is12HourFormat()) ampm.setValue('PM');
 			if (event.isTrusted) this.onTimeChange();
 		}
 		this.updateTime();
@@ -342,102 +373,169 @@ export class TimePickerComponent implements OnInit, OnChanges, AfterViewInit {
 	}
 
 	setMaxHour() {
-		this.maxHour = 12;
-		if (!this.min) return;
-		const { ampm, hour } = this.convertToHoursAndMinutes(this.min);
+		this.maxHour.set(this.is12HourFormat() ? 12 : 23);
+		if (!this.min()) return;
+		if (!this.is12HourFormat()) return;
+		const { ampm, hour } = this.convertToHoursAndMinutes(this.min());
 		const currentMeridian = this.timeForm.value.ampm;
-		this.maxHour = ampm === currentMeridian ? 11 : 12;
-		this.maxHour = +hour > 11 ? 12 : this.maxHour;
+		const maxHour = +hour > 11 ? 12 : ampm === currentMeridian ? 11 : 12;
+		this.maxHour.set(maxHour);
 	}
 
 	updateTime(updateControl: boolean = false) {
-		const { hour, minutes, ampm } = this.timeForm?.value;
-		if (!hour || minutes === undefined || minutes === null || !ampm) return;
-
-		const time12Hour = `${hour}:${minutes} ${ampm}`;
-		if (!this.parseTime(time12Hour)) return;
-
-		const formattedTime = this.is24Hour ? this.to24HourTime(time12Hour) : this.normalize12HourTime(time12Hour);
-		if (+hour >= 0 && +minutes >= 0) {
-			this.setControlValue(formattedTime);
-		}
+		const formattedTime = this.getFormattedControlTime();
+		if (!formattedTime) return;
+		this.setControlValue(formattedTime);
 		if (!updateControl) {
 			this.valueChangeMethods();
 		}
 	}
 
 	setControlValue(value: string) {
-		if (this.emitIfDiff && value === this._control.value) return;
-		this._control.setValue(value);
+		if (this.emitIfDiff() && value === this.control().value) return;
+		this.control().setValue(value);
 		this.onTimeChange();
 		this.updateControlValueAndValidity();
 		this.addValidationForEndDate();
+		this.refreshMenuOptions();
 	}
 
 	updateControlValueAndValidity() {
-		if (this.isDirty) {
-			this._control.markAsTouched();
-			this._control.markAsDirty();
-			this._control.updateValueAndValidity();
+		if (this.isDirty()) {
+			this.control().markAsTouched();
+			this.control().markAsDirty();
+			this.control().updateValueAndValidity();
 		}
 	}
 
 	setMinMax() {
-		if (this.min) {
-			const { hour, minutes, ampm } = this.convertToHoursAndMinutes(this.min);
-			this.disableAMPMChange = ampm === 'PM';
-			if (this.disableAMPMChange) {
-				this.timeForm.controls.ampm.setValue('PM');
-				this.updateTime(true);
-			}
-			this.fullAccess = ampm !== this.timeForm.value.ampm || +hour > 11;
-			this.minHour = !this.fullAccess ? +hour : 1;
-			this.minMinutes = !this.fullAccess ? +minutes : 0;
+		if (!this.min()) return;
+		const { hour, minutes, ampm } = this.convertToHoursAndMinutes(this.min());
+		if (!this.is12HourFormat()) {
+			this.fullAccess.set(false);
+			this.disableAMPMChange.set(false);
+			this.minHour.set(+hour);
+			this.minMinutes.set(+minutes);
 			this.setMaxHour();
+			this.refreshMenuOptions();
+			return;
 		}
+		this.disableAMPMChange.set(ampm === 'PM');
+		if (this.disableAMPMChange()) {
+			this.timeForm.controls.ampm.setValue('PM');
+			this.updateTime(true);
+		}
+		this.fullAccess.set(ampm !== this.timeForm.value.ampm || +hour > 11);
+		this.minHour.set(!this.fullAccess() ? +hour : 1);
+		this.minMinutes.set(!this.fullAccess() ? +minutes : 0);
+		this.setMaxHour();
+		this.refreshMenuOptions();
 	}
 
-	selectHour(hour: number, event: MouseEvent) {
-		if (this._control.disabled) {
+	selectHour(option: TimePickerOption, event: MouseEvent) {
+		if (this.control().disabled || option.disabled) {
 			event.preventDefault();
 			return;
 		}
-		this.isDirty = true;
+		this.isDirty.set(true);
 		this.updateControlValueAndValidity();
-		this.timeForm.controls.hour.setValue(this.getConcatTime(hour));
-		this.onBlur(this.hourInput?.nativeElement);
+		this.timeForm.controls.hour.setValue(option.label);
+		this.onBlur(this.hourInput()?.nativeElement);
 		this.updateTime();
+		this.refreshMenuOptions();
 		event.stopPropagation();
 		event.preventDefault();
 	}
 
-	selectMinute(minute: number) {
-		if (this._control.disabled) {
+	selectMinute(option: TimePickerOption) {
+		if (this.control().disabled || option.disabled) {
 			return;
 		}
-		this.isDirty = true;
+		this.isDirty.set(true);
 		this.updateControlValueAndValidity();
-		this.timeForm.controls.minutes.setValue(this.getConcatTime(minute));
-		this.onBlur(this.minuteInput?.nativeElement);
+		this.timeForm.controls.minutes.setValue(option.label);
+		this.onBlur(this.minuteInput()?.nativeElement);
 		this.updateTime();
+		this.refreshMenuOptions();
+		this.closeMenu();
 	}
 
 	valueChangeMethods() {
 		this.setMinMax();
 	}
 
+	private getFormattedControlTime(): string {
+		const { hour, minutes, ampm } = this.timeForm?.value;
+		if (!hour || minutes === undefined || minutes === null) return '';
+		const time = this.is12HourFormat() ? `${hour}:${minutes} ${ampm}` : `${hour}:${minutes}`;
+		if (!this.parseTime(time)) return '';
+		return this.is12HourFormat() ? this.normalize12HourTime(time) : this.to24HourTime(time);
+	}
+
+	private refreshMenuOptions(): void {
+		this.hourOptions.set(this.hours().map((value) => this.toOption(value, this.isHourDisabled(value))));
+		this.minuteOptions.set(this.minutes().map((value) => this.toOption(value, this.isMinuteDisabled(value))));
+	}
+
+	private toOption(value: number, disabled: boolean): TimePickerOption {
+		return { value, label: this.getConcatTime(value), disabled };
+	}
+
+	private isHourDisabled(hour: number): boolean {
+		return !this.isWithinRange(this.formatCandidateTime(hour, this.currentMinute(), this.currentMeridian()));
+	}
+
+	private isMinuteDisabled(minute: number): boolean {
+		return !this.isWithinRange(this.formatCandidateTime(this.currentHour(), minute, this.currentMeridian()));
+	}
+
+	private currentHour(): number {
+		const hour = Number(this.timeForm.value.hour);
+		if (Number.isFinite(hour) && hour >= 0) return hour;
+		return this.is12HourFormat() ? 12 : 0;
+	}
+
+	private currentMinute(): number {
+		const minute = Number(this.timeForm.value.minutes);
+		return Number.isFinite(minute) && minute >= 0 ? minute : 0;
+	}
+
+	private currentMeridian(): Meridian {
+		return this.timeForm.value.ampm ?? 'AM';
+	}
+
+	private formatCandidateTime(hour: number, minutes: number, ampm: Meridian): string {
+		return this.is12HourFormat()
+			? `${this.getConcatTime(hour)}:${this.getConcatTime(minutes)} ${ampm}`
+			: `${this.getConcatTime(hour)}:${this.getConcatTime(minutes)}`;
+	}
+
+	private isWithinRange(time: string): boolean {
+		const valueMinutes = this.toMinutes(time);
+		const minMinutes = this.toMinutes(this.min());
+		const maxMinutes = this.toMinutes(this.max());
+		if (valueMinutes === null) return false;
+		if (minMinutes !== null && valueMinutes < minMinutes) return false;
+		if (maxMinutes !== null && valueMinutes > maxMinutes) return false;
+		return true;
+	}
+
+	private buildRange(start: number, end: number): number[] {
+		return Array.from({ length: end - start + 1 }, (_, i) => start + i);
+	}
+
 	private timeRequireValidator(): ValidatorFn {
 		return (): ValidationErrors | null => {
 			const { hour, minutes } = this.timeForm?.value ?? {};
-			return this.isRequired && (!hour || !minutes) ? { required: true } : null;
+			return this.isRequired() && (!hour || !minutes) ? { required: true } : null;
 		};
 	}
 
 	private timeRangeValidator(): ValidatorFn {
 		return (control): ValidationErrors | null => {
 			const valueMinutes = this.toMinutes(control.value);
-			const minMinutes = this.toMinutes(this.min);
-			const maxMinutes = this.toMinutes(this.max);
+			const minMinutes = this.toMinutes(this.min());
+			const maxMinutes = this.toMinutes(this.max());
 			if (valueMinutes === null) return null;
 			if (minMinutes !== null && valueMinutes < minMinutes) return { invalidEndTimeRange: true };
 			if (maxMinutes !== null && valueMinutes > maxMinutes) return { invalidStartTimeRange: true };
@@ -463,19 +561,21 @@ export class TimePickerComponent implements OnInit, OnChanges, AfterViewInit {
 
 	private to24HourTime(time: string): string {
 		const parsed = this.parseTime(time);
-		return parsed ? `${this.getConcatTime(parsed.hour)}:${this.getConcatTime(parsed.minutes)}` : '';
+		return parsed ? `${this.getConcatTime(parsed.hour)}:${this.getConcatTime(this.hoursOnly() ? 0 : parsed.minutes)}` : '';
 	}
 
 	private normalize12HourTime(time: string): string {
 		const parsed = this.parseTime(time);
 		if (!parsed) return '';
-		const ampm = parsed.hour >= 12 ? 'PM' : 'AM';
+		const ampm: Meridian = parsed.hour >= 12 ? 'PM' : 'AM';
 		const hour = parsed.hour % 12 || 12;
-		return `${this.getConcatTime(hour)}:${this.getConcatTime(parsed.minutes)} ${ampm}`;
+		return this.hoursOnly()
+			? `${this.getConcatTime(hour)} ${ampm}`
+			: `${this.getConcatTime(hour)}:${this.getConcatTime(parsed.minutes)} ${ampm}`;
 	}
 
 	private toMinutes(time: string): number | null {
 		const parsed = this.parseTime(time);
-		return parsed ? parsed.hour * 60 + parsed.minutes : null;
+		return parsed ? parsed.hour * 60 + (this.hoursOnly() ? 0 : parsed.minutes) : null;
 	}
 }
