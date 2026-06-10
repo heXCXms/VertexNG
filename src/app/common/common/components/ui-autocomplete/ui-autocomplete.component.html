@@ -1,54 +1,68 @@
-<div class="ui-autocomplete-wrapper" [class.has-error]="hasError()">
-      @if (floatLabel()) {
-        <p-floatlabel [variant]="floatLabelVariant()">
-          <ng-container *ngTemplateOutlet="autocompleteInput" />
-          <label [for]="inputId()">{{ label() }}</label>
-        </p-floatlabel>
-      } @else {
-        @if (label()) {
-          <label [for]="inputId()" class="ui-label">
-            {{ label() }}
-            @if (required()) {
-              <span class="required-mark">*</span>
-            }
-          </label>
+<div
+  class="ui-autocomplete-wrapper"
+  [class.has-error]="control()?.invalid && (control()?.dirty || control()?.touched)"
+>
+  @if (floatLabel()) {
+    <p-floatlabel [variant]="floatLabelVariant()">
+      <ng-container *ngTemplateOutlet="autocompleteInput" />
+      <label [for]="inputId()">{{ label() }}</label>
+    </p-floatlabel>
+  } @else {
+    @if (label()) {
+      <label [for]="inputId()" class="ui-label">
+        {{ label() }}
+        @if (isRequired()) {
+          <span class="required-mark">*</span>
         }
-        <ng-container *ngTemplateOutlet="autocompleteInput" />
-      }
+      </label>
+    }
+    <ng-container *ngTemplateOutlet="autocompleteInput" />
+  }
 
-      <ng-template #autocompleteInput>
-        <p-autoComplete
-          [formControl]="activeControl()"
-          [suggestions]="suggestions()"
-          [optionLabel]="field()"
-          [inputId]="inputId()"
-          [placeholder]="placeholder()"
-          [dropdown]="dropdown()"
-          [multiple]="multiple()"
-          [forceSelection]="forceSelection()"
-          [minLength]="minLength()"
-          [delay]="delay()"
-          [showEmptyMessage]="showEmptyMessage()"
-          [emptyMessage]="emptyMessage()"
-          [completeOnFocus]="completeOnFocus()"
-          [showClear]="showClear()"
-          [styleClass]="styleClass()"
-          [virtualScroll]="virtualScroll()"
-          [virtualScrollItemSize]="virtualScrollItemSize()"
-          appendTo="body"
-          (completeMethod)="onSearch($event)"
-          (onSelect)="onItemSelect($event)"
-          (onUnselect)="onItemUnselect($event)"
-          (onClear)="onClearEvent()"
-          (onBlur)="handleBlur()"
-          (onFocus)="onFocus.emit()"
-        />
-      </ng-template>
+  <ng-template #autocompleteInput>
+    <p-autoComplete
+      [formControl]="control()!"
+      [suggestions]="filteredOptions()"
+      optionLabel="value"
+      optionDisabled="disable"
+      [inputId]="inputId()"
+      [placeholder]="placeholder() || (label() ? 'Search ' + label() : 'Search...')"
+      [disabled]="disabled()"
+      [readonly]="readonly()"
+      [dropdown]="dropdown()"
+      [multiple]="multiple()"
+      [forceSelection]="forceSelection()"
+      [minQueryLength]="minQueryLength()"
+      [delay]="delay()"
+      [showEmptyMessage]="showEmptyMessage()"
+      [emptyMessage]="emptyMessage()"
+      [completeOnFocus]="completeOnFocus()"
+      [showClear]="showClear()"
+      [class]="autocompleteClass()"
+      [virtualScroll]="virtualScroll()"
+      [virtualScrollItemSize]="virtualScrollItemSize()"
+      [attr.aria-required]="isRequired()"
+      appendTo="body"
+      (completeMethod)="onSearch($event)"
+      (onSelect)="onItemSelect($event)"
+      (onUnselect)="onItemUnselect($event)"
+      (onClear)="onClearEvent()"
+      (onBlur)="handleBlur()"
+      (onFocus)="onFocus.emit()"
+    ></p-autoComplete>
+  </ng-template>
 
-      @if (hint() && !hasError()) {
-        <small class="ui-hint">{{ hint() }}</small>
+  @if (!(control()?.invalid && (control()?.dirty || control()?.touched))) {
+    @if (hint()) {
+      <small class="ui-hint">{{ hint() }}</small>
+    }
+  } @else {
+    <small class="ui-error">
+      @if (control()?.errors?.['required']) {
+        <span>This field is required</span>
+      } @else {
+        <ng-content select="[uiAutocompleteError]" />
       }
-      @if (hasError()) {
-        <small class="ui-error">{{ errorMessage() }}</small>
-      }
-    </div>
+    </small>
+  }
+</div>

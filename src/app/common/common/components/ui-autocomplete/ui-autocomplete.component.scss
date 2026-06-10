@@ -1,21 +1,41 @@
 .ui-autocomplete-wrapper {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
 
-      .ui-label {
-        font-weight: 500;
-        color: #1e293b;
-        .required-mark { color: red; margin-left: 2px; }
-      }
+  .ui-label {
+    color: #1e293b;
+    font-weight: 500;
+  }
 
-      .ui-hint { color: #64748b; font-size: 0.875rem; }
-      .ui-error { color: red; font-size: 0.875rem; }
+  .required-mark {
+    color: #dc2626;
+    margin-left: 0.125rem;
+  }
 
-      &.has-error {
-        ::ng-deep .p-autocomplete .p-inputtext { border-color: red !important; }
-      }
+  .ui-hint,
+  .ui-error {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
 
-      p-autoComplete { width: 100%; }
+  .ui-hint {
+    color: #64748b;
+  }
+
+  .ui-error {
+    color: #dc2626;
+  }
+
+  &.has-error {
+    ::ng-deep .p-autocomplete .p-inputtext {
+      border-color: #dc2626;
     }
+  }
+
+  p-autoComplete,
+  ::ng-deep .p-autocomplete {
+    width: 100%;
+  }
+}

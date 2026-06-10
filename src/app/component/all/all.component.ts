@@ -3,7 +3,13 @@ import {
   TabPanelCompatComponent as TabPanel,
   TabViewCompatComponent as TabView
 } from '@ui/common/components/primeng-tabview-compat/primeng-tabview-compat.component';
-import {UiAutocompleteComponent} from '@ui/common/components/ui-autocomplete/ui-autocomplete.component';
+import {
+  UiAutocompleteComponent
+} from '@ui/common/components/ui-autocomplete/ui-autocomplete.component';
+import {
+  UIAutocompleteOption,
+  UIAutocompleteSelection
+} from '@ui/common/resources/interface/UIAutocompleteOption';
 import {UiAvatarComponent} from '@ui/common/components/ui-avatar/ui-avatar.component';
 import {UiButtonComponent} from '@ui/common/components/ui-button/ui-button.component';
 import {UiCardComponent} from '@ui/common/components/ui-card/ui-card.component';
@@ -40,9 +46,11 @@ import {IUserData} from '../../data/data';
 import {MenuItem} from 'primeng/api';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {DataService} from '../../data/data.service';
+import {AutocompleteOptionsService} from '../../data/autocomplete-options.service';
 import {DecimalPipe} from '@angular/common';
 import {UiTabsComponent} from '@ui/common/components/ui-tab/ui-tab.component';
 import {injectQuery} from '@tanstack/angular-query-experimental';
+import {TimePickerComponent} from '@ui/common/custom/time-picker-2/time-picker.component';
 
 @Component({
   selector: 'app-all',
@@ -80,7 +88,8 @@ import {injectQuery} from '@tanstack/angular-query-experimental';
     UiTreeSelectComponent,
     UiVirtualScrollerComponent,
     DecimalPipe,
-    UiTabsComponent
+    UiTabsComponent,
+    TimePickerComponent
   ],
   templateUrl: './all.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -88,6 +97,7 @@ import {injectQuery} from '@tanstack/angular-query-experimental';
 })
 export class AllComponent {
   private readonly dataService = inject(DataService);
+  private readonly autocompleteOptionsService = inject(AutocompleteOptionsService);
   private readonly toastService = inject(UiToastService);
 
   buttonLoading = signal(false);
@@ -150,13 +160,15 @@ export class AllComponent {
     {label: 'Popular', value: 'popular'},
     {label: 'Limited', value: 'limited'}
   ]);
-  selectedUser = signal<IUserData | null>(null);
-  selectedUsers = signal<IUserData[]>([]);
+  selectedUserControl = new FormControl<UIAutocompleteSelection<IUserData>>(null);
+  selectedUsersControl = new FormControl<UIAutocompleteSelection<IUserData>>([]);
   private readonly userSearchTerm = signal('');
-  private readonly userSuggestionsQuery = injectQuery(() => this.dataService.userSearchQueryOptions(this.userSearchTerm(), 10));
-  userSuggestions = computed(() => this.userSuggestionsQuery.data() ?? []);
-  userSearchHint = computed(() => this.userSuggestionsQuery.isFetching() ? 'Searching users...' : '');
-  userSearchError = computed(() => this.userSuggestionsQuery.isError() ? 'Unable to load user suggestions' : '');
+  private readonly userOptionsQuery = injectQuery(() => this.autocompleteOptionsService.searchQueryOptions('user', this.userSearchTerm(), 10));
+  private readonly staffOptionsQuery = injectQuery(() => this.autocompleteOptionsService.searchQueryOptions('staff', this.userSearchTerm(), 10));
+  userOptions = computed(() => this.userOptionsQuery.data() ?? []);
+  staffOptions = computed(() => this.staffOptionsQuery.data() ?? []);
+  userSearchHint = computed(() => this.userOptionsQuery.isFetching() || this.staffOptionsQuery.isFetching() ? 'Searching users...' : '');
+  userSearchError = computed(() => this.userOptionsQuery.isError() || this.staffOptionsQuery.isError() ? 'Unable to load user suggestions' : '');
   acceptTerms = signal(false);
   subscribeNewsletter = signal(false);
   rememberMe = signal(true);
@@ -254,6 +266,16 @@ export class AllComponent {
   selectedDate = signal<Date | null>(null);
   selectedDateTime = signal<Date | null>(null);
   selectedTime = signal<Date | null>(null);
+  customTime24Control = new FormControl<string>('14:30');
+  customTime12Control = new FormControl<string>('09:15');
+  customSteppedTimeControl = new FormControl<string>('10:00');
+  customFilledTimeControl = new FormControl<string>('16:45');
+  customUnderlinedTimeControl = new FormControl<string>('08:30');
+  customBorderlessTimeControl = new FormControl<string>('12:00');
+  requiredTimeControl = new FormControl<string>('', [Validators.required]);
+  disabledTimeControl = new FormControl<string>({ value: '18:00', disabled: true });
+  dependentStartTimeControl = new FormControl<string>('09:30', [Validators.required]);
+  dependentEndTimeControl = new FormControl<string>('10:15', [Validators.required]);
   dateRange = signal<Date[]>([]);
   multipleDates = signal<Date[]>([]);
   selectedMonth = signal<Date | null>(null);
@@ -408,6 +430,10 @@ export class AllComponent {
     }
   }));
 
+  get dependentMinTime(): string {
+    return this.dependentStartTimeControl.value ?? '';
+  }
+
   activeTab = signal(0);
 
   tabs = signal([
@@ -451,8 +477,9 @@ export class AllComponent {
     this.userSearchTerm.set(query);
   }
 
-  onUserSelect(user: IUserData): void {
-    this.toastService.info('User Selected', `${user.firstName} ${user.lastName}`);
+  onUserSelect(option: UIAutocompleteOption): void {
+    const user = option.data as IUserData | undefined;
+    this.toastService.info('User Selected', user ? `${user.firstName} ${user.lastName}` : String(option.value));
   }
 
 

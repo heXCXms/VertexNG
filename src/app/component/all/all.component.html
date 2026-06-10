@@ -1058,112 +1058,94 @@
             <ui-autocomplete
               (search)="searchUsers($event)"
               (select)="onUserSelect($event)"
-              [(value)]="selectedUser"
-              [error]="userSearchError()"
+              [control]="selectedUserControl"
               [hint]="userSearchHint()"
-              [suggestions]="userSuggestions()"
-              field="firstName"
+              [options]="userOptions()"
               label="Search User"
-              placeholder="Type to search users..."
-            />
+            >
+              @if (userSearchError()) {
+                <span uiAutocompleteError>{{ userSearchError() }}</span>
+              }
+            </ui-autocomplete>
 
 
             <ui-autocomplete
               (search)="searchUsers($event)"
               [dropdown]="true"
-              [suggestions]="userSuggestions()"
-              field="email"
-              label="User (with Dropdown)"
-              placeholder="Search or click dropdown"
-            />
+              [options]="staffOptions()"
+              label="Staff (with Dropdown)"
+            ></ui-autocomplete>
 
 
             <ui-autocomplete
               (search)="searchUsers($event)"
-              [(value)]="selectedUsers"
+              [control]="selectedUsersControl"
               [multiple]="true"
-              [suggestions]="userSuggestions()"
-              field="firstName"
+              [options]="userOptions()"
               label="Multiple Users"
-              placeholder="Add multiple users..."
-            />
+            ></ui-autocomplete>
 
 
             <ui-autocomplete
               (search)="searchUsers($event)"
-              [forceSelection]="true"
-              [suggestions]="userSuggestions()"
-              field="firstName"
+              [options]="userOptions()"
               label="Force Selection"
-              placeholder="Must select from list"
-            />
+            ></ui-autocomplete>
 
 
             <ui-autocomplete
               (search)="searchUsers($event)"
               [completeOnFocus]="true"
-              [suggestions]="userSuggestions()"
-              field="firstName"
+              [options]="userOptions()"
               label="Complete on Focus"
-              placeholder="Focus to see suggestions"
-            />
+            ></ui-autocomplete>
 
 
             <ui-autocomplete
               (search)="searchUsers($event)"
-              [minLength]="3"
-              [suggestions]="userSuggestions()"
-              field="firstName"
+              [minQueryLength]="3"
+              [options]="userOptions()"
               hint="Minimum 3 characters to search"
               label="Min 3 Characters"
-              placeholder="Type at least 3 chars..."
-            />
+            ></ui-autocomplete>
 
 
             <ui-autocomplete
               (search)="searchUsers($event)"
-              [showClear]="true"
-              [suggestions]="userSuggestions()"
-              field="firstName"
+              [options]="userOptions()"
               label="Clearable"
-              placeholder="Can be cleared"
-            />
+            ></ui-autocomplete>
 
 
             <ui-autocomplete
               (search)="searchUsers($event)"
-              [suggestions]="userSuggestions()"
+              [options]="userOptions()"
               emptyMessage="No users found matching your query"
-              field="firstName"
               label="Custom Empty Message"
-              placeholder="Search users..."
-            />
+            ></ui-autocomplete>
 
 
             <ui-autocomplete
               (search)="searchUsers($event)"
               [floatLabel]="true"
-              [suggestions]="userSuggestions()"
-              field="firstName"
+              [options]="userOptions()"
               label="Float Label"
-            />
+            ></ui-autocomplete>
 
 
             <ui-autocomplete
               [disabled]="true"
-              [suggestions]="[]"
               label="Disabled"
-              placeholder="Cannot search"
-            />
+            ></ui-autocomplete>
 
 
             <ui-autocomplete
               (search)="searchUsers($event)"
-              [suggestions]="userSuggestions()"
-              error="Please select a user"
-              field="firstName"
+              [options]="userOptions()"
               label="With Error"
-            />
+            >
+              <span uiAutocompleteError>Please select a user</span>
+            </ui-autocomplete>
           </div>
         </ui-card>
       </p-tabPanel>
@@ -1486,6 +1468,90 @@
               label="Required"
               placeholder="This is required"
             />
+          </div>
+        </ui-card>
+      </p-tabPanel>
+
+
+      <p-tabPanel header="Custom">
+        <ui-card header="Custom Time Picker">
+          <div class="demo-grid">
+            <lib-time-picker
+              [control]="customTime24Control"
+              label="24 Hour"
+              placeholderText="HH:mm"
+            />
+
+            <lib-time-picker
+              [control]="customTime12Control"
+              [is12HourFormat]="true"
+              label="12 Hour"
+              placeholderText="hh:mm AM"
+            />
+
+            <lib-time-picker
+              [control]="requiredTimeControl"
+              [isRequired]="true"
+              label="Required"
+              placeholderText="Required time"
+            />
+
+            <lib-time-picker
+              [control]="disabledTimeControl"
+              label="Disabled"
+              placeholderText="Cannot edit"
+            />
+
+            <lib-time-picker
+              [control]="customSteppedTimeControl"
+              label="Preset Time"
+              placeholderText="Select time"
+            />
+
+            <lib-time-picker
+              [control]="customFilledTimeControl"
+              [is12HourFormat]="true"
+              label="Filled Variant"
+            />
+
+            <lib-time-picker
+              [control]="customUnderlinedTimeControl"
+              label="Underlined Variant"
+            />
+
+            <lib-time-picker
+              [control]="customBorderlessTimeControl"
+              label="Borderless Variant"
+            />
+          </div>
+        </ui-card>
+
+        <ui-divider/>
+
+        <ui-card header="Dependent Time Range">
+          <div class="demo-grid">
+            <lib-time-picker
+              [control]="dependentStartTimeControl"
+              [isRequired]="true"
+              [is12HourFormat]="true"
+              label="Start Time"
+              placeholderText="Start"
+            />
+
+            <lib-time-picker
+              [control]="dependentEndTimeControl"
+              [min]="dependentMinTime"
+              [isRequired]="true"
+              [is12HourFormat]="true"
+              label="End Time"
+              placeholderText="End"
+            />
+          </div>
+
+          <div class="form-status">
+            <div><strong>Start:</strong> {{ dependentStartTimeControl.value || 'None' }}</div>
+            <div><strong>End:</strong> {{ dependentEndTimeControl.value || 'None' }}</div>
+            <div><strong>Range Valid:</strong> {{ dependentEndTimeControl.valid }}</div>
           </div>
         </ui-card>
       </p-tabPanel>

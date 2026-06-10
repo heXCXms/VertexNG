@@ -1,114 +1,101 @@
-import { Component, input, output, model, computed, effect, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormControl, ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { AutoCompleteModule, AutoCompleteCompleteEvent, AutoCompleteSelectEvent } from 'primeng/autocomplete';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AutoCompleteCompleteEvent,
+  AutoCompleteModule,
+  AutoCompleteSelectEvent,
+  AutoCompleteUnselectEvent
+} from 'primeng/autocomplete';
 import { FloatLabelModule } from 'primeng/floatlabel';
+import {
+  UIAutocompleteOption,
+  UIAutocompleteSelection
+} from '@ui/common/resources/interface/UIAutocompleteOption';
+import {createUiId} from '@ui/common/resources/types/ui-id';
+
+export type FloatLabelVariant = 'in' | 'over' | 'on';
 
 @Component({
   selector: 'ui-autocomplete',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, AutoCompleteModule, FloatLabelModule],
+  imports: [CommonModule, ReactiveFormsModule, AutoCompleteModule, FloatLabelModule],
   templateUrl: './ui-autocomplete.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ui-autocomplete.component.scss'
 })
 export class UiAutocompleteComponent {
-  protected internalControl = new FormControl<any>(null);
+  private readonly query = signal('');
 
-  control = input<FormControl | null>(null);
-  suggestions = input<any[]>([]);
-  field = input<string>('label');
+  control = input<FormControl<UIAutocompleteSelection> | null>(new FormControl<UIAutocompleteSelection>(null));
+  options = input<UIAutocompleteOption[]>([]);
   label = input<string>('');
   placeholder = input<string>('');
   disabled = input<boolean>(false);
-  required = input<boolean>(false);
+  readonly = input<boolean>(false);
   floatLabel = input<boolean>(false);
   floatLabelVariant = input<FloatLabelVariant>('in');
   hint = input<string>('');
-  error = input<string>('');
-  inputId = input<string>(`ui-autocomplete-${Math.random().toString(36).substring(7)}`);
-  styleClass = input<string>('');
+  inputId = input<string>(createUiId('ui-autocomplete'));
+  autocompleteClass = input<string>('');
 
   dropdown = input<boolean>(false);
   multiple = input<boolean>(false);
-  forceSelection = input<boolean>(false);
-  minLength = input<number>(1);
+  forceSelection = input<boolean>(true);
+  minQueryLength = input<number>(1);
   delay = input<number>(300);
   showEmptyMessage = input<boolean>(true);
   emptyMessage = input<string>('No results found');
   completeOnFocus = input<boolean>(false);
-  showClear = input<boolean>(false);
+  showClear = input<boolean>(true);
   virtualScroll = input<boolean>(false);
   virtualScrollItemSize = input<number>(38);
 
   onBlur = output<void>();
   onFocus = output<void>();
   search = output<string>();
-  select = output<any>();
-  unselect = output<any>();
+  select = output<UIAutocompleteOption>();
+  unselect = output<UIAutocompleteOption>();
+  selectionChange = output<UIAutocompleteSelection>();
   clear = output<void>();
 
-  value = model<any>(null);
-
-  constructor() {
-    effect(() => {
-      const val = this.value();
-      if (this.internalControl.value !== val && !this.control()) {
-        this.internalControl.setValue(val, { emitEvent: false });
-      }
-    });
-
-    effect(() => {
-      const isDisabled = this.disabled();
-      if (!this.control()) {
-        isDisabled ? this.internalControl.disable({ emitEvent: false }) : this.internalControl.enable({ emitEvent: false });
-      }
-    });
-
-    this.internalControl.valueChanges.subscribe(val => {
-      if (!this.control()) {
-        this.value.set(val);
-      }
-    });
-  }
-
-  activeControl = computed(() => this.control() ?? this.internalControl);
-
-  hasError = computed(() => {
-    if (this.error()) return true;
-    const ctrl = this.activeControl();
-    return ctrl.invalid && (ctrl.dirty || ctrl.touched);
-  });
-
-  errorMessage = computed(() => {
-    if (this.error()) return this.error();
-    const errors = this.activeControl().errors;
-    if (!errors) return '';
-    if (errors['required']) return 'This field is required';
-    return 'Invalid selection';
-  });
+  filteredOptions = computed(() => this.filterOptions(this.options(), this.query()));
+  isRequired = computed(() => this.control()?.hasValidator(Validators.required) ?? false);
 
   handleBlur(): void {
-    this.activeControl().markAsTouched();
+    this.control()?.markAsTouched();
     this.onBlur.emit();
   }
 
   onSearch(event: AutoCompleteCompleteEvent): void {
+    this.query.set(event.query ?? '');
     this.search.emit(event.query);
   }
 
   onItemSelect(event: AutoCompleteSelectEvent): void {
-    this.select.emit(event.value);
+    const value = event.value as UIAutocompleteOption;
+    this.select.emit(value);
+    this.selectionChange.emit(this.control()?.value ?? null);
   }
 
-  onItemUnselect(event: any): void {
-    this.unselect.emit(event.value);
+  onItemUnselect(event: AutoCompleteUnselectEvent): void {
+    this.unselect.emit(event.value as UIAutocompleteOption);
+    this.selectionChange.emit(this.control()?.value ?? null);
   }
 
   onClearEvent(): void {
+    const value = this.multiple() ? [] : null;
+    this.control()?.setValue(value);
+    this.selectionChange.emit(value);
     this.clear.emit();
   }
+
+  private filterOptions(options: UIAutocompleteOption[], query: string): UIAutocompleteOption[] {
+    const normalizedQuery = query.trim().toLowerCase();
+    if (!normalizedQuery) {
+      return options;
+    }
+
+    return options.filter(option => String(option.value ?? '').toLowerCase().includes(normalizedQuery));
+  }
 }
-
-
-export type FloatLabelVariant = 'in' | 'over' | 'on';

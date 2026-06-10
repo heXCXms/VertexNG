@@ -1,0 +1,152 @@
+<div
+	class="nz-floating-field time-picker-wrapper size-{{ size }}"
+	[class.input-text-small]="isTextSmall"
+	[class.no-control-label]="!isLabel"
+	[class.simple-control]="isSimple"
+	[class.horizontal-padding-reset]="isHorizontalPaddingReset"
+	[class.time-picker-wrapper--inline]="isInline"
+	[class.min-w-196px]="showClockIconMenu"
+	[class.min-w-144px]="!showClockIconMenu"
+	[class.text-opacity-disabled]="_control.disabled"
+	[class.pointer-event-none]="_control.disabled">
+	@if (isLabel) {
+		<label
+			class="nz-floating-label time-picker-label"
+			[class.floated]="_control.value"
+			[class.label-bg-darker]="labelBGDarker"
+			[class.time-picker-label--hide-on-focus]="hideLabelOnFocus && isFocused">
+			{{ label }}
+			@if (isRequired) {
+				<span class="required-asterisk" aria-hidden="true"> *</span>
+			}
+		</label>
+	}
+
+	<div
+		class="time-picker ant-picker"
+		[class.isFocused]="isFocused"
+		[class.ant-picker-focused]="isFocused"
+		[class.ant-picker-disabled]="_control.disabled"
+		[class.ant-picker-status-error]="_control.invalid && (_control.dirty || _control.touched)">
+		<div [class]="classes.join(' ') + ' ant-picker-input time-input-field hour-field'">
+			<input
+				#hourInput
+				type="text"
+				(input)="onHourInput($event)"
+				pattern="^[0-9]+$"
+				(keydown)="onKeyDown($event, 'hour')"
+				(focusin)="isFocus(true)"
+				(focusout)="isFocus(false)"
+				(blur)="onBlur($event.target, true, true)"
+				[formControl]="timeForm.controls.hour"
+				[placeholder]="placeholderText || 'HH'"
+				maxlength="2" />
+		</div>
+
+		<span class="separator-symbol">:</span>
+
+		<div [class]="classes.join(' ') + ' ant-picker-input time-input-field minutes-field'">
+			<input
+				#minuteInput
+				type="text"
+				(input)="onMinuteInput($event)"
+				pattern="^[0-9]+$"
+				(keydown)="onKeyDown($event, 'minute')"
+				(focusin)="isFocus(true)"
+				(focusout)="isFocus(false)"
+				(blur)="onBlur($event.target)"
+				[formControl]="timeForm.controls.minutes"
+				placeholder="MM"
+				maxlength="2" />
+		</div>
+
+		<div #ampmButton class="circular-text-button" [class.timePickerRightPadding]="!showClockIconMenu">
+			<button
+				type="button"
+				class="time-picker-action"
+				(click)="toggleTime($event)"
+				(keydown)="onKeyDown($event, 'ampmToggle')"
+				[disabled]="disableAMPMChange || _control.disabled">
+				{{ timeForm.controls.ampm.value }}
+			</button>
+		</div>
+
+		@if (showClockIconMenu) {
+			<div class="clock-button">
+				<div class="timePickerRightPadding">
+					<button type="button" class="time-picker-icon-button" (click)="toggleMenu($event)" [disabled]="_control.disabled">
+						<i class="pi pi-clock" [class.text-primary-default]="isIconPrimary" [class.text-secondary-text]="!isIconPrimary"></i>
+					</button>
+				</div>
+			</div>
+		}
+	</div>
+
+	@if (!_control?.untouched || _control?.dirty) {
+		<div class="error-message line-height-10px">
+			@if (_control?.invalid) {
+				@if (_control?.hasError('required')) {
+					<div class="line-height-10px">
+						{{ requiredErrorMessage ? requiredErrorMessage : 'This field is required' }}
+					</div>
+				} @else {
+					@if (_control?.hasError('invalidStartTimeRange')) {
+						<div class="line-height-10px">Invalid Start Time</div>
+					}
+					@if (_control?.hasError('invalidEndTimeRange')) {
+						<div class="line-height-10px">Invalid End Time</div>
+					}
+					@if (_control?.hasError('sameDate')) {
+						<div class="line-height-10px">Times must be different.</div>
+					}
+				}
+				<ng-content select="[slotValidationError]"></ng-content>
+			}
+			@if ((!_control?.untouched || _control?.dirty) && _control?.valid) {
+				<ng-content select="[slotOtherError]"></ng-content>
+			}
+		</div>
+	}
+</div>
+
+@if (isMenuOpen) {
+	<div class="bordered-menu dd-menu-select">
+		<div class="scrollable-menu">
+			<div class="time-picker-menu">
+				<div class="title-with-scroll-section">
+					<div class="color-secondary-text font-bold border-b border-hr py-5px px-10px min-w-72px text-center">Hours</div>
+					<div class="scrollable-section">
+						@for (hour of hours; track hour) {
+							<div
+								[class.pointer-event-none]="hour < minHour || (hour > maxHour && !fullAccess)"
+								[class.color-accent-500]="hour < minHour || (hour > maxHour && !fullAccess)"
+								[class.hover-color]="hour === +timeForm.value.hour"
+								(click)="selectHour(hour, $event)">
+								{{ hour < 10 ? '0' + hour : hour }}
+							</div>
+						}
+					</div>
+				</div>
+
+				<div class="vertical-divider"></div>
+
+				<div class="title-with-scroll-section">
+					<div class="color-secondary-text font-bold border-b border-hr py-5px px-10px min-w-72px text-center">
+						Minutes
+					</div>
+					<div class="scrollable-section">
+						@for (minute of minutes; track minute) {
+							<div
+								[class.pointer-event-none]="!fullAccess && minute < minMinutes && +timeForm.value.hour === minHour"
+								[class.color-accent-500]="!fullAccess && minute < minMinutes && +timeForm.value.hour === minHour"
+								[class.hover-color]="minute === +timeForm.value.minutes"
+								(click)="selectMinute(minute)">
+								{{ minute < 10 ? '0' + minute : minute }}
+							</div>
+						}
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+}
