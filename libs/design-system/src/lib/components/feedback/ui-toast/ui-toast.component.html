@@ -1,0 +1,4 @@
+<section class="ds-toast" [class]="state().classes" role="status" aria-live="polite">
+  <div>{{ i18n.t(messageKey() || labelKey()) }}</div>
+  <button type="button" (click)="dismiss()" [attr.aria-label]="i18n.t('action.close')">×</button>
+</section>

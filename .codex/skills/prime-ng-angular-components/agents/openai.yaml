@@ -1,4 +1,0 @@
-interface:
-  display_name: "PrimeNG Angular Components"
-  short_description: "Work on this Angular PrimeNG component repo"
-  default_prompt: "Use $prime-ng-angular-components to modify or add a UI component in this Angular PrimeNG project."

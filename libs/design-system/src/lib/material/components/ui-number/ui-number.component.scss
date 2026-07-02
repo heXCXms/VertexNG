@@ -1,0 +1,93 @@
+.ui-input-number-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      width: 100%;
+
+      .ui-label {
+        font-weight: 500;
+        color: var(#1e293b);
+
+        .required-mark {
+          color: var(#ef4444);
+          margin-left: 2px;
+        }
+      }
+
+      .input-container {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        width: 100%;
+      }
+
+      .ui-hint {
+        color: var(#757373, #64748b);
+        font-size: 0.875rem;
+      }
+
+      .ui-error {
+        color: var(#fd0000, #ef4444);
+        font-size: 0.875rem;
+      }
+
+      .ui-number-field {
+        width: 100%;
+      }
+
+      &.has-error .ui-number-field {
+        border-color: var(#fd0000, #ef4444) !important;
+      }
+
+
+
+      &.width-sm {
+        max-width: 8rem;
+      }
+
+      &.width-md {
+        max-width: 16rem;
+      }
+
+      &.width-lg {
+        max-width: 24rem;
+      }
+
+      &.width-full {
+        width: 100%;
+        max-width: none;
+      }
+
+
+
+      &.text-left input {
+        text-align: left;
+      }
+
+      &.text-center input {
+        text-align: center;
+      }
+
+      &.text-right input {
+        text-align: right;
+      }
+
+
+
+      &.no-border input {
+        border: none;
+        box-shadow: none;
+        background: transparent;
+      }
+
+
+
+      &.intact input {
+        border-color: transparent;
+        background: transparent;
+
+        &:hover, &:focus {
+          border-color: var(#757373, #64748b);
+        }
+      }
+    }

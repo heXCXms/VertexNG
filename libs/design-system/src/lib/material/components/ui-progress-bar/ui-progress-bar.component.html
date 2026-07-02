@@ -1,0 +1,21 @@
+<div class="ui-progress-bar-wrapper">
+      @if (label() && showLabel()) {
+        <div class="ui-progress-header">
+          <span class="ui-progress-label">{{ label() }}</span>
+          @if (mode() === 'determinate' && showValue()) {
+            <span class="ui-progress-value">{{ value() }}%</span>
+          }
+        </div>
+      }
+
+      <mat-progress-bar
+        [value]="value()"
+        [mode]="mode()"
+        [class]="progressBarClass()"
+        [style.height]="height()"
+      />
+
+      @if (hint()) {
+        <small class="ui-progress-hint">{{ hint() }}</small>
+      }
+    </div>

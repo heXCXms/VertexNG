@@ -1,0 +1,22 @@
+<div class="ui-tabs" [class.scrollable]="scrollable()">
+  <div class="ui-tab-list" role="tablist">
+    @for (tab of tabs(); track tab.value) {
+      <button
+        type="button"
+        class="ui-tab"
+        [class.active]="value() === tab.value"
+        [disabled]="tab.disabled"
+        (click)="value.set(tab.value)"
+      >
+        {{ tab.label }}
+      </button>
+    }
+  </div>
+  <div class="ui-tab-panels">
+    @for (tab of tabs(); track tab.value) {
+      @if (value() === tab.value) {
+        <ng-container *ngTemplateOutlet="contentTemplate(); context: { $implicit: tab }" />
+      }
+    }
+  </div>
+</div>

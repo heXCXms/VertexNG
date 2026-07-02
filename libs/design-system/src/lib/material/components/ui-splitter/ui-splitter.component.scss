@@ -1,0 +1,14 @@
+.ui-splitter {
+  display: flex;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--ds-control-border);
+  border-radius: 12px;
+  background: var(--ds-surface-card, #fff);
+  box-shadow: var(--ds-control-shadow);
+}
+
+.ui-splitter.vertical {
+  flex-direction: column;
+}

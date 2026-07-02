@@ -1,0 +1,40 @@
+.ui-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #64748b;
+}
+
+.ui-divider::before,
+.ui-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--ds-border);
+}
+
+.ui-divider.vertical {
+  display: inline-flex;
+  width: 1px;
+  min-height: 2rem;
+  border-left: 1px solid var(--ds-border);
+}
+
+.ui-divider.vertical::before,
+.ui-divider.vertical::after {
+  display: none;
+}
+
+.ui-divider.dashed::before,
+.ui-divider.dashed::after {
+  border-top-style: dashed;
+}
+
+.ui-divider.dotted::before,
+.ui-divider.dotted::after {
+  border-top-style: dotted;
+}
+
+.ui-divider-label {
+      font-size: 0.875rem;
+      color: #64748b;
+    }

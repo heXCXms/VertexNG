@@ -1,0 +1,7 @@
+<section class="ds-alert" [class]="state().classes" role="alert">
+  @if (icon()) { <ui-icon [name]="$any(icon())" [size]="18" /> }
+  <div>
+    @if (labelKey()) { <strong>{{ i18n.t(labelKey()) }}</strong> }
+    @if (messageKey()) { <p>{{ i18n.t(messageKey()) }}</p> }
+  </div>
+</section>

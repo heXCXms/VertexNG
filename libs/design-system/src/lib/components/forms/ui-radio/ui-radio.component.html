@@ -1,0 +1,37 @@
+<fieldset class="tw-grid tw-gap-2 tw-border-0 tw-p-0 tw-text-base tw-text-primary-text">
+  @if (label()) {
+    <legend class="tw-font-semibold">{{ label() }}</legend>
+  }
+
+  <div class="tw-grid tw-gap-2">
+    @for (option of options(); track option.value) {
+      <label class="tw-flex tw-items-start tw-gap-3 tw-rounded-lg tw-border tw-border-transparent tw-p-2 hover:tw-bg-natural-light">
+        <input
+          type="radio"
+          class="tw-mt-0.5 tw-h-5 tw-w-5 tw-accent-blue-500 disabled:tw-cursor-not-allowed disabled:tw-opacity-60"
+          [name]="name()"
+          [value]="option.value"
+          [checked]="controlValue() === option.value"
+          [disabled]="controlDisabled() || option.disabled"
+          [required]="controlRequired()"
+          [attr.aria-invalid]="showError()"
+          (change)="selectOption(option)"
+          (focus)="focused.emit($event)"
+          (blur)="onBlur($event)"
+        />
+        <span class="tw-grid">
+          <strong>{{ option.label }}</strong>
+          @if (option.description) {
+            <small class="tw-text-sm tw-text-hint-text">{{ option.description }}</small>
+          }
+        </span>
+      </label>
+    }
+  </div>
+
+  @if (message()) {
+    <span class="tw-text-sm" [class.tw-text-fb-warn]="showError()" [class.tw-text-hint-text]="!showError()">
+      {{ message() }}
+    </span>
+  }
+</fieldset>

@@ -1,0 +1,3 @@
+<button type="button" class="ds-control ds-icon-button" [class]="state().classes" [disabled]="state().disabled || state().loading" [attr.aria-label]="i18n.t(ariaLabelKey() || labelKey())" (click)="onPress($event)">
+  <ui-icon [name]="$any(icon())" [label]="labelKey() ? i18n.t(labelKey()) : ''" [size]="18" />
+</button>

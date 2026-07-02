@@ -1,0 +1,26 @@
+<cdk-virtual-scroll-viewport
+      [itemSize]="itemSize()"
+      [style.height]="scrollHeight()"
+      [style.width]="scrollWidth() || '100%'"
+      [class]="styleClass()"
+      [ngStyle]="style()"
+      (scrolledIndexChange)="onScrollIndexChangeEvent($event)"
+    >
+      <div *cdkVirtualFor="let item of items(); let index = index" class="virtual-scroller-item" [style.height.px]="itemSize()">
+        @if (itemTemplate) {
+          <ng-container *ngTemplateOutlet="itemTemplate; context: { $implicit: item, options: { index } }" />
+        } @else {
+            {{ item }}
+        }
+      </div>
+
+      @if (loading()) {
+        @if (loaderTemplate) {
+          <ng-container *ngTemplateOutlet="loaderTemplate; context: { options: {} }" />
+        } @else {
+          <div class="virtual-scroller-loader" [style.height.px]="itemSize()">
+            Loading...
+          </div>
+        }
+      }
+    </cdk-virtual-scroll-viewport>

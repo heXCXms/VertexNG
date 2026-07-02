@@ -1,0 +1,40 @@
+<div class="ui-datepicker-wrapper" [class.has-error]="hasError()">
+  @if (label() && !floatLabel()) {
+    <label [for]="inputId()" class="ui-label">
+      {{ label() }}
+      @if (required()) {
+        <span class="required-mark">*</span>
+      }
+    </label>
+  }
+
+  <mat-form-field class="ui-datepicker-field" [class]="styleClass()" appearance="outline">
+    @if (floatLabel() && label()) {
+      <mat-label>{{ label() }}</mat-label>
+    }
+    <input
+      matInput
+      [id]="inputId()"
+      [formControl]="activeControl()"
+      [matDatepicker]="picker"
+      [placeholder]="placeholder()"
+      [min]="minDate()"
+      [max]="maxDate()"
+      [readonly]="readonlyInput()"
+      (dateChange)="onDateSelect($event.value)"
+      (blur)="handleBlur()"
+      (focus)="onFocus.emit()"
+    />
+    @if (showIcon()) {
+      <mat-datepicker-toggle matSuffix [for]="picker" />
+    }
+    <mat-datepicker #picker [touchUi]="touchUI()" />
+  </mat-form-field>
+
+      @if (hint() && !hasError()) {
+        <small class="ui-hint">{{ hint() }}</small>
+      }
+      @if (hasError()) {
+        <small class="ui-error">{{ errorMessage() }}</small>
+      }
+    </div>

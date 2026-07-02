@@ -3,7 +3,8 @@
 module.exports = {
   prefix: "tw-",
   content: [
-    "./src/**/*.{html,ts}"
+    "./apps/**/*.{html,ts}",
+    "./libs/**/*.{html,ts}"
   ],
   safelist: [
     // From both configs

@@ -1,0 +1,6 @@
+<div class="ui-divider" [class]="layout() + ' ' + type() + ' align-' + align() + ' ' + styleClass()">
+  @if (label()) {
+    <span class="ui-divider-label">{{ label() }}</span>
+  }
+  <ng-content />
+</div>

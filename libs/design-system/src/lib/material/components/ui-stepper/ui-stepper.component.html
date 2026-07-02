@@ -1,0 +1,32 @@
+<div class="ui-stepper" [class]="orientation() + ' ' + styleClass()">
+  <div class="ui-step-list">
+    @for (step of steps(); track $index; let i = $index) {
+      <button type="button" class="step-header" [class.active]="activeStep() === i" [disabled]="step.disabled" (click)="activeStep.set(i); stepChange.emit(i); step.command?.()">
+        @if (step.icon) {
+          <i [class]="step.icon"></i>
+        } @else {
+          <span class="step-number">{{ i + 1 }}</span>
+        }
+        <span class="step-label">{{ step.label }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="step-content">
+    <ng-content />
+  </div>
+
+  @if (showNavigation()) {
+    <div class="step-navigation">
+      @if (activeStep() > 0) {
+        <button mat-stroked-button type="button" (click)="onPrevious(activeStep())">Previous</button>
+      }
+      @if (activeStep() < steps().length - 1) {
+        <button mat-flat-button type="button" (click)="onNext(activeStep())">Next</button>
+      }
+      @if (activeStep() === steps().length - 1) {
+        <button mat-flat-button type="button" (click)="onComplete()">Complete</button>
+      }
+    </div>
+  }
+</div>

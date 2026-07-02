@@ -1,0 +1,17 @@
+<div class="ui-toast-container" [class]="position() + ' ' + styleClass()">
+  @for (message of messages(); track message.id) {
+    <section class="ui-toast-message" [class]="'toast-' + message.severity">
+      <div class="ui-toast-content">
+        @if (message.summary) {
+          <strong>{{ message.summary }}</strong>
+        }
+        @if (message.detail) {
+          <span>{{ message.detail }}</span>
+        }
+      </div>
+      @if (message.closable !== false) {
+        <button type="button" class="ui-toast-close" aria-label="Close" (click)="toastService.remove(message.id)">x</button>
+      }
+    </section>
+  }
+</div>

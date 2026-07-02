@@ -1,0 +1,12 @@
+<span class="ui-chip" [class]="chipClass()">
+  @if (image()) {
+    <img [src]="image()" [alt]="alt()" />
+  }
+  @if (icon()) {
+    <span class="ui-chip-icon" [class]="icon()"></span>
+  }
+  <span>{{ label() }}</span>
+  @if (removable()) {
+    <button type="button" aria-label="Remove" (click)="onRemoveEvent($event)">x</button>
+  }
+</span>

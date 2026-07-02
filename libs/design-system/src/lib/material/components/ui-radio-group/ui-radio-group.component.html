@@ -1,0 +1,38 @@
+<div class="ui-radio-group-wrapper" [class.has-error]="hasError()">
+      @if (label()) {
+        <label class="ui-group-label">
+          {{ label() }}
+          @if (required()) {
+            <span class="required-mark">*</span>
+          }
+        </label>
+      }
+
+      <mat-radio-group
+        class="ui-radio-group"
+        [class.horizontal]="layout() === 'horizontal'"
+        [class.vertical]="layout() === 'vertical'"
+        [formControl]="activeControl()"
+        [name]="name()"
+        [disabled]="isDisabled()"
+      >
+        @for (option of options(); track option.value) {
+          <mat-radio-button
+              class="ui-radio-item"
+              [id]="inputId() + '_' + option.value"
+              [value]="option.value"
+              [disabled]="option.disabled"
+              (change)="value.set(option.value); valueChange.emit(option.value)"
+          >
+            {{ option.label }}
+          </mat-radio-button>
+        }
+      </mat-radio-group>
+
+      @if (hint() && !hasError()) {
+        <small class="ui-hint">{{ hint() }}</small>
+      }
+      @if (hasError()) {
+        <small class="ui-error">{{ errorMessage() }}</small>
+      }
+    </div>

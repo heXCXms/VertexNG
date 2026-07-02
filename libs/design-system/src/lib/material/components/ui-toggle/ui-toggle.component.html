@@ -1,0 +1,20 @@
+<div class="ui-toggle-wrapper" [class.has-error]="hasError()">
+      <mat-slide-toggle
+        [formControl]="activeControl()"
+        [id]="inputId()"
+      >
+        @if (label()) {
+          {{ label() }}
+          @if (required()) {
+            <span class="required-mark">*</span>
+          }
+        }
+      </mat-slide-toggle>
+
+      @if (hint() && !hasError()) {
+        <small class="ui-hint">{{ hint() }}</small>
+      }
+      @if (hasError()) {
+        <small class="ui-error">{{ errorMessage() }}</small>
+      }
+    </div>

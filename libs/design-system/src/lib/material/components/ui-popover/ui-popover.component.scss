@@ -1,0 +1,37 @@
+.ui-popover {
+  position: relative;
+  min-width: 12rem;
+  max-height: var(--computed-max-height);
+  border: 1px solid var(--ds-control-border);
+  border-radius: 12px;
+  background: var(--ds-surface-card, #fff);
+  color: var(--ds-text, #0f172a);
+  box-shadow: var(--ds-control-shadow);
+  overflow: hidden;
+}
+
+.ui-popover-content {
+  padding: 1rem;
+  overflow: auto;
+}
+
+.ui-popover-loader {
+  display: grid;
+  min-height: 4rem;
+  place-items: center;
+}
+
+.ui-popover-arrow {
+  position: absolute;
+  width: var(--arrow-size);
+  height: var(--arrow-size);
+  background: inherit;
+  border: inherit;
+  rotate: 45deg;
+}
+
+.ui-popover--mobile {
+  width: 100%;
+  max-width: none;
+  border-radius: 16px 16px 0 0;
+}

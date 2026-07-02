@@ -1,0 +1,116 @@
+<div class="ui-table-container">
+      <!-- Toolbar -->
+      @if (mergedConfig().globalFilter || mergedConfig().exportable) {
+        <div class="ui-table-toolbar">
+          <div class="toolbar-left">
+            @if (mergedConfig().globalFilter) {
+                <input
+                  type="text"
+                  [value]="globalFilterValue()"
+                  (input)="onGlobalFilter($event)"
+                  placeholder="Search..."
+                  class="global-search"
+                />
+            }
+          </div>
+          <div class="toolbar-right">
+            @if (globalFilterValue()) {
+              <button mat-button type="button" (click)="clearFilters()">Clear</button>
+            }
+            @if (mergedConfig().exportable) {
+              <button mat-stroked-button type="button" (click)="exportData()">Export</button>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Table -->
+      <div class="ui-table-scroll" [style.maxHeight]="mergedConfig().scrollable ? mergedConfig().scrollHeight : null">
+        <table class="ui-table" [class.striped]="mergedConfig().stripedRows" [class.grid-lines]="mergedConfig().gridLines">
+          <thead>
+          <tr>
+            @if (mergedConfig().selectionMode === 'multiple') {
+              <th style="width: 4rem">
+              </th>
+            }
+            @for (col of columns(); track col.field) {
+              <th
+                [style.width]="col.width"
+                [style.text-align]="col.align || 'left'"
+              >
+                {{ col.header }}
+              </th>
+            }
+          </tr>
+          </thead>
+
+          <tbody>
+          @if (mergedConfig().loading) {
+            @for (_ of [1,2,3,4,5]; track $index) {
+              <tr>
+                @if (mergedConfig().selectionMode === 'multiple') {
+                  <td><span class="table-skeleton"></span></td>
+                }
+                @for (col of columns(); track col.field) {
+                  <td><span class="table-skeleton"></span></td>
+                }
+              </tr>
+            }
+          } @else {
+          @for (row of filteredData(); track $index) {
+          <tr>
+            @if (mergedConfig().selectionMode === 'multiple') {
+              <td>
+                <mat-checkbox [checked]="isSelected(row)" (change)="toggleRow(row, $event.checked)" />
+              </td>
+            }
+            @for (col of columns(); track col.field) {
+              <td [style.text-align]="col.align || 'left'">
+                @switch (col.type) {
+                  @case ('currency') {
+                    {{ formatCurrency(row[col.field]) }}
+                  }
+                  @case ('date') {
+                    {{ formatDate(row[col.field]) }}
+                  }
+                  @case ('boolean') {
+                    <span [style.color]="row[col.field] ? '#16a34a' : '#dc2626'">{{ row[col.field] ? 'Yes' : 'No' }}</span>
+                  }
+                  @case ('status') {
+                    <span class="status-tag" [class]="'status-' + getStatusSeverity(row[col.field])">{{ row[col.field] }}</span>
+                  }
+                  @case ('avatar') {
+                    <img [src]="row[col.field]" [alt]="row['name'] || 'Avatar'" class="avatar-img" />
+                  }
+                  @case ('actions') {
+                    <div class="action-buttons">
+                      <button mat-button type="button" (click)="onAction('view', row)">View</button>
+                      <button mat-button type="button" (click)="onAction('edit', row)">Edit</button>
+                      <button mat-button type="button" (click)="onAction('delete', row)">Delete</button>
+                    </div>
+                  }
+                  @case ('template') {
+                    <ng-container *ngTemplateOutlet="col.template; context: { $implicit: row, column: col }" />
+                  }
+                  @default {
+                    {{ row[col.field] }}
+                  }
+                }
+              </td>
+            }
+          </tr>
+          } @empty {
+          <tr>
+            <td [attr.colspan]="columns().length + (mergedConfig().selectionMode === 'multiple' ? 1 : 0)">
+              <div class="empty-message">
+                <p>{{ mergedConfig().emptyMessage }}</p>
+              </div>
+            </td>
+          </tr>
+          }
+          }
+          </tbody>
+        </table>
+      </div>
+
+    </div>

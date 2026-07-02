@@ -1,0 +1,2398 @@
+<ui-toast position="top-right"/>
+
+<div class="app-container">
+  <header class="app-header">
+    <h1>Design System</h1>
+  </header>
+
+  <main class="app-content">
+    <ui-tab-view [scrollable]="true">
+
+
+      <ui-tab-panel header="Buttons">
+        <ui-card header="Button Components">
+
+          <div class="component-section">
+            <h4>Severity Variants</h4>
+            <div class="demo-row">
+              <ui-button (onClick)="onButtonClick('Primary')" label="Primary"/>
+              <ui-button (onClick)="onButtonClick('Secondary')" label="Secondary" variant="secondary"/>
+              <ui-button (onClick)="onButtonClick('Success')" label="Success" variant="success"/>
+              <ui-button (onClick)="onButtonClick('Info')" label="Info" variant="info"/>
+              <ui-button (onClick)="onButtonClick('Warning')" label="Warning" variant="warn"/>
+              <ui-button (onClick)="onButtonClick('Danger')" label="Danger" variant="danger"/>
+              <ui-button (onClick)="onButtonClick('Help')" label="Help" variant="help"/>
+              <ui-button (onClick)="onButtonClick('Contrast')" label="Contrast" variant="contrast"/>
+            </div>
+          </div>
+
+
+          <div class="component-section">
+            <h4>Outlined Buttons</h4>
+            <div class="demo-row">
+              <ui-button [outlined]="true" label="Primary"/>
+              <ui-button [outlined]="true" label="Secondary" variant="secondary"/>
+              <ui-button [outlined]="true" label="Success" variant="success"/>
+              <ui-button [outlined]="true" label="Info" variant="info"/>
+              <ui-button [outlined]="true" label="Warning" variant="warn"/>
+              <ui-button [outlined]="true" label="Danger" variant="danger"/>
+            </div>
+          </div>
+
+
+          <div class="component-section">
+            <h4>Text Buttons</h4>
+            <div class="demo-row">
+              <ui-button [text]="true" label="Primary"/>
+              <ui-button [text]="true" label="Secondary" variant="secondary"/>
+              <ui-button [text]="true" label="Success" variant="success"/>
+              <ui-button [text]="true" label="Danger" variant="danger"/>
+            </div>
+          </div>
+
+
+          <div class="component-section">
+            <h4>Icon Buttons</h4>
+            <div class="demo-row">
+              <ui-button icon="pi pi-save" label="Save"/>
+              <ui-button icon="pi pi-pencil" label="Edit" variant="success"/>
+              <ui-button icon="pi pi-trash" label="Delete" variant="danger"/>
+              <ui-button icon="pi pi-download" iconPos="right" label="Download" variant="info"/>
+              <ui-button [rounded]="true" icon="pi pi-search"/>
+              <ui-button [rounded]="true" [text]="true" icon="pi pi-cog"/>
+              <ui-button [outlined]="true" [rounded]="true" icon="pi pi-heart" variant="danger"/>
+              <ui-button [rounded]="true" icon="pi pi-star" variant="warn"/>
+            </div>
+          </div>
+
+
+          <div class="component-section">
+            <h4>Raised Buttons</h4>
+            <div class="demo-row">
+              <ui-button [raised]="true" label="Primary"/>
+              <ui-button [raised]="true" label="Secondary" variant="secondary"/>
+              <ui-button [raised]="true" label="Success" variant="success"/>
+              <ui-button [raised]="true" label="Danger" variant="danger"/>
+            </div>
+          </div>
+
+
+          <div class="component-section">
+            <h4>Rounded Buttons</h4>
+            <div class="demo-row">
+              <ui-button [rounded]="true" label="Primary"/>
+              <ui-button [rounded]="true" label="Success" variant="success"/>
+              <ui-button [outlined]="true" [rounded]="true" label="Outlined"/>
+              <ui-button [raised]="true" [rounded]="true" label="Danger" variant="danger"/>
+            </div>
+          </div>
+
+
+          <div class="component-section">
+            <h4>Sizes</h4>
+            <div class="demo-row">
+              <ui-button label="Small" size="small"/>
+              <ui-button label="Normal"/>
+              <ui-button label="Large" size="large"/>
+            </div>
+          </div>
+
+
+          <div class="component-section">
+            <h4>States</h4>
+            <div class="demo-row">
+              <ui-button (onClick)="simulateLoading()" [loading]="buttonLoading()" label="Loading..."/>
+              <ui-button [disabled]="true" label="Disabled"/>
+              <ui-button badge="8" badgeSeverity="danger" icon="pi pi-bell" label="With Badge"/>
+              <ui-button icon="pi pi-info-circle" label="With Tooltip" tooltip="This is a tooltip" variant="info"/>
+            </div>
+          </div>
+        </ui-card>
+
+        <ui-divider/>
+
+
+        <ui-card header="Split Button">
+          <div class="demo-row">
+            <ui-split-button
+              [items]="splitButtonItems()"
+              icon="pi pi-save"
+              label="Save"
+            />
+            <ui-split-button
+              [items]="splitButtonItems()"
+              [outlined]="true"
+              icon="pi pi-cog"
+              label="Actions"
+              variant="secondary"
+            />
+            <ui-split-button
+              [items]="splitButtonItems()"
+              label="Options"
+              variant="success"
+            />
+            <ui-split-button
+              [items]="splitButtonItems()"
+              [rounded]="true"
+              icon="pi pi-ellipsis-h"
+              label="More"
+              variant="info"
+            />
+          </div>
+        </ui-card>
+      </ui-tab-panel>
+
+
+      <ui-tab-panel header="Text Inputs">
+        <ui-card header="Text Input Components">
+          <div class="demo-grid">
+
+            <ui-input
+              [(value)]="textValue"
+              [required]="true"
+              hint="Your legal name as it appears on documents"
+              label="Full Name"
+              placeholder="Enter your full name"
+            />
+
+
+            <ui-input
+              [(value)]="emailValue"
+              hint="We'll never share your email"
+              label="Email Address"
+              leftIcon="pi pi-envelope"
+              placeholder="example@mail.com"
+              type="email"
+            />
+
+
+            <ui-input
+              [(value)]="searchValue"
+              label="Search"
+              leftIcon="pi pi-search"
+              placeholder="Search..."
+            />
+
+
+            <ui-input
+              [(value)]="phoneValue"
+              label="Phone Number"
+              leftIcon="pi pi-phone"
+              placeholder="+1 (555) 000-0000"
+              type="tel"
+            />
+
+
+            <ui-input
+              [(value)]="urlValue"
+              label="Website"
+              leftIcon="pi pi-globe"
+              placeholder="https://example.com"
+              type="url"
+            />
+
+
+            <ui-input
+              label="Username"
+              placeholder="Enter username"
+              rightIcon="pi pi-user"
+            />
+
+
+            <ui-input
+              [maxLength]="10"
+              hint="Limited to 10 characters"
+              label="Short Code"
+              placeholder="Max 10 characters"
+            />
+
+
+            <ui-input
+              [floatLabel]="true"
+              floatLabelVariant="on"
+              label="Float Label Input"
+            />
+
+
+            <ui-input
+              [disabled]="true"
+              label="Disabled Input"
+              placeholder="Cannot edit this"
+            />
+
+
+            <ui-input
+              error="This field has a validation error"
+              label="With Error"
+              placeholder="Invalid input"
+            />
+
+
+            <ui-input
+              [(value)]="textValue"
+              [readonly]="true"
+              label="Read Only"
+            />
+          </div>
+        </ui-card>
+      </ui-tab-panel>
+
+
+      <ui-tab-panel header="Number Inputs">
+        <ui-card header="Number Input Components">
+          <div class="demo-grid">
+
+            <!-- Basic with min/max and hint -->
+            <ui-input-number
+              label="Age"
+              placeholder="Enter age"
+              [(value)]="ageValue"
+              [min]="0"
+              [max]="120"
+              hint="Must be between 0 and 120"
+            />
+
+            <!-- Stacked buttons -->
+            <ui-input-number
+              label="Quantity"
+              [(value)]="quantityValue"
+              [min]="0"
+              [max]="100"
+              [showButtons]="true"
+              buttonLayout="stacked"
+            />
+
+            <!-- Horizontal buttons -->
+            <ui-input-number
+              label="Horizontal Buttons"
+              [min]="0"
+              [showButtons]="true"
+              buttonLayout="horizontal"
+            />
+
+            <!-- Vertical buttons -->
+            <ui-input-number
+              label="Vertical Buttons"
+              [min]="0"
+              [showButtons]="true"
+              buttonLayout="vertical"
+            />
+
+            <!-- USD Currency -->
+            <ui-input-number
+              label="Price (USD)"
+              placeholder="Enter price"
+              [(value)]="priceValue"
+              currency="USD"
+              [minFractionDigits]="2"
+              [maxFractionDigits]="2"
+              hint="US Dollars"
+            />
+
+            <!-- EUR Currency with locale -->
+            <ui-input-number
+              label="Price (EUR)"
+              placeholder="Enter amount"
+              currency="EUR"
+              locale="de-DE"
+              [minFractionDigits]="2"
+              [maxFractionDigits]="2"
+            />
+
+            <!-- Percentage suffix -->
+            <ui-input-number
+              label="Discount"
+              placeholder="Enter percentage"
+              [(value)]="percentValue"
+              [min]="0"
+              [max]="100"
+              suffix="%"
+            />
+
+            <!-- Weight with prefix -->
+            <ui-input-number
+              label="Weight"
+              prefix="KG "
+              [minFractionDigits]="2"
+              [maxFractionDigits]="2"
+            />
+
+            <!-- Temperature with suffix -->
+            <ui-input-number
+              label="Temperature"
+              [min]="-50"
+              [max]="50"
+              suffix="°C"
+            />
+
+            <!-- Precise decimal places -->
+            <ui-input-number
+              label="Precise Value"
+              [minFractionDigits]="2"
+              [maxFractionDigits]="4"
+              hint="2-4 decimal places"
+            />
+
+            <!-- Step with buttons -->
+            <ui-input-number
+              label="Step by 0.25"
+              [step]="0.25"
+              [minFractionDigits]="2"
+              [showButtons]="true"
+              buttonLayout="horizontal"
+            />
+
+            <!-- Grouping (thousand separators) -->
+            <ui-input-number
+              label="Grouping"
+              [useGrouping]="true"
+              hint="Thousand separators"
+            />
+
+            <!-- Float label -->
+            <ui-input-number
+              label="Float Label"
+              [floatLabel]="true"
+              floatLabelVariant="on"
+              currency="USD"
+              [minFractionDigits]="2"
+            />
+
+            <!-- Disabled state -->
+            <ui-input-number
+              label="Disabled"
+              [value]="12345"
+              [disabled]="true"
+            />
+
+            <!-- Error state -->
+            <ui-input-number
+              label="With Error"
+              error="Value is out of range"
+            />
+
+            <!-- ======================= -->
+            <!-- PREFIX SLOT EXAMPLES    -->
+            <!-- ======================= -->
+
+            <!-- Prefix with icon -->
+            <ui-input-number
+              label="Amount (Icon Prefix)"
+              placeholder="Enter amount"
+              [minFractionDigits]="2"
+            >
+              <ng-template #slotPrefix>
+                <i class="pi pi-dollar" style="color: #10b981; font-size: 1.25rem;"></i>
+              </ng-template>
+            </ui-input-number>
+
+            <!-- Prefix with text badge -->
+            <ui-input-number
+              label="Product Code"
+              placeholder="Enter code"
+            >
+              <ng-template #slotPrefix>
+                <span style="background: #3b82f6; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">SKU</span>
+              </ng-template>
+            </ui-input-number>
+
+            <!-- Prefix with multiple icons -->
+            <ui-input-number
+              label="Phone Number"
+              placeholder="Enter number"
+            >
+              <ng-template #slotPrefix>
+                <i class="pi pi-phone" style="color: #6366f1;"></i>
+                <span style="color: #64748b; margin-left: 0.25rem;">+1</span>
+              </ng-template>
+            </ui-input-number>
+
+            <!-- ======================= -->
+            <!-- SUFFIX SLOT EXAMPLES    -->
+            <!-- ======================= -->
+
+            <!-- Suffix with icon -->
+            <ui-input-number
+              label="Search ID"
+              placeholder="Enter ID"
+            >
+              <ng-template #slotSuffix>
+                <i class="pi pi-search" style="color: #6366f1; cursor: pointer;"></i>
+              </ng-template>
+            </ui-input-number>
+
+            <!-- Suffix with info icon -->
+            <ui-input-number
+              label="Credit Score"
+              placeholder="Enter score"
+              [min]="300"
+              [max]="850"
+              hint="Score between 300-850"
+            >
+              <ng-template #slotSuffix>
+                <i class="pi pi-info-circle" style="color: #f59e0b; cursor: pointer;" title="Credit score range: 300-850"></i>
+              </ng-template>
+            </ui-input-number>
+
+            <!-- Suffix with text -->
+            <ui-input-number
+              label="Duration"
+              placeholder="Enter duration"
+              [min]="0"
+            >
+              <ng-template #slotSuffix>
+                <span style="color: #64748b; font-size: 0.875rem;">minutes</span>
+              </ng-template>
+            </ui-input-number>
+
+            <!-- Suffix with button -->
+            <ui-input-number
+              label="Quantity to Add"
+              [(value)]="quantityValue"
+              [min]="1"
+            >
+              <ng-template #slotSuffix>
+                <button
+                  type="button"
+                  style="background: #10b981; color: white; border: none; padding: 0.25rem 0.5rem; border-radius: 4px; cursor: pointer; font-size: 0.75rem;"
+                >
+                  Add
+                </button>
+              </ng-template>
+            </ui-input-number>
+
+            <!-- ================================ -->
+            <!-- PREFIX + SUFFIX COMBINED EXAMPLES -->
+            <!-- ================================ -->
+
+            <!-- Both prefix and suffix -->
+            <ui-input-number
+              label="Transfer Amount"
+              placeholder="Enter amount"
+              [minFractionDigits]="2"
+            >
+              <ng-template #slotPrefix>
+                <i class="pi pi-wallet" style="color: #6366f1;"></i>
+              </ng-template>
+              <ng-template #slotSuffix>
+                <i class="pi pi-arrow-right" style="color: #10b981;"></i>
+              </ng-template>
+            </ui-input-number>
+
+            <!-- Currency selector prefix with copy suffix -->
+            <ui-input-number
+              label="Invoice Amount"
+              placeholder="0.00"
+              [minFractionDigits]="2"
+              [useGrouping]="true"
+            >
+              <ng-template #slotPrefix>
+                <span style="background: #f1f5f9; padding: 0.25rem 0.5rem; border-radius: 4px; font-weight: 600; color: #334155;">USD</span>
+              </ng-template>
+              <ng-template #slotSuffix>
+                <i class="pi pi-copy" style="color: #64748b; cursor: pointer;" title="Copy amount"></i>
+              </ng-template>
+            </ui-input-number>
+
+            <!-- Icon prefix with action buttons suffix -->
+            <ui-input-number
+              label="Bid Amount"
+              placeholder="Enter bid"
+              [min]="0"
+              [minFractionDigits]="2"
+            >
+              <ng-template #slotPrefix>
+                <i class="pi pi-tag" style="color: #f59e0b;"></i>
+              </ng-template>
+              <ng-template #slotSuffix>
+                <div style="display: flex; gap: 0.25rem;">
+                  <i class="pi pi-minus-circle" style="color: #ef4444; cursor: pointer;"></i>
+                  <i class="pi pi-plus-circle" style="color: #10b981; cursor: pointer;"></i>
+                </div>
+              </ng-template>
+            </ui-input-number>
+
+            <!-- ======================= -->
+            <!-- SLOT ERROR EXAMPLES     -->
+            <!-- ======================= -->
+
+            <!-- Custom error with icon -->
+            <ui-input-number
+              label="Age (Custom Error)"
+              [min]="18"
+              [max]="100"
+            >
+              <ng-template #slotError let-errors>
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: #ef4444;">
+                  <i class="pi pi-exclamation-triangle"></i>
+                  @if (errors?.required) {
+                    <span>Age is required</span>
+                  } @else if (errors?.min) {
+                    <span>Must be at least {{ errors.min.min }} years old</span>
+                  } @else if (errors?.max) {
+                    <span>Cannot exceed {{ errors.max.max }} years</span>
+                  } @else {
+                    <span>Invalid age</span>
+                  }
+                </div>
+              </ng-template>
+            </ui-input-number>
+
+            <!-- Custom error with styled box -->
+            <ui-input-number
+              label="Budget (Custom Error)"
+              [min]="100"
+              [max]="10000"
+              currency="USD"
+            >
+              <ng-template #slotError let-errors>
+                <div style="background: #fef2f2; border: 1px solid #fecaca; padding: 0.5rem; border-radius: 4px; color: #dc2626; font-size: 0.875rem;">
+                  @if (errors?.required) {
+                    <strong>⚠️ Required:</strong> Please enter a budget amount
+                  } @else if (errors?.min) {
+                    <strong>📉 Too Low:</strong> Minimum budget is ${{ errors.min.min }}
+                  } @else if (errors?.max) {
+                    <strong>📈 Too High:</strong> Maximum budget is ${{ errors.max.max }}
+                  } @else {
+                    <strong>❌ Error:</strong> Invalid budget value
+                  }
+                </div>
+              </ng-template>
+            </ui-input-number>
+
+            <!-- Custom error with list -->
+            <ui-input-number
+              label="Score (Custom Error)"
+              [min]="0"
+              [max]="100"
+              hint="Enter score between 0-100"
+            >
+              <ng-template #slotError let-errors>
+                <ul style="margin: 0; padding-left: 1.25rem; color: #ef4444; font-size: 0.875rem;">
+                  @if (errors?.required) {
+                    <li>Score is required</li>
+                  }
+                  @if (errors?.min) {
+                    <li>Score cannot be negative (min: {{ errors.min.min }})</li>
+                  }
+                  @if (errors?.max) {
+                    <li>Score cannot exceed {{ errors.max.max }}</li>
+                  }
+                </ul>
+              </ng-template>
+            </ui-input-number>
+
+            <!-- Custom error with multiple conditions -->
+            <ui-input-number
+              label="Quantity (Custom Error)"
+              [min]="1"
+              [max]="999"
+            >
+              <ng-template #slotError let-errors>
+                <div style="color: #ef4444; font-size: 0.875rem;">
+                  @if (errors?.required) {
+                    <div style="display: flex; align-items: center; gap: 0.25rem;">
+                      <i class="pi pi-times-circle"></i>
+                      <span>Quantity cannot be empty</span>
+                    </div>
+                  } @else if (errors?.min) {
+                    <div style="display: flex; align-items: center; gap: 0.25rem;">
+                      <i class="pi pi-arrow-down"></i>
+                      <span>Minimum order quantity is {{ errors.min.min }}</span>
+                    </div>
+                  } @else if (errors?.max) {
+                    <div style="display: flex; align-items: center; gap: 0.25rem;">
+                      <i class="pi pi-arrow-up"></i>
+                      <span>Maximum order quantity is {{ errors.max.max }}</span>
+                    </div>
+                  } @else if (errors?.isDuplicate) {
+                    <div style="display: flex; align-items: center; gap: 0.25rem;">
+                      <i class="pi pi-clone"></i>
+                      <span>This quantity already exists</span>
+                    </div>
+                  }
+                </div>
+              </ng-template>
+            </ui-input-number>
+
+            <!-- ================================== -->
+            <!-- COMBINED: PREFIX + SUFFIX + ERROR  -->
+            <!-- ================================== -->
+
+            <!-- Full featured example -->
+            <ui-input-number
+              label="Payment Amount"
+              [min]="1"
+              [max]="50000"
+              [minFractionDigits]="2"
+              [useGrouping]="true"
+              placeholder="Enter payment"
+            >
+              <ng-template #slotPrefix>
+                <i class="pi pi-credit-card" style="color: #6366f1;"></i>
+              </ng-template>
+              <ng-template #slotSuffix>
+                <span style="background: #dbeafe; color: #1d4ed8; padding: 0.125rem 0.375rem; border-radius: 4px; font-size: 0.75rem;">USD</span>
+              </ng-template>
+              <ng-template #slotError let-errors>
+                <div style="background: #fef2f2; border-left: 3px solid #ef4444; padding: 0.5rem; color: #b91c1c; font-size: 0.875rem;">
+                  @if (errors?.required) {
+                    💳 Payment amount is required
+                  } @else if (errors?.min) {
+                    💰 Minimum payment is ${{ errors.min.min }}
+                  } @else if (errors?.max) {
+                    🚫 Maximum payment limit is ${{ errors.max.max | number }}
+                  }
+                </div>
+              </ng-template>
+            </ui-input-number>
+
+            <!-- Order form style -->
+            <ui-input-number
+              label="Order Total"
+              [min]="0"
+              [minFractionDigits]="2"
+              [useGrouping]="true"
+            >
+              <ng-template #slotPrefix>
+                <div style="display: flex; align-items: center; gap: 0.25rem;">
+                  <i class="pi pi-shopping-cart" style="color: #10b981;"></i>
+                  <span style="font-weight: 600; color: #10b981;">$</span>
+                </div>
+              </ng-template>
+              <ng-template #slotSuffix>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <i class="pi pi-check-circle" style="color: #10b981;" title="Valid"></i>
+                  <i class="pi pi-refresh" style="color: #64748b; cursor: pointer;" title="Recalculate"></i>
+                </div>
+              </ng-template>
+              <ng-template #slotError let-errors>
+                <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; background: #fff7ed; border-radius: 4px; color: #c2410c;">
+                  <i class="pi pi-exclamation-circle"></i>
+                  @if (errors?.required) {
+                    <span>Order total is required</span>
+                  } @else if (errors?.min) {
+                    <span>Order total must be positive</span>
+                  } @else {
+                    <span>Please check the order total</span>
+                  }
+                </div>
+              </ng-template>
+            </ui-input-number>
+
+          </div>
+        </ui-card>
+      </ui-tab-panel>
+
+
+      <ui-tab-panel header="Password">
+        <ui-card header="Password Input Components">
+          <div class="demo-grid">
+
+            <ui-password
+              [(value)]="passwordValue"
+              [required]="true"
+              hint="Minimum 8 characters"
+              label="Password"
+              placeholder="Enter password"
+            />
+
+
+            <ui-password
+              [feedback]="true"
+              label="Password with Feedback"
+              mediumLabel="Getting better"
+              placeholder="Enter password"
+              promptLabel="Choose a strong password"
+              strongLabel="Excellent password!"
+              weakLabel="Too easy to guess"
+            />
+
+
+            <ui-password
+              [toggleMask]="false"
+              label="No Toggle"
+              placeholder="Hidden password"
+            />
+
+
+            <ui-password
+              [feedback]="false"
+              label="No Strength Indicator"
+              placeholder="Simple password"
+            />
+
+
+            <ui-password
+              [floatLabel]="true"
+              label="Float Label"
+            />
+
+
+            <ui-password
+              [disabled]="true"
+              label="Disabled"
+              placeholder="Cannot edit"
+            />
+
+
+            <ui-password
+              error="Password is too weak"
+              label="With Error"
+            />
+
+
+            <ui-password
+              [feedback]="true"
+              hint="Use uppercase, lowercase, numbers and symbols"
+              label="Create Password"
+            />
+          </div>
+        </ui-card>
+      </ui-tab-panel>
+
+
+      <ui-tab-panel header="Textarea">
+        <ui-card header="Textarea Components">
+          <div class="demo-grid">
+
+            <ui-textarea
+              [(value)]="bioValue"
+              [rows]="4"
+              hint="Share your story"
+              label="Bio"
+              placeholder="Tell us about yourself..."
+            />
+
+
+            <ui-textarea
+              [autoResize]="true"
+              [rows]="2"
+              hint="Automatically expands"
+              label="Auto Resize"
+              placeholder="This textarea grows as you type..."
+            />
+
+
+            <ui-textarea
+              [(value)]="notesValue"
+              [maxLength]="200"
+              [rows]="4"
+              [showCharCount]="true"
+              label="Limited Text"
+              placeholder="Maximum 200 characters..."
+            />
+
+
+            <ui-textarea
+              [rows]="8"
+              label="Description"
+              placeholder="Enter detailed description..."
+            />
+
+
+            <ui-textarea
+              [floatLabel]="true"
+              [rows]="4"
+              label="Float Label"
+            />
+
+
+            <ui-textarea
+              [disabled]="true"
+              [rows]="3"
+              label="Disabled"
+              placeholder="Cannot edit this"
+            />
+
+
+            <ui-textarea
+              [rows]="3"
+              error="This field is required"
+              label="With Error"
+            />
+
+
+            <ui-textarea
+              [required]="true"
+              [rows]="4"
+              hint="This field is mandatory"
+              label="Required Field"
+            />
+          </div>
+        </ui-card>
+      </ui-tab-panel>
+
+
+      <!--<ui-tab-panel header="Editor">
+        <ui-card header="Rich Text Editor">
+          <div class="component-section">
+            <h4>Basic Editor</h4>
+            <ui-editor
+              [(value)]="editorContent"
+              height="250px"
+              hint="Use the toolbar to format your text"
+              label="Content"
+              placeholder="Start typing your content..."
+            />
+          </div>
+
+          <ui-divider/>
+
+          <div class="component-section">
+            <h4>Read Only Editor</h4>
+            <ui-editor
+              [readonly]="true"
+              [value]="editorContent()"
+              height="200px"
+              label="Preview"
+            />
+          </div>
+
+          <ui-divider/>
+
+          <div class="component-section">
+            <h4>With Error</h4>
+            <ui-editor
+              [required]="true"
+              error="Content is required"
+              height="150px"
+              label="Article"
+            />
+          </div>
+        </ui-card>
+      </ui-tab-panel>-->
+
+
+      <ui-tab-panel header="Select">
+        <ui-card header="Single Select (Dropdown)">
+          <div class="demo-grid">
+
+            <ui-select
+              [(value)]="selectedCountry"
+              [options]="countries()"
+              label="Country"
+              placeholder="Select a country"
+            />
+
+
+            <ui-select
+              [options]="countries()"
+              [showClear]="true"
+              label="Country (Clearable)"
+              placeholder="Select a country"
+            />
+
+
+            <ui-select
+              [filter]="true"
+              [options]="countries()"
+              filterPlaceholder="Type to search..."
+              label="Country (Filterable)"
+              placeholder="Search and select"
+            />
+
+
+            <ui-select
+              [editable]="true"
+              [options]="cities()"
+              label="City (Editable)"
+              placeholder="Select or type..."
+            />
+
+
+            <ui-select
+              [floatLabel]="true"
+              [options]="countries()"
+              label="Float Label"
+            />
+
+
+            <ui-select
+              [disabled]="true"
+              [options]="countries()"
+              label="Disabled"
+              placeholder="Cannot select"
+            />
+
+
+            <ui-select
+              [options]="countries()"
+              error="Please select a country"
+              label="With Error"
+            />
+
+
+            <ui-select
+              [options]="countries()"
+              hint="Select your country of residence"
+              label="Residence"
+              placeholder="Select country"
+            />
+
+
+            <ui-select
+              [filter]="true"
+              [options]="largeCountryList()"
+              [virtualScrollItemSize]="40"
+              [virtualScroll]="true"
+              hint="Uses virtual scrolling for performance"
+              label="Virtual Scroll (1000 items)"
+              placeholder="Select from large list"
+              scrollHeight="250px"
+            />
+
+
+            <ui-select
+              [options]="countries()"
+              [required]="true"
+              label="Required Select"
+              placeholder="This field is required"
+            />
+          </div>
+        </ui-card>
+      </ui-tab-panel>
+
+
+      <ui-tab-panel header="Multi Select">
+        <ui-card header="Multi Select Components">
+          <div class="demo-grid">
+
+            <ui-multi-select
+              [(value)]="selectedCategories"
+              [options]="categories()"
+              label="Categories"
+              placeholder="Select categories"
+            />
+
+
+            <ui-multi-select
+              [filter]="true"
+              [options]="categories()"
+              filterPlaceholder="Search categories..."
+              label="Categories (Filterable)"
+              placeholder="Select multiple"
+            />
+
+
+            <ui-multi-select
+              [(value)]="selectedTags"
+              [options]="tags()"
+              display="chip"
+              label="Tags (Chip Display)"
+              placeholder="Select tags"
+            />
+
+
+            <ui-multi-select
+              [maxSelectedLabels]="2"
+              [options]="categories()"
+              label="Limited Display"
+              placeholder="Select categories"
+              selectedItemsLabel="{0} items selected"
+            />
+
+
+            <ui-multi-select
+              [options]="categories()"
+              [showToggleAll]="false"
+              label="No Select All"
+              placeholder="No select all option"
+            />
+
+
+            <ui-multi-select
+              [options]="categories()"
+              [selectionLimit]="3"
+              hint="You can select up to 3 items"
+              label="Max 3 Selections"
+              placeholder="Limited selection"
+            />
+
+
+            <ui-multi-select
+              [options]="categories()"
+              [showClear]="true"
+              label="Clearable"
+              placeholder="Clear all selections"
+            />
+
+
+            <ui-multi-select
+              [floatLabel]="true"
+              [options]="categories()"
+              label="Float Label"
+            />
+
+
+            <ui-multi-select
+              [disabled]="true"
+              [options]="categories()"
+              label="Disabled"
+              placeholder="Cannot select"
+            />
+
+
+            <ui-multi-select
+              [options]="categories()"
+              error="Please select at least one category"
+              label="With Error"
+            />
+
+
+            <ui-multi-select
+              [options]="categories()"
+              [required]="true"
+              label="Required"
+              placeholder="Select at least one"
+            />
+          </div>
+        </ui-card>
+      </ui-tab-panel>
+
+
+      <ui-tab-panel header="Autocomplete">
+        <ui-card header="Autocomplete Components">
+          <div class="demo-grid">
+
+            <ui-autocomplete
+              (search)="searchUsers($event)"
+              (select)="onUserSelect($event)"
+              [control]="selectedUserControl"
+              [hint]="userSearchHint()"
+              [options]="userOptions()"
+              label="Search User"
+            >
+              @if (userSearchError()) {
+                <span uiAutocompleteError>{{ userSearchError() }}</span>
+              }
+            </ui-autocomplete>
+
+
+            <ui-autocomplete
+              (search)="searchUsers($event)"
+              [dropdown]="true"
+              [options]="staffOptions()"
+              label="Staff (with Dropdown)"
+            ></ui-autocomplete>
+
+
+            <ui-autocomplete
+              (search)="searchUsers($event)"
+              [control]="selectedUsersControl"
+              [multiple]="true"
+              [options]="userOptions()"
+              label="Multiple Users"
+            ></ui-autocomplete>
+
+
+            <ui-autocomplete
+              (search)="searchUsers($event)"
+              [options]="userOptions()"
+              label="Force Selection"
+            ></ui-autocomplete>
+
+
+            <ui-autocomplete
+              (search)="searchUsers($event)"
+              [completeOnFocus]="true"
+              [options]="userOptions()"
+              label="Complete on Focus"
+            ></ui-autocomplete>
+
+
+            <ui-autocomplete
+              (search)="searchUsers($event)"
+              [minQueryLength]="3"
+              [options]="userOptions()"
+              hint="Minimum 3 characters to search"
+              label="Min 3 Characters"
+            ></ui-autocomplete>
+
+
+            <ui-autocomplete
+              (search)="searchUsers($event)"
+              [options]="userOptions()"
+              label="Clearable"
+            ></ui-autocomplete>
+
+
+            <ui-autocomplete
+              (search)="searchUsers($event)"
+              [options]="userOptions()"
+              emptyMessage="No users found matching your query"
+              label="Custom Empty Message"
+            ></ui-autocomplete>
+
+
+            <ui-autocomplete
+              (search)="searchUsers($event)"
+              [floatLabel]="true"
+              [options]="userOptions()"
+              label="Float Label"
+            ></ui-autocomplete>
+
+
+            <ui-autocomplete
+              [disabled]="true"
+              label="Disabled"
+            ></ui-autocomplete>
+
+
+            <ui-autocomplete
+              (search)="searchUsers($event)"
+              [options]="userOptions()"
+              label="With Error"
+            >
+              <span uiAutocompleteError>Please select a user</span>
+            </ui-autocomplete>
+          </div>
+        </ui-card>
+      </ui-tab-panel>
+
+
+      <ui-tab-panel header="Checkbox">
+        <ui-card header="Single Checkbox">
+          <div class="demo-grid">
+            <ui-checkbox
+              [(value)]="acceptTerms"
+              [required]="true"
+              label="I accept the terms and conditions"
+            />
+
+            <ui-checkbox
+              [(value)]="subscribeNewsletter"
+              hint="We'll send you updates weekly"
+              label="Subscribe to newsletter"
+            />
+
+            <ui-checkbox
+              [(value)]="rememberMe"
+              label="Remember me"
+            />
+
+            <ui-checkbox
+              [disabled]="true"
+              label="Disabled checkbox"
+            />
+
+            <ui-checkbox
+              error="You must accept the terms"
+              label="With error"
+            />
+          </div>
+        </ui-card>
+
+        <ui-divider/>
+
+        <ui-card header="Checkbox Group">
+          <div class="demo-grid">
+            <div class="component-section">
+              <ui-checkbox-group
+                [(value)]="selectedCheckboxes"
+                [options]="checkboxOptions()"
+                hint="Select one or more options"
+                label="Select Options (Vertical)"
+                layout="vertical"
+              />
+            </div>
+
+            <div class="component-section">
+              <ui-checkbox-group
+                [options]="checkboxOptions()"
+                label="Select Options (Horizontal)"
+                layout="horizontal"
+              />
+            </div>
+
+            <div class="component-section">
+              <ui-checkbox-group
+                [(value)]="selectedFeatures"
+                [options]="featureOptions()"
+                [required]="true"
+                label="Features"
+                layout="vertical"
+              />
+            </div>
+
+            <div class="component-section">
+              <ui-checkbox-group
+                [disabled]="true"
+                [options]="checkboxOptions()"
+                label="Disabled Group"
+                layout="vertical"
+              />
+            </div>
+
+            <div class="component-section">
+              <ui-checkbox-group
+                [options]="checkboxOptions()"
+                error="Please select at least one option"
+                label="With Error"
+                layout="vertical"
+              />
+            </div>
+          </div>
+        </ui-card>
+      </ui-tab-panel>
+
+
+      <ui-tab-panel header="Radio">
+        <ui-card header="Radio Button Groups">
+          <div class="demo-grid">
+            <div class="component-section">
+              <ui-radio-group
+                [(value)]="selectedSize"
+                [options]="sizeOptions()"
+                [required]="true"
+                label="Select Size (Vertical)"
+                layout="vertical"
+              />
+            </div>
+
+            <div class="component-section">
+              <ui-radio-group
+                [options]="sizeOptions()"
+                label="Select Size (Horizontal)"
+                layout="horizontal"
+              />
+            </div>
+
+            <div class="component-section">
+              <ui-radio-group
+                [(value)]="selectedPriority"
+                [options]="priorityOptions()"
+                hint="Choose the priority for this task"
+                label="Priority Level"
+                layout="vertical"
+              />
+            </div>
+
+            <div class="component-section">
+              <ui-radio-group
+                [(value)]="selectedPayment"
+                [options]="paymentOptions()"
+                label="Payment Method"
+                layout="vertical"
+              />
+            </div>
+
+            <div class="component-section">
+              <ui-radio-group
+                [disabled]="true"
+                [options]="sizeOptions()"
+                label="Disabled Group"
+                layout="vertical"
+              />
+            </div>
+
+            <div class="component-section">
+              <ui-radio-group
+                [options]="sizeOptions()"
+                error="Please select an option"
+                label="With Error"
+                layout="vertical"
+              />
+            </div>
+          </div>
+        </ui-card>
+      </ui-tab-panel>
+
+
+      <ui-tab-panel header="Toggle & Slider">
+        <ui-card header="Toggle Switch">
+          <div class="demo-grid">
+            <ui-toggle
+              [(value)]="darkMode"
+              hint="Enable dark theme"
+              label="Dark Mode"
+            />
+
+            <ui-toggle
+              [(value)]="notifications"
+              label="Enable Notifications"
+            />
+
+            <ui-toggle
+              [(value)]="autoUpdate"
+              hint="Automatically check for updates"
+              label="Auto Update"
+            />
+
+            <ui-toggle
+              [(value)]="publicProfile"
+              label="Public Profile"
+            />
+
+            <ui-toggle
+              [disabled]="true"
+              label="Disabled Toggle"
+            />
+
+            <ui-toggle
+              [required]="true"
+              error="This must be enabled"
+              label="Required Toggle"
+            />
+          </div>
+        </ui-card>
+
+        <ui-divider/>
+
+        <ui-card header="Slider Components">
+          <div class="demo-grid">
+            <ui-slider
+              [(value)]="volumeValue"
+              [max]="100"
+              [min]="0"
+              hint="Adjust volume level"
+              label="Volume"
+            />
+
+            <ui-slider
+              [(value)]="brightnessValue"
+              [max]="100"
+              [min]="0"
+              label="Brightness"
+            />
+
+            <ui-slider
+              [(value)]="priceRange"
+              [max]="1000"
+              [min]="0"
+              [range]="true"
+              label="Price Range"
+            />
+
+            <ui-slider
+              [(value)]="temperatureValue"
+              [max]="35"
+              [min]="10"
+              [step]="0.5"
+              hint="Set room temperature"
+              label="Temperature"
+            />
+
+            <ui-slider
+              [max]="100"
+              [min]="0"
+              [step]="10"
+              label="Step by 10"
+            />
+
+            <ui-slider
+              [max]="100"
+              [min]="0"
+              [showValue]="false"
+              label="No Value Display"
+            />
+
+            <ui-slider
+              [disabled]="true"
+              [value]="50"
+              label="Disabled"
+            />
+
+            <ui-slider
+              error="Value must be at least 25"
+              label="With Error"
+            />
+          </div>
+        </ui-card>
+      </ui-tab-panel>
+
+
+      <ui-tab-panel header="Tree Select">
+        <ui-card header="Tree Select Components">
+          <div class="demo-grid">
+            <ui-tree-select
+              [(value)]="selectedTreeNode"
+              [options]="treeNodes()"
+              label="Select Folder"
+              placeholder="Choose a folder"
+            />
+
+            <ui-tree-select
+              [filter]="true"
+              [options]="treeNodes()"
+              filterPlaceholder="Search..."
+              label="With Filter"
+              placeholder="Search and select"
+            />
+
+            <ui-tree-select
+              [(value)]="selectedTreeNodes"
+              [options]="treeNodes()"
+              label="Checkbox Selection"
+              placeholder="Select multiple"
+              selectionMode="checkbox"
+            />
+
+            <ui-tree-select
+              [options]="treeNodes()"
+              display="chip"
+              label="Chip Display"
+              placeholder="Shows as chips"
+              selectionMode="checkbox"
+            />
+
+            <ui-tree-select
+              [options]="treeNodes()"
+              [showClear]="true"
+              label="With Clear"
+              placeholder="Clearable"
+            />
+
+            <ui-tree-select
+              [floatLabel]="true"
+              [options]="treeNodes()"
+              label="Float Label"
+            />
+
+            <ui-tree-select
+              [disabled]="true"
+              [options]="treeNodes()"
+              label="Disabled"
+              placeholder="Cannot select"
+            />
+
+            <ui-tree-select
+              [options]="treeNodes()"
+              error="Please select a folder"
+              label="With Error"
+            />
+
+            <ui-tree-select
+              [options]="treeNodes()"
+              [required]="true"
+              label="Required"
+              placeholder="This is required"
+            />
+          </div>
+        </ui-card>
+      </ui-tab-panel>
+
+
+      <ui-tab-panel header="Custom">
+        <ui-card header="Custom Time Picker">
+          <div class="demo-grid">
+            <lib-time-picker
+              [control]="customTime24Control"
+              label="24 Hour"
+              placeholderText="HH:mm"
+            />
+
+            <lib-time-picker
+              [control]="customTime12Control"
+              [is12HourFormat]="true"
+              label="12 Hour"
+              placeholderText="hh:mm AM"
+            />
+
+            <lib-time-picker
+              [control]="requiredTimeControl"
+              [isRequired]="true"
+              label="Required"
+              placeholderText="Required time"
+            />
+
+            <lib-time-picker
+              [control]="disabledTimeControl"
+              label="Disabled"
+              placeholderText="Cannot edit"
+            />
+
+            <lib-time-picker
+              [control]="customSteppedTimeControl"
+              label="Preset Time"
+              placeholderText="Select time"
+            />
+
+            <lib-time-picker
+              [control]="customFilledTimeControl"
+              [is12HourFormat]="true"
+              label="Filled Variant"
+            />
+
+            <lib-time-picker
+              [control]="customUnderlinedTimeControl"
+              label="Underlined Variant"
+            />
+
+            <lib-time-picker
+              [control]="customBorderlessTimeControl"
+              label="Borderless Variant"
+            />
+          </div>
+        </ui-card>
+
+        <ui-divider/>
+
+        <ui-card header="Dependent Time Range">
+          <h4>24 Hour</h4>
+          <div class="demo-grid">
+            <lib-time-picker
+              [control]="dependentStartTime24Control"
+              [isRequired]="true"
+              label="Start Time"
+              placeholderText="Start"
+            />
+
+            <lib-time-picker
+              [control]="dependentEndTime24Control"
+              [min]="dependentStartTime24Control.value ?? ''"
+              [isRequired]="true"
+              label="End Time"
+              placeholderText="End"
+            />
+          </div>
+
+          <div class="form-status">
+            <div><strong>Start:</strong> {{ dependentStartTime24Control.value || 'None' }}</div>
+            <div><strong>End:</strong> {{ dependentEndTime24Control.value || 'None' }}</div>
+            <div><strong>Range Valid:</strong> {{ dependentEndTime24Control.valid }}</div>
+          </div>
+
+          <ui-divider/>
+
+          <h4>12 Hour</h4>
+          <div class="demo-grid">
+            <lib-time-picker
+              [control]="dependentStartTimeControl"
+              [isRequired]="true"
+              [is12HourFormat]="true"
+              label="Start Time"
+              placeholderText="Start"
+            />
+
+            <lib-time-picker
+              [control]="dependentEndTimeControl"
+              [min]="dependentMinTime"
+              [isRequired]="true"
+              [is12HourFormat]="true"
+              label="End Time"
+              placeholderText="End"
+            />
+          </div>
+
+          <div class="form-status">
+            <div><strong>Start:</strong> {{ dependentStartTimeControl.value || 'None' }}</div>
+            <div><strong>End:</strong> {{ dependentEndTimeControl.value || 'None' }}</div>
+            <div><strong>Range Valid:</strong> {{ dependentEndTimeControl.valid }}</div>
+          </div>
+        </ui-card>
+      </ui-tab-panel>
+
+
+      <ui-tab-panel header="Datepicker">
+        <ui-card header="Datepicker Components">
+          <div class="demo-grid">
+
+            <ui-datepicker
+              [(value)]="selectedDate"
+              label="Date"
+              placeholder="Select a date"
+            />
+
+
+            <ui-datepicker
+              [(value)]="selectedDateTime"
+              [showTime]="true"
+              hourFormat="12"
+              label="Date & Time"
+              placeholder="Select date and time"
+            />
+
+
+            <ui-datepicker
+              [(value)]="selectedTime"
+              [timeOnly]="true"
+              hourFormat="24"
+              label="Time Only"
+              placeholder="Select time"
+            />
+
+
+            <ui-datepicker
+              [(value)]="dateRange"
+              label="Date Range"
+              placeholder="Select date range"
+              selectionMode="range"
+            />
+
+
+            <ui-datepicker
+              [(value)]="multipleDates"
+              label="Multiple Dates"
+              placeholder="Select multiple dates"
+              selectionMode="multiple"
+            />
+
+
+            <ui-datepicker
+              [(value)]="selectedMonth"
+              dateFormat="mm/yy"
+              label="Month Picker"
+              placeholder="Select month"
+              view="month"
+            />
+
+
+            <ui-datepicker
+              [(value)]="selectedYear"
+              dateFormat="yy"
+              label="Year Picker"
+              placeholder="Select year"
+              view="year"
+            />
+
+
+            <ui-datepicker
+              [showButtonBar]="true"
+              label="With Button Bar"
+              placeholder="Has today/clear buttons"
+            />
+
+
+            <ui-datepicker
+              [showWeek]="true"
+              label="With Week Numbers"
+              placeholder="Shows week numbers"
+            />
+
+
+            <ui-datepicker
+              [numberOfMonths]="2"
+              label="Two Months"
+              placeholder="Shows 2 months"
+            />
+
+
+            <ui-datepicker
+              [minDate]="today()"
+              hint="Only future dates allowed"
+              label="Future Dates Only"
+              placeholder="Cannot select past dates"
+            />
+
+
+            <ui-datepicker
+              iconDisplay="button"
+              label="Icon Button"
+              placeholder="Click icon to open"
+            />
+
+
+            <ui-datepicker
+              [floatLabel]="true"
+              label="Float Label"
+            />
+
+
+            <ui-datepicker
+              [disabled]="true"
+              label="Disabled"
+              placeholder="Cannot select"
+            />
+
+
+            <ui-datepicker
+              error="Please select a valid date"
+              label="With Error"
+            />
+
+
+            <ui-datepicker
+              [required]="true"
+              label="Required"
+              placeholder="This field is required"
+            />
+          </div>
+
+          <ui-divider/>
+
+          <div class="component-section">
+            <h4>Inline Calendar</h4>
+            <ui-datepicker
+              [inline]="true"
+            />
+          </div>
+        </ui-card>
+      </ui-tab-panel>
+
+
+      <ui-tab-panel header="Table">
+        <ui-card header="Data Table">
+          <ui-table
+            (actionClick)="onTableAction($event)"
+            (export)="onTableExport()"
+            [(selection)]="selectedTableRows"
+            [columns]="tableColumns()"
+            [config]="tableConfig()"
+            [data]="tableData()"
+            [totalRecords]="tableTotalRecords()"
+          />
+
+          @if (tableError()) {
+            <ui-message severity="error" [text]="tableError()" />
+          }
+
+          @if (selectedTableRows().length > 0) {
+            <div style="margin-top: 1rem; padding: 1rem; background: white; border-radius: 6px;">
+              <strong>Selected:</strong> {{ selectedTableRows().length }} row(s)
+            </div>
+          }
+        </ui-card>
+      </ui-tab-panel>
+
+      <ui-tab-panel header="Tabs">
+        <ui-card header="Tabs">
+          <ui-tabs
+            [tabs]="tabs()"
+            [(value)]="activeTab"
+            [scrollable]="true"
+            [lazy]="true"
+            [contentTemplate]="tabTemplate"
+          />
+
+          <ng-template #tabTemplate let-tab>
+            <div class="p-4 bg-white border-round">
+              Content for {{ tab.label }}
+            </div>
+          </ng-template>
+        </ui-card>
+      </ui-tab-panel>
+
+
+      <ui-tab-panel header="Menu">
+        <ui-card header="Menu Components">
+          <div class="component-section">
+            <h4>Inline Menu</h4>
+            <ui-menu [items]="menuItems()"/>
+          </div>
+
+          <ui-divider/>
+
+          <div class="component-section">
+            <h4>Popup Menus</h4>
+            <div class="demo-row">
+              <ui-menu
+                [items]="menuItems()"
+                [popup]="true"
+                triggerIcon="pi pi-ellipsis-v"
+              />
+
+              <ui-menu
+                [items]="menuItems()"
+                [popup]="true"
+                [triggerOutlined]="true"
+                [triggerText]="false"
+                triggerIcon="pi pi-chevron-down"
+                triggerLabel="Options"
+              />
+
+              <ui-menu
+                [items]="profileMenuItems()"
+                [popup]="true"
+                [triggerText]="false"
+                triggerIcon="pi pi-user"
+                triggerLabel="Profile"
+                triggerVariant="success"
+              />
+
+              <ui-menu
+                [items]="menuItems()"
+                [popup]="true"
+                [triggerRounded]="true"
+                triggerIcon="pi pi-cog"
+                triggerVariant="info"
+              />
+            </div>
+          </div>
+        </ui-card>
+      </ui-tab-panel>
+
+
+      <ui-tab-panel header="Stepper">
+        <ui-card header="Step by Step Wizard">
+          <ui-stepper
+            (complete)="onStepperComplete()"
+            (stepChange)="onStepChange($event)"
+            [(activeStep)]="activeStep"
+            [steps]="stepperItems()"
+          >
+
+            <div step-0>
+              <h3>Personal Information</h3>
+              <p style="color: #64748b; margin-bottom: 1.5rem;">
+                Please provide your personal details.
+              </p>
+              <div class="demo-grid">
+                <ui-input
+                  [(value)]="stepperFirstName"
+                  [required]="true"
+                  label="First Name"
+                  placeholder="Enter first name"
+                />
+                <ui-input
+                  [(value)]="stepperLastName"
+                  [required]="true"
+                  label="Last Name"
+                  placeholder="Enter last name"
+                />
+                <ui-input
+                  [(value)]="stepperEmail"
+                  [required]="true"
+                  label="Email"
+                  leftIcon="pi pi-envelope"
+                  placeholder="Enter email"
+                  type="email"
+                />
+              </div>
+            </div>
+
+
+            <div step-1>
+              <h3>Address Details</h3>
+              <p style="color: #64748b; margin-bottom: 1.5rem;">
+                Where should we send your package?
+              </p>
+              <div class="demo-grid">
+                <ui-input
+                  [(value)]="stepperAddress"
+                  [required]="true"
+                  label="Street Address"
+                  placeholder="Enter street address"
+                />
+                <ui-input
+                  [(value)]="stepperCity"
+                  [required]="true"
+                  label="City"
+                  placeholder="Enter city"
+                />
+                <ui-input
+                  [(value)]="stepperZipCode"
+                  [required]="true"
+                  label="ZIP Code"
+                  placeholder="Enter ZIP code"
+                />
+              </div>
+            </div>
+
+
+            <div step-2>
+              <h3>Account Setup</h3>
+              <p style="color: #64748b; margin-bottom: 1.5rem;">
+                Create your account credentials.
+              </p>
+              <div class="demo-grid">
+                <ui-input
+                  [(value)]="stepperUsername"
+                  [required]="true"
+                  label="Username"
+                  leftIcon="pi pi-user"
+                  placeholder="Choose a username"
+                />
+                <ui-password
+                  [(value)]="stepperPassword"
+                  [feedback]="true"
+                  [required]="true"
+                  label="Password"
+                  placeholder="Create a password"
+                />
+              </div>
+            </div>
+
+
+            <div step-3>
+              <h3>Confirmation</h3>
+              <ui-message severity="success" text="All information has been filled correctly!"/>
+
+              <div style="margin-top: 1.5rem; padding: 1.5rem; background: white; border-radius: 6px;">
+                <h4 style="margin-top: 0;">Summary</h4>
+                <p><strong>Name:</strong> {{ stepperFirstName() }} {{ stepperLastName() }}</p>
+                <p><strong>Email:</strong> {{ stepperEmail() }}</p>
+                <p><strong>Username:</strong> {{ stepperUsername() }}</p>
+              </div>
+
+              <p style="margin-top: 1rem; color: #64748b;">
+                Click "Complete" to finish the registration process.
+              </p>
+            </div>
+          </ui-stepper>
+        </ui-card>
+      </ui-tab-panel>
+
+
+      <ui-tab-panel header="Dialogs">
+        <ui-card header="Dialog Components">
+          <div class="button-row">
+            <ui-button
+              (onClick)="openBasicDialog()"
+              icon="pi pi-external-link"
+              label="Basic Dialog"
+            />
+
+            <ui-button
+              (onClick)="openFormDialog()"
+              icon="pi pi-pencil"
+              label="Form Dialog"
+              variant="info"
+            />
+
+            <ui-button
+              (onClick)="openConfirmDialog()"
+              icon="pi pi-check-circle"
+              label="Confirm Dialog"
+              variant="warn"
+            />
+
+            <ui-button
+              (onClick)="openFullscreenDialog()"
+              icon="pi pi-window-maximize"
+              label="Fullscreen"
+              variant="secondary"
+            />
+          </div>
+        </ui-card>
+
+
+        <ui-dialog
+          [(visible)]="showBasicDialog"
+          [showFooter]="false"
+          header="Basic Dialog"
+          width="500px"
+        >
+          <p>This is a simple dialog with custom content.</p>
+          <p>You can put text, images, or any other components here.</p>
+          <ui-divider/>
+          <div style="display: flex; justify-content: flex-end;">
+            <ui-button (onClick)="showBasicDialog.set(false)" label="Close"/>
+          </div>
+        </ui-dialog>
+
+
+        <ui-dialog
+          (confirm)="onFormDialogSave()"
+          [(visible)]="showFormDialog"
+          cancelLabel="Discard"
+          confirmLabel="Save Changes"
+          header="User Details"
+          width="450px"
+        >
+          <p style="color: #64748b; margin-bottom: 1.5rem;">
+            Update your profile information below.
+          </p>
+          <div class="demo-grid" style="grid-template-columns: 1fr;">
+            <ui-input
+              [(value)]="dialogName"
+              [required]="true"
+              label="Full Name"
+              placeholder="e.g. John Doe"
+            />
+            <ui-input
+              [(value)]="dialogEmail"
+              [required]="true"
+              label="Email Address"
+              placeholder="e.g. john@example.com"
+              type="email"
+            />
+          </div>
+        </ui-dialog>
+
+
+        <ui-dialog
+          (confirm)="onConfirmDialogConfirm()"
+          [(visible)]="showConfirmDialog"
+          [confirmLoading]="dialogLoading()"
+          confirmIcon="pi pi-trash"
+          confirmLabel="Yes, Delete"
+          confirmSeverity="danger"
+          header="Confirm Action"
+          width="400px"
+        >
+          <div style="text-align: center; padding: 1rem 0;">
+            <i class="pi pi-exclamation-triangle" style="font-size: 4rem; color: yellow;"></i>
+            <h3 style="margin: 1rem 0 0.5rem;">Are you sure?</h3>
+            <p style="color: #64748b; margin: 0;">
+              This action cannot be undone. The item will be permanently deleted.
+            </p>
+          </div>
+        </ui-dialog>
+
+
+        <ui-dialog
+          [(visible)]="showFullscreenDialog"
+          [maximizable]="true"
+          [showFooter]="false"
+          header="Fullscreen Content"
+          height="90vh"
+          width="90vw"
+        >
+          <p>This dialog starts large and can be maximized.</p>
+          <ui-table
+            [columns]="tableColumns()"
+            [data]="tableData()"
+            [totalRecords]="tableData().length"
+          />
+        </ui-dialog>
+      </ui-tab-panel>
+
+
+      <ui-tab-panel header="Avatar & Image">
+        <ui-card header="Avatar Components">
+          <div class="component-section">
+            <h4>Sizes</h4>
+            <div class="demo-row">
+              <ui-avatar [image]="avatarImages()[0]" size="normal"/>
+              <ui-avatar [image]="avatarImages()[1]" size="large"/>
+              <ui-avatar [image]="avatarImages()[2]" size="xlarge"/>
+            </div>
+          </div>
+
+          <div class="component-section">
+            <h4>Shapes</h4>
+            <div class="demo-row">
+              <ui-avatar [image]="avatarImages()[0]" shape="circle" size="large"/>
+              <ui-avatar [image]="avatarImages()[1]" shape="square" size="large"/>
+            </div>
+          </div>
+
+          <div class="component-section">
+            <h4>With Badge</h4>
+            <div class="demo-row">
+              <ui-avatar [image]="avatarImages()[0]" badge="5" badgeSeverity="danger" size="large"/>
+              <ui-avatar [image]="avatarImages()[1]" badgeIcon="pi pi-check" badgeSeverity="success" size="large"/>
+              <ui-avatar [image]="avatarImages()[2]" badge="!" badgeSeverity="warn" size="large"/>
+            </div>
+          </div>
+
+          <div class="component-section">
+            <h4>Fallbacks (Invalid URL)</h4>
+            <div class="demo-row">
+              <ui-avatar [image]="avatarImages()[3]" fallbackIcon="pi pi-user" size="large"/>
+              <ui-avatar [image]="avatarImages()[3]" fallbackLabel="JD" size="large"/>
+              <ui-avatar icon="pi pi-user" size="large"/>
+              <ui-avatar label="AB" size="large"/>
+            </div>
+          </div>
+        </ui-card>
+
+        <ui-divider/>
+
+        <ui-card header="Image Components">
+          <div class="demo-grid">
+            <div>
+              <h4>Basic Image</h4>
+              <ui-image
+                [src]="sampleImages()[0]"
+                alt="Sample Image"
+                borderRadius="8px"
+                height="200px"
+                objectFit="cover"
+                width="100%"
+              />
+            </div>
+
+            <div>
+              <h4>With Preview</h4>
+              <ui-image
+                [preview]="true"
+                [src]="sampleImages()[1]"
+                alt="Preview Image"
+                borderRadius="8px"
+                height="200px"
+                objectFit="cover"
+                width="100%"
+              />
+            </div>
+
+            <div>
+              <h4>Error State</h4>
+              <ui-image
+                [src]="sampleImages()[2]"
+                alt="Error Image"
+                borderRadius="8px"
+                errorMessage="Failed to load image"
+                height="200px"
+                width="100%"
+              />
+            </div>
+
+            <div>
+              <h4>With Caption</h4>
+              <ui-image
+                [src]="sampleImages()[3]"
+                alt="Captioned Image"
+                borderRadius="8px"
+                caption="Beautiful landscape view"
+                height="200px"
+                objectFit="cover"
+                width="100%"
+              />
+            </div>
+          </div>
+        </ui-card>
+      </ui-tab-panel>
+
+
+      <ui-tab-panel header="Progress & Chips">
+        <ui-card header="Progress Bar">
+          <div class="demo-grid">
+            <div>
+              <ui-progress-bar
+                [value]="downloadProgress()"
+                hint="Downloading files..."
+                label="Download Progress"
+              />
+            </div>
+
+            <div>
+              <ui-progress-bar
+                [value]="uploadProgress()"
+                label="Upload Status"
+                severity="info"
+              />
+            </div>
+
+            <div>
+              <ui-progress-bar
+                [value]="processingProgress()"
+                label="Processing"
+                severity="success"
+              />
+            </div>
+
+            <div>
+              <ui-progress-bar
+                height="0.5rem"
+                label="Loading..."
+                mode="indeterminate"
+              />
+            </div>
+          </div>
+        </ui-card>
+
+        <ui-divider/>
+
+        <ui-card header="Chips">
+          <div class="component-section">
+            <h4>Tech Stack</h4>
+            <div class="demo-row">
+              @for (chip of techChips(); track $index) {
+                <ui-chip
+                  [label]="chip.label"
+                  [icon]="chip.icon"
+                  [severity]="chip.severity"
+                  [removable]="true"
+                  (remove)="removeChip(techChips(), $index)"
+                />
+              }
+            </div>
+          </div>
+
+          <div class="component-section">
+            <h4>Status Chips</h4>
+            <div class="demo-row">
+              @for (status of statusChips(); track $index) {
+                <ui-chip
+                  [label]="status.label"
+                  [severity]="status.severity"
+                />
+              }
+            </div>
+          </div>
+
+          <div class="component-section">
+            <h4>User Chips</h4>
+            <div class="demo-row">
+              <ui-chip [image]="avatarImages()[0]" label="John Doe"/>
+              <ui-chip [image]="avatarImages()[1]" [removable]="true" label="Jane Smith"/>
+              <ui-chip [image]="avatarImages()[2]" label="Bob Wilson" severity="secondary"/>
+            </div>
+          </div>
+        </ui-card>
+      </ui-tab-panel>
+
+
+      <ui-tab-panel header="Skeleton">
+        <ui-card header="Skeleton Variants">
+          <div class="demo-grid">
+            <div class="component-section">
+              <h4>Default</h4>
+              <ui-skeleton height="2rem" width="100%"/>
+            </div>
+
+            <div class="component-section">
+              <h4>Circle</h4>
+              <ui-skeleton shape="circle" size="4rem"/>
+            </div>
+
+            <div class="component-section">
+              <h4>Text Lines</h4>
+              <ui-skeleton [lines]="[1, 2, 3]" lastLineWidth="60%" variant="text"/>
+            </div>
+          </div>
+
+          <ui-divider/>
+
+          <div class="demo-grid-2">
+            <div class="component-section">
+              <h4>Card Skeleton</h4>
+              <ui-skeleton cardImageHeight="150px" variant="card" width="100%"/>
+            </div>
+
+            <div class="component-section">
+              <h4>List Skeleton</h4>
+              <ui-skeleton [listItems]="[1, 2, 3, 4]" variant="list"/>
+            </div>
+          </div>
+
+          <ui-divider/>
+
+          <div class="component-section">
+            <h4>Avatar Skeleton</h4>
+            <div class="demo-row">
+              <ui-skeleton avatarSize="3rem" variant="avatar"/>
+              <ui-skeleton avatarSize="3rem" variant="avatar"/>
+            </div>
+          </div>
+        </ui-card>
+      </ui-tab-panel>
+
+
+      <ui-tab-panel header="Virtual Scroller">
+        <ui-card header="Virtual Scroller (10,000 items)">
+          <ui-virtual-scroller
+            [itemSize]="50"
+            [items]="virtualItems()"
+            scrollHeight="400px"
+          >
+            <ng-template #item let-item let-options="options">
+              <div
+                style="display: flex; align-items: center; padding: 0 1rem; height: 50px; border-bottom: 1px solid white;">
+                <div style="flex: 1;">
+                  <div style="font-weight: 600;">{{ item.name }}</div>
+                  <div style="font-size: 0.875rem; color: #64748b;">{{ item.description }}</div>
+                </div>
+                <span style="color: #3b82f6; font-weight: 500;">#{{ options.index + 1 }}</span>
+              </div>
+            </ng-template>
+          </ui-virtual-scroller>
+        </ui-card>
+      </ui-tab-panel>
+
+
+      <ui-tab-panel header="Forms Demo">
+        <div class="demo-grid-2">
+
+
+          <ui-card header="Model Form (Two-Way Binding)">
+            <p style="color: #64748b; margin-bottom: 1.5rem;">
+              Uses <code>[(value)]</code> signals. Simple and direct.
+            </p>
+
+            <div class="form-grid" style="grid-template-columns: 1fr;">
+              <ui-input
+                [(value)]="modelFirstName"
+                [required]="true"
+                label="First Name"
+              />
+
+              <ui-input
+                [(value)]="modelEmail"
+                [required]="true"
+                label="Email"
+                type="email"
+              />
+
+              <ui-select
+                [(value)]="modelCountry"
+                [options]="countries()"
+                label="Country"
+                placeholder="Select country"
+              />
+
+              <ui-datepicker
+                [(value)]="modelBirthDate"
+                label="Birth Date"
+              />
+
+              <ui-checkbox
+                [(value)]="modelAcceptTerms"
+                label="I agree to terms"
+              />
+            </div>
+
+            <div class="form-actions">
+              <ui-button (onClick)="resetModelForm()" [outlined]="true" label="Reset" variant="secondary"/>
+              <ui-button (onClick)="onModelFormSubmit()" label="Submit"/>
+            </div>
+
+            <div class="form-status">
+              <div><strong>Name:</strong> {{ modelFirstName() }}</div>
+              <div><strong>Country:</strong> {{ modelCountry() || 'None' }}</div>
+            </div>
+          </ui-card>
+
+
+          <ui-card header="Reactive Form (FormControl)">
+            <p style="color: #64748b; margin-bottom: 1.5rem;">
+              Uses <code>[control]</code>. Powerful validation and status tracking.
+            </p>
+
+            <div class="form-grid" style="grid-template-columns: 1fr;">
+              <ui-input
+                [control]="reactiveForm.controls.firstName"
+                label="First Name"
+                placeholder="Required (min 2 chars)"
+              />
+
+              <ui-input
+                [control]="reactiveForm.controls.email"
+                label="Email"
+                placeholder="Valid email required"
+                type="email"
+              />
+
+              <ui-select
+                [control]="reactiveForm.controls.country"
+                [options]="countries()"
+                label="Country"
+                placeholder="Select country"
+              />
+
+              <ui-datepicker
+                [control]="reactiveForm.controls.birthDate"
+                label="Birth Date"
+              />
+
+              <ui-checkbox
+                [control]="reactiveForm.controls.acceptTerms"
+                label="I agree to terms"
+              />
+            </div>
+
+            <div class="form-actions">
+              <ui-button (onClick)="resetReactiveForm()" [outlined]="true" label="Reset" variant="secondary"/>
+              <ui-button (onClick)="onReactiveFormSubmit()" label="Submit"/>
+            </div>
+
+            <div class="form-status">
+              <div>
+                <strong>Status:</strong>
+                <span [style.color]="reactiveForm.valid ? 'greenyellow' : 'red'">
+                  {{ reactiveForm.status }}
+                </span>
+              </div>
+              <div><strong>Touched:</strong> {{ reactiveForm.touched }}</div>
+            </div>
+          </ui-card>
+
+        </div>
+      </ui-tab-panel>
+
+    </ui-tab-view>
+  </main>
+</div>
+

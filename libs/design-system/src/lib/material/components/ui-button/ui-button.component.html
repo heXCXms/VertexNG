@@ -1,0 +1,33 @@
+<button
+  type="button"
+  class="ui-button"
+  matButton
+  [class]="[
+    'variant-' + (variant() || 'primary'),
+    size() ? 'size-' + size() : '',
+    outlined() ? 'is-outlined' : '',
+    text() ? 'is-text' : '',
+    rounded() ? 'is-rounded' : '',
+    raised() ? 'is-raised' : ''
+  ].join(' ')"
+  [disabled]="disabled() || loading()"
+  [matTooltip]="tooltip()"
+  [matTooltipPosition]="materialTooltipPosition()"
+  (click)="onClick.emit($event)"
+>
+  @if (loading()) {
+    <mat-progress-spinner diameter="16" mode="indeterminate" />
+  } @else if (icon() && iconPos() !== 'right') {
+    <span class="ui-button-icon" [class]="icon()"></span>
+  }
+  @if (label()) {
+    <span>{{ label() }}</span>
+  }
+  <ng-content />
+  @if (icon() && iconPos() === 'right') {
+    <span class="ui-button-icon" [class]="icon()"></span>
+  }
+  @if (badge()) {
+    <span class="ui-button-badge" [class]="'badge-' + (badgeSeverity() || 'info')">{{ badge() }}</span>
+  }
+</button>

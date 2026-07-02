@@ -1,0 +1,39 @@
+<div class="ui-dropdown-wrapper" [class.has-error]="error()">
+  @if (label() && !floatLabel()) {
+    <label [for]="inputId()" class="ui-dropdown-label">
+      {{ label() }}
+      @if (required()) {
+        <span class="required-mark">*</span>
+      }
+    </label>
+  }
+
+  <mat-form-field class="ui-dropdown-field" [class]="styleClass()" appearance="outline">
+    @if (floatLabel() && label()) {
+      <mat-label>{{ label() }}</mat-label>
+    }
+    <mat-select
+      [id]="inputId()"
+      [multiple]="multiple()"
+      [ngModel]="value()"
+      [placeholder]="placeholder()"
+      [disabled]="isDisabled()"
+      (selectionChange)="onSelectionChange($event)"
+      (closed)="handleBlur()"
+      (openedChange)="onFocus.emit()"
+    >
+      @for (option of options(); track getOptionValue(option)) {
+        <mat-option [value]="getOptionValue(option)" [disabled]="isOptionDisabled(option)">
+          {{ getOptionLabel(option) }}
+        </mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+      @if (hint() && !error()) {
+        <small class="ui-dropdown-hint">{{ hint() }}</small>
+      }
+      @if (error()) {
+        <small class="ui-dropdown-error">{{ error() }}</small>
+      }
+    </div>

@@ -1,0 +1,38 @@
+<div class="ui-split-button" [class]="menuStyleClass()">
+  <button
+    mat-flat-button
+    type="button"
+    [disabled]="disabled()"
+    [matTooltip]="tooltip()"
+    [matTooltipPosition]="materialTooltipPosition()"
+    (click)="onClick.emit($event)"
+  >
+    @if (icon()) {
+      <span [class]="icon()"></span>
+    }
+    {{ label() }}
+  </button>
+  <button
+    mat-flat-button
+    type="button"
+    [disabled]="disabled()"
+    [matMenuTriggerFor]="splitMenu"
+    (click)="onDropdownClick.emit($event)"
+  >
+    v
+  </button>
+  <mat-menu #splitMenu="matMenu">
+    @for (item of items(); track $index) {
+      @if (item.separator) {
+        <hr class="ui-menu-separator" />
+      } @else {
+        <button mat-menu-item type="button" [disabled]="item.disabled" (click)="item.command?.()">
+          @if (item.icon) {
+            <span [class]="item.icon"></span>
+          }
+          {{ item.label }}
+        </button>
+      }
+    }
+  </mat-menu>
+</div>

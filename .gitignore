@@ -30,6 +30,8 @@ yarn-error.log
 
 # Miscellaneous
 /.angular/cache
+/.nx
+.nx-demo.*.log
 .sass-cache/
 /connect.lock
 /coverage

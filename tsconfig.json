@@ -35,25 +35,40 @@
     ],
     "paths": {
       "@core/*": [
-        "src/app/core/*"
+        "apps/demo/src/app/core/*"
       ],
       "@layout/*": [
-        "src/app/layout/*"
+        "apps/demo/src/app/layout/*"
       ],
       "@modules/*": [
-        "src/app/modules/*"
+        "apps/demo/src/app/modules/*"
       ],
       "@shared/*": [
-        "src/app/shared/*"
+        "apps/demo/src/app/shared/*"
       ],
       "@store/*": [
-        "src/app/store/*"
+        "apps/demo/src/app/store/*"
       ],
       "@widget/*": [
-        "src/app/widgets/*"
+        "apps/demo/src/app/widgets/*"
       ],
-      "@ui/*": [
-        "src/app/common/*"
+      "@angular-signal-form-design-system/design-system": [
+        "libs/design-system/src/public-api.ts"
+      ],
+      "@angular-signal-form-design-system/design-system/material/*": [
+        "libs/design-system/src/lib/material/components/*"
+      ],
+      "@angular-signal-form-design-system/design-system/custom/*": [
+        "libs/design-system/src/lib/custom/components/*"
+      ],
+      "@angular-signal-form-design-system/design-system/assets/*": [
+        "libs/design-system/src/lib/assets/*"
+      ],
+      "@angular-signal-form-design-system/design-system-types": [
+        "libs/design-system-types/src/public-api.ts"
+      ],
+      "@angular-signal-form-design-system/design-system-types/*": [
+        "libs/design-system-types/src/lib/*"
       ],
       "@environments/*": [
         "src/environments/*"

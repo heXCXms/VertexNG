@@ -1,0 +1,96 @@
+.ui-table-container {
+      width: 100%;
+
+      .ui-table-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        background: white;
+        border: 1px solid white;
+        border-bottom: none;
+        border-radius: 6px 6px 0 0;
+        gap: 1rem;
+        flex-wrap: wrap;
+
+        .toolbar-left, .toolbar-right {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+        }
+
+        .global-search {
+          min-width: 250px;
+        }
+      }
+
+      .avatar-img {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+
+      .action-buttons {
+        display: flex;
+        gap: 0.25rem;
+        justify-content: center;
+      }
+
+      .empty-message {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 3rem;
+        color: #64748b;
+
+        i { font-size: 3rem; margin-bottom: 1rem; opacity: 0.5; }
+        p { margin: 0; font-size: 1.1rem; }
+      }
+
+      .ui-table-scroll {
+        overflow: auto;
+      }
+
+      .ui-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+      }
+
+      .ui-table th,
+      .ui-table td {
+        padding: 0.75rem;
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      .ui-table.grid-lines th,
+      .ui-table.grid-lines td {
+        border: 1px solid #e2e8f0;
+      }
+
+      .ui-table.striped tbody tr:nth-child(even) {
+        background: #f8fafc;
+      }
+
+      .status-tag {
+        display: inline-flex;
+        padding: 0.125rem 0.5rem;
+        border-radius: 999px;
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+
+      .status-success { background: #dcfce7; color: #166534; }
+      .status-danger { background: #fee2e2; color: #991b1b; }
+      .status-warn { background: #fef3c7; color: #92400e; }
+      .status-secondary { background: #f1f5f9; color: #475569; }
+
+      .table-skeleton {
+        display: block;
+        width: 100%;
+        height: 1.2rem;
+        border-radius: 4px;
+        background: #e2e8f0;
+      }
+    }

@@ -1,0 +1,26 @@
+<div class="app-shell">
+  <header class="app-header">
+    <div>
+      <p class="app-eyebrow">Angular Signal Form Design System</p>
+      <h1>Design System Workbench</h1>
+    </div>
+
+    <nav class="app-nav" aria-label="Primary navigation">
+      @for (item of navItems; track item.route) {
+        <a
+          class="app-nav-link"
+          [routerLink]="item.route"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: item.exact }"
+        >
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <router-outlet />
+  </main>
+</div>
+

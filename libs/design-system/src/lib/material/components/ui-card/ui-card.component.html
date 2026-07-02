@@ -1,0 +1,24 @@
+<mat-card class="ui-card" [class]="styleClass()">
+  @if (showHeader()) {
+    <ng-content select="[card-header]" />
+  } @else if (header() || subheader()) {
+    <mat-card-header>
+      @if (header()) {
+        <mat-card-title>{{ header() }}</mat-card-title>
+      }
+      @if (subheader()) {
+        <mat-card-subtitle>{{ subheader() }}</mat-card-subtitle>
+      }
+    </mat-card-header>
+  }
+
+  <mat-card-content>
+    <ng-content />
+  </mat-card-content>
+
+  @if (showFooter()) {
+    <mat-card-actions>
+      <ng-content select="[card-footer]" />
+    </mat-card-actions>
+  }
+</mat-card>

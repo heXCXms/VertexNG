@@ -1,0 +1,29 @@
+<div class="ui-editor-wrapper" [class.has-error]="hasError()">
+      @if (label()) {
+        <label class="ui-label">
+          {{ label() }}
+          @if (required()) {
+            <span class="required-mark">*</span>
+          }
+        </label>
+      }
+
+      <mat-form-field class="ui-editor-field" appearance="outline">
+      <textarea
+        matInput
+        [formControl]="activeControl()"
+        [style.height]="height()"
+        [placeholder]="placeholder()"
+        [readonly]="readonly()"
+        (input)="onTextChangeEvent($event)"
+        (select)="onSelectionChangeEvent($event)"
+      ></textarea>
+      </mat-form-field>
+
+      @if (hint() && !hasError()) {
+        <small class="ui-hint">{{ hint() }}</small>
+      }
+      @if (hasError()) {
+        <small class="ui-error">{{ errorMessage() }}</small>
+      }
+    </div>

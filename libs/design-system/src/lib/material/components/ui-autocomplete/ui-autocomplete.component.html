@@ -1,0 +1,85 @@
+<div
+  class="ui-autocomplete-wrapper"
+  [class.has-error]="control()?.invalid && (control()?.dirty || control()?.touched)"
+>
+  @if (label() && !floatLabel()) {
+    <label [for]="inputId()" class="ui-label">
+      {{ label() }}
+      @if (isRequired()) {
+        <span class="required-mark">*</span>
+      }
+    </label>
+  }
+
+  <mat-form-field class="ui-autocomplete-field" [class]="autocompleteClass()" appearance="outline">
+    @if (floatLabel() && label()) {
+      <mat-label>{{ label() }}</mat-label>
+    }
+
+    @if (multiple()) {
+      <mat-chip-grid #chipGrid [attr.aria-label]="label() || placeholder()">
+        @for (option of selectedOptions(); track option.id) {
+          <mat-chip-row [disabled]="readonly() || isDisabled()" (removed)="onItemUnselect(option)">
+            {{ option.value }}
+            @if (!readonly() && !isDisabled()) {
+              <button matChipRemove type="button" [attr.aria-label]="'Remove ' + option.value">x</button>
+            }
+          </mat-chip-row>
+        }
+      </mat-chip-grid>
+      <input
+        matInput
+        [id]="inputId()"
+        [formControl]="queryControl"
+        [matAutocomplete]="auto"
+        [matChipInputFor]="chipGrid"
+        [placeholder]="placeholder() || (label() ? 'Search ' + label() : 'Search...')"
+        [readonly]="readonly()"
+        [attr.aria-required]="isRequired()"
+        (blur)="handleBlur()"
+        (focus)="handleFocus()"
+      />
+    } @else {
+      <input
+        matInput
+        [id]="inputId()"
+        [formControl]="queryControl"
+        [matAutocomplete]="auto"
+        [placeholder]="placeholder() || (label() ? 'Search ' + label() : 'Search...')"
+        [readonly]="readonly()"
+        [attr.aria-required]="isRequired()"
+        (blur)="handleBlur()"
+        (focus)="handleFocus()"
+      />
+    }
+
+    @if (showClear() && (queryControl.value || selectedOptions().length)) {
+      <button matSuffix mat-icon-button type="button" aria-label="Clear selection" (click)="onClearEvent()">x</button>
+    }
+
+    <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayOption" (optionSelected)="onItemSelect($event.option.value)">
+      @for (option of filteredOptions(); track option.id) {
+        <mat-option [value]="option" [disabled]="option.disable">
+          {{ option.value }}
+        </mat-option>
+      }
+      @if (showEmptyMessage() && filteredOptions().length === 0) {
+        <mat-option disabled>{{ emptyMessage() }}</mat-option>
+      }
+    </mat-autocomplete>
+  </mat-form-field>
+
+  @if (!(control()?.invalid && (control()?.dirty || control()?.touched))) {
+    @if (hint()) {
+      <small class="ui-hint">{{ hint() }}</small>
+    }
+  } @else {
+    <small class="ui-error">
+      @if (control()?.errors?.['required']) {
+        <span>This field is required</span>
+      } @else {
+        <ng-content select="[uiAutocompleteError]" />
+      }
+    </small>
+  }
+</div>

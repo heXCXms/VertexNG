@@ -1,0 +1,234 @@
+<section class="docs-layout">
+  <aside class="docs-sidebar" aria-label="Component categories">
+    <div class="docs-sidebar-header tw-mb-5 tw-flex tw-items-center tw-gap-3">
+      <span class="tw-inline-flex tw-h-9 tw-w-9 tw-items-center tw-justify-center tw-rounded-lg tw-border tw-border-[var(--ds-primary-border)] tw-bg-[var(--ds-primary-soft)] tw-text-xs tw-font-black tw-text-[var(--ds-primary)]">UI</span>
+      <div>
+        <strong>Design System</strong>
+        <small>Angular Signal Forms</small>
+      </div>
+    </div>
+
+    <nav class="docs-nav">
+      @for (category of categories; track category.name) {
+        <section class="docs-nav-section">
+          <p>{{ category.name }}</p>
+          @for (doc of category.items; track doc.id) {
+            <a
+              [routerLink]="['/component', doc.id]"
+              routerLinkActive="is-active"
+              class="docs-nav-link"
+            >
+              <span>{{ doc.name }}</span>
+              <small>{{ doc.status }}</small>
+            </a>
+          }
+        </section>
+      }
+    </nav>
+  </aside>
+
+  <main class="docs-content">
+    <div class="docs-breadcrumb">
+      <span>Components</span>
+      <span>/</span>
+      <strong>{{ selectedDoc().category }}</strong>
+    </div>
+
+    <header class="docs-title">
+      <div>
+        <h2>{{ selectedDoc().name }}</h2>
+        <p>{{ selectedDoc().description }}</p>
+      </div>
+      <ui-button labelKey="docs.primaryAction" icon="check" (pressed)="theme.toggleTheme()" />
+    </header>
+
+    <section id="preview" class="docs-card docs-preview-card">
+      <header>
+        <div>
+          <h3>Preview</h3>
+          <p>{{ selectedDoc().selector }}</p>
+        </div>
+        <div class="docs-preview-actions">
+          <span>{{ selectedDoc().status }}</span>
+        </div>
+      </header>
+
+      <div class="docs-preview-surface">
+        @switch (selectedDoc().id) {
+          @case ('ui-button') {
+            <div class="docs-row">
+              <ui-button labelKey="docs.primaryAction" icon="check" />
+              <ui-button labelKey="action.cancel" variant="outline" color="neutral" />
+              <ui-button labelKey="feedback.loading" [loading]="true" />
+            </div>
+          }
+          @case ('ui-icon-button') {
+            <div class="docs-row">
+              <ui-icon-button icon="search" labelKey="docs.iconAction" />
+              <ui-icon-button icon="calendar" labelKey="docs.iconAction" />
+              <ui-icon-button icon="close" labelKey="action.close" />
+            </div>
+          }
+          @case ('ui-split-button') {
+            <ui-split-button labelKey="docs.splitAction" icon="calendar" />
+          }
+          @case ('ui-input') {
+            <ui-input label="Name" placeholder="Enter full name" hint="Updates immediately through valueChange." [(value)]="name" />
+          }
+          @case ('ui-autocomplete') {
+            <ui-autocomplete label="Assignee" placeholder="Search people" [(value)]="assignee" [options]="peopleOptions" />
+          }
+          @case ('ui-select') {
+            <ui-select label="Role" [(value)]="role" [options]="roleOptions" />
+          }
+          @case ('ui-checkbox') {
+            <ui-checkbox label="Active account" hint="Toggles a boolean signal model." [(value)]="active" />
+          }
+          @case ('ui-radio') {
+            <ui-radio label="Preferred channel" name="channel" [(value)]="channel" [options]="channelOptions" />
+          }
+          @case ('ui-textarea') {
+            <ui-textarea label="Clinical notes" placeholder="Add context" hint="Supports maxlength and live counter." [maxLength]="120" [(value)]="notes" />
+          }
+          @case ('ui-alert') {
+            <ui-alert labelKey="docs.successTitle" messageKey="docs.successMessage" icon="alert" />
+          }
+          @case ('ui-toast') {
+            <ui-toast messageKey="docs.successMessage" />
+          }
+          @case ('ui-spinner') {
+            <ui-spinner labelKey="feedback.loading" />
+          }
+          @case ('ui-dialog') {
+            <div class="docs-row">
+              <ui-button labelKey="docs.dialogTitle" (pressed)="dialog.open()" />
+            </div>
+            <ui-dialog #dialog titleKey="docs.dialogTitle">
+              <p class="docs-projected">Dialog projected content uses the reusable overlay base.</p>
+            </ui-dialog>
+          }
+          @case ('ui-drawer') {
+            <div class="docs-row">
+              <ui-button labelKey="docs.drawerTitle" (pressed)="drawer.open()" />
+            </div>
+            <ui-drawer #drawer titleKey="docs.drawerTitle">
+              <p class="docs-projected">Drawer projected content uses the reusable overlay base.</p>
+            </ui-drawer>
+          }
+          @case ('ui-table') {
+            <ui-table [columns]="dataColumns" [rows]="dataRows" />
+          }
+          @case ('ui-card') {
+            <ui-card
+              icon="user"
+              eyebrowKey="docs.cardEyebrow"
+              titleKey="docs.cardTitle"
+              descriptionKey="docs.cardDescription"
+            />
+          }
+        }
+      </div>
+    </section>
+
+    @if (selectedDoc().category === 'Forms') {
+      <section id="examples" class="docs-card">
+        <h3>Examples</h3>
+        <div class="docs-example-grid">
+          <article>
+            <h4>Basic</h4>
+            @switch (selectedDoc().id) {
+              @case ('ui-input') {
+                <ui-input label="Email" placeholder="name@company.com" />
+              }
+              @case ('ui-autocomplete') {
+                <ui-autocomplete label="City" placeholder="Start typing" [options]="peopleOptions" />
+              }
+              @case ('ui-select') {
+                <ui-select label="Role" [options]="roleOptions" />
+              }
+              @case ('ui-checkbox') {
+                <ui-checkbox label="I agree to the policy" />
+              }
+              @case ('ui-radio') {
+                <ui-radio label="Notification channel" name="basic-channel" [options]="channelOptions" />
+              }
+              @case ('ui-textarea') {
+                <ui-textarea label="Notes" placeholder="Type notes" />
+              }
+            }
+          </article>
+
+          <article>
+            <h4>Real world</h4>
+            @switch (selectedDoc().id) {
+              @case ('ui-input') {
+                <ui-input label="Signal form name" placeholder="Enter name" hint="Bound with signalControl to an Angular Signal Forms field." [signalControl]="realForm.name" />
+              }
+              @case ('ui-autocomplete') {
+                <ui-autocomplete label="Assign owner" placeholder="Search team members" [(value)]="assignee" [apiFn]="searchPeople" />
+              }
+              @case ('ui-select') {
+                <ui-select label="Access role" placeholder="Choose access role" [(value)]="role" [options]="roleOptions" />
+              }
+              @case ('ui-checkbox') {
+                <ui-checkbox label="Account is active" hint="This state is saved immediately." [(value)]="active" />
+              }
+              @case ('ui-radio') {
+                <ui-radio label="Delivery method" name="delivery-channel" [(value)]="channel" [options]="channelOptions" />
+              }
+              @case ('ui-textarea') {
+                <ui-textarea label="Care instructions" placeholder="Document instructions" [maxLength]="160" [(value)]="notes" />
+              }
+            }
+          </article>
+
+          <article>
+            <h4>Edge case</h4>
+            @switch (selectedDoc().id) {
+              @case ('ui-input') {
+                <ui-input label="Required username" [required]="true" error="Username is required." [dirty]="true" />
+              }
+              @case ('ui-autocomplete') {
+                <ui-autocomplete label="Required owner" [required]="true" error="Select a valid owner." [touched]="true" [options]="[]" />
+              }
+              @case ('ui-select') {
+                <ui-select label="Required role" [required]="true" error="Role is required." [touched]="true" [options]="roleOptions" />
+              }
+              @case ('ui-checkbox') {
+                <ui-checkbox label="Accept terms" [required]="true" error="You must accept before continuing." [dirty]="true" />
+              }
+              @case ('ui-radio') {
+                <ui-radio label="Required channel" [required]="true" error="Choose one channel." [touched]="true" [options]="channelOptions" />
+              }
+              @case ('ui-textarea') {
+                <ui-textarea label="Required notes" [required]="true" error="Notes are required." [dirty]="true" [maxLength]="80" />
+              }
+            }
+          </article>
+        </div>
+      </section>
+    }
+
+    <section id="usage" class="docs-card">
+      <h3>Usage</h3>
+      <pre><code>{{ selectedDoc().usage }}</code></pre>
+      @if (selectedDoc().id === 'ui-input') {
+        <pre><code>{{ signalFormUsage }}</code></pre>
+      }
+    </section>
+
+    <section id="api" class="docs-card">
+      <h3>API</h3>
+      <ui-table [columns]="apiColumns" [rows]="apiRows()" />
+    </section>
+  </main>
+
+  <aside class="docs-rail" aria-label="Resources">
+    <p>Resources</p>
+    <a href="#preview">Preview</a>
+    <a href="#examples">Examples</a>
+    <a href="#usage">Usage</a>
+    <a href="#api">API</a>
+    <button type="button" (click)="theme.toggleTheme()">Toggle theme</button>
+  </aside>
+</section>

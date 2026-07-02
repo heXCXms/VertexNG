@@ -1,0 +1,38 @@
+<div class="ui-multi-select-wrapper" [class.has-error]="hasError()">
+  @if (label() && !floatLabel()) {
+    <label [for]="inputId()" class="ui-label">
+      {{ label() }}
+      @if (required()) {
+        <span class="required-mark">*</span>
+      }
+    </label>
+  }
+
+  <mat-form-field class="ui-multi-select-field" [class]="styleClass()" appearance="outline">
+    @if (floatLabel() && label()) {
+      <mat-label>{{ label() }}</mat-label>
+    }
+    <mat-select
+      multiple
+      [id]="inputId()"
+      [formControl]="activeControl()"
+      [placeholder]="placeholder()"
+      (closed)="handleBlur()"
+      (openedChange)="onFocus.emit()"
+      (selectionChange)="onSelectionChange($event)"
+    >
+      @for (option of options(); track getOptionValue(option)) {
+        <mat-option [value]="getOptionValue(option)" [disabled]="isOptionDisabled(option)">
+          {{ getOptionLabel(option) }}
+        </mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+      @if (hint() && !hasError()) {
+        <small class="ui-hint">{{ hint() }}</small>
+      }
+      @if (hasError()) {
+        <small class="ui-error">{{ errorMessage() }}</small>
+      }
+    </div>

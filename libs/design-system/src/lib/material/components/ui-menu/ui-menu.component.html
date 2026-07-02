@@ -1,0 +1,38 @@
+@if (popup()) {
+      <button mat-button type="button" [matMenuTriggerFor]="menu" (click)="toggle($event)">
+        @if (triggerIcon()) {
+          <span [class]="triggerIcon()"></span>
+        }
+        {{ triggerLabel() }}
+      </button>
+    }
+
+    <mat-menu #menu="matMenu" [class]="styleClass()" (closed)="onHideEvent()">
+      @for (item of items(); track $index) {
+        @if (item.separator) {
+          <hr class="ui-menu-separator" />
+        } @else {
+          <button mat-menu-item type="button" [disabled]="item.disabled" (click)="item.command?.()">
+            @if (item.icon) {
+              <span [class]="item.icon"></span>
+            }
+            <span>{{ item.label }}</span>
+            @if (item.badge) {
+              <span class="ui-menu-badge">{{ item.badge }}</span>
+            }
+          </button>
+        }
+      }
+    </mat-menu>
+
+    @if (!popup()) {
+      <div class="ui-menu-inline" [class]="styleClass()">
+        @for (item of items(); track $index) {
+          @if (item.separator) {
+            <hr class="ui-menu-separator" />
+          } @else {
+            <button mat-button type="button" [disabled]="item.disabled" (click)="item.command?.()">{{ item.label }}</button>
+          }
+        }
+      </div>
+    }

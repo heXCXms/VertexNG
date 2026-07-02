@@ -1,0 +1,4 @@
+interface:
+  display_name: "Angular Signal Form Design System"
+  short_description: "Work on this Angular signal form design-system repo"
+  default_prompt: "Use $angular-signal-form-design-system to modify or add a UI component in this Angular Signal Form Design System project."

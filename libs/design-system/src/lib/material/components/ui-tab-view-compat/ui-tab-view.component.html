@@ -1,0 +1,24 @@
+<div class="compat-tab-view" [class.is-scrollable]="scrollable()">
+  <div class="compat-tab-list" role="tablist">
+    @for (panel of panelsArray(); track $index) {
+      <button
+        type="button"
+        class="compat-tab"
+        role="tab"
+        [class.active]="activeIndex() === $index"
+        [disabled]="panel.disabled()"
+        (click)="activeIndex.set($index)"
+      >
+        {{ panel.header() }}
+      </button>
+    }
+  </div>
+
+  <section class="compat-tab-panel" role="tabpanel">
+    @for (panel of panelsArray(); track $index) {
+      @if (activeIndex() === $index) {
+        <ng-container *ngTemplateOutlet="panel.content" />
+      }
+    }
+  </section>
+</div>
