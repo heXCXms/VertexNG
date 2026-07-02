@@ -34,7 +34,7 @@ Use this skill to work consistently in this repo's Angular Signal Form Design Sy
 - Define narrow exported TypeScript types for option unions such as severity, size, placement, and variants.
 - Prefer default input values that make the component usable with minimal markup.
 - Emit typed events through `output<T>()`; use `model<T>()` for two-way values or selections.
-- Support both simple internal state and external `FormControl` when building form controls, following `ui-input`.
+- For form wrappers, use Angular signal forms `Field<T>` inputs. Bind with lowercase `[formField]` where the Material/native control directly represents the field value; keep composite controls manual unless they implement a signal forms control contract.
 - Use simple icon class inputs for compatibility where nearby wrappers already expose them, and prefer Angular Material controls for new behavior.
 - Avoid broad refactors while adding a component; keep API shape consistent with nearby wrappers.
 

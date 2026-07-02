@@ -1,0 +1,53 @@
+.ui-progress-bar-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.ui-progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ui-progress-label {
+  color: var(--ds-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.ui-progress-value {
+  color: var(--ds-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.ui-progress-hint {
+  color: var(--ds-text-muted);
+  font-size: 0.8125rem;
+}
+
+mat-progress-bar {
+  overflow: hidden;
+  border-radius: 999px;
+  --mdc-linear-progress-track-color: var(--ds-surface-muted);
+  --mdc-linear-progress-active-indicator-color: var(--ds-primary);
+}
+
+.progress-success {
+  --mdc-linear-progress-active-indicator-color: var(--ds-success);
+}
+
+.progress-info {
+  --mdc-linear-progress-active-indicator-color: var(--ds-info);
+}
+
+.progress-warn {
+  --mdc-linear-progress-active-indicator-color: var(--ds-warning);
+}
+
+.progress-danger {
+  --mdc-linear-progress-active-indicator-color: var(--ds-danger);
+}

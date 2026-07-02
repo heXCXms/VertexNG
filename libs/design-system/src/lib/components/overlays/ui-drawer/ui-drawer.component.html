@@ -1,8 +1,0 @@
-<div class="ds-backdrop" [class.ds-open]="openState()" role="presentation" (click)="dismiss()"></div>
-<aside class="ds-drawer" [class.ds-open]="openState()" [class]="state().classes" role="dialog" aria-modal="true">
-  <header>
-    @if (titleKey()) { <h2>{{ i18n.t(titleKey()) }}</h2> }
-    <button type="button" (click)="dismiss()" [attr.aria-label]="i18n.t('action.close')">×</button>
-  </header>
-  <ng-content />
-</aside>

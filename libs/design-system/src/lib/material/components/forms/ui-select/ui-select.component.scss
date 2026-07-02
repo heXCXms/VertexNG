@@ -1,0 +1,11 @@
+@use '../shared/form-control-theme' as form;
+
+.ui-select-wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.ui-select-field {
+  @include form.premium-form-field;
+}

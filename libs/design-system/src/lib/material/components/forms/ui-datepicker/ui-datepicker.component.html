@@ -1,0 +1,25 @@
+<div class="ui-datepicker-wrapper">
+  <mat-form-field class="ui-datepicker-field" [class]="styleClass()" appearance="outline" [floatLabel]="floatLabel() ? 'always' : 'auto'">
+    @if (label()) {
+      <mat-label>{{ label() }}</mat-label>
+    }
+    <input
+      matInput
+      [formField]="control()"
+      [matDatepicker]="picker"
+      [id]="inputId()"
+      [placeholder]="placeholder()"
+      (dateChange)="onDateChange($event)"
+      (blur)="handleBlur()"
+      (focus)="onFocus.emit()"
+    />
+    <mat-datepicker-toggle matIconSuffix [for]="picker" />
+    <mat-datepicker #picker [touchUi]="touchUI()" />
+    @if (hint()) {
+      <mat-hint>{{ hint() }}</mat-hint>
+    }
+    @if (showErrors()) {
+      <mat-error>{{ errorMessage() }}</mat-error>
+    }
+  </mat-form-field>
+</div>

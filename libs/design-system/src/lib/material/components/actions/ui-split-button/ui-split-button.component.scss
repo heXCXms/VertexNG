@@ -1,0 +1,143 @@
+:host {
+  display: inline-flex;
+}
+
+.ui-split-button {
+  display: inline-flex;
+  align-items: stretch;
+  min-height: var(--ds-control-height, 2.5rem);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-control-radius);
+  background: var(--ds-surface-card);
+  box-shadow: none;
+  overflow: hidden;
+  --split-bg: var(--ds-surface-card);
+  --split-color: var(--ds-text);
+  --split-border: var(--ds-border);
+}
+
+.ui-split-button__main,
+.ui-split-button__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--ds-control-height, 2.5rem);
+  border: 0;
+  background: var(--split-bg);
+  color: var(--split-color);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ui-split-button__main {
+  gap: 0.5rem;
+  padding: 0 1rem;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.ui-split-button__trigger {
+  min-width: 2.5rem;
+  padding: 0;
+  border-left: 1px solid var(--split-border);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.ui-split-button__main:hover:not(:disabled),
+.ui-split-button__trigger:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+.ui-split-button__main:disabled,
+.ui-split-button__trigger:disabled {
+  color: var(--ds-text-soft);
+  cursor: default;
+}
+
+.ui-split-button__chevron {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-0.12rem) rotate(45deg);
+}
+
+.variant-primary,
+.variant-contrast {
+  --split-bg: var(--ds-primary);
+  --split-color: var(--ds-primary-contrast);
+  --split-border: color-mix(in srgb, var(--ds-primary-contrast) 22%, transparent);
+  border-color: var(--ds-primary);
+}
+
+.variant-success {
+  --split-bg: var(--ds-success);
+  --split-color: var(--ds-primary-contrast);
+  --split-border: color-mix(in srgb, var(--ds-primary-contrast) 22%, transparent);
+  border-color: var(--ds-success);
+}
+
+.variant-info {
+  --split-bg: var(--ds-info);
+  --split-color: var(--ds-primary-contrast);
+  --split-border: color-mix(in srgb, var(--ds-primary-contrast) 22%, transparent);
+  border-color: var(--ds-info);
+}
+
+.variant-warn {
+  --split-bg: var(--ds-warning);
+  --split-color: var(--ds-text);
+  --split-border: color-mix(in srgb, var(--ds-text) 18%, transparent);
+  border-color: var(--ds-warning);
+}
+
+.variant-danger {
+  --split-bg: var(--ds-danger);
+  --split-color: var(--ds-primary-contrast);
+  --split-border: color-mix(in srgb, var(--ds-primary-contrast) 22%, transparent);
+  border-color: var(--ds-danger);
+}
+
+.variant-help,
+.variant-secondary,
+.is-outlined,
+.is-text {
+  --split-bg: var(--ds-surface-card);
+  --split-color: var(--ds-text);
+  --split-border: var(--ds-border);
+  border-color: var(--ds-border);
+}
+
+.is-text {
+  border-color: transparent;
+}
+
+.is-rounded {
+  border-radius: 999px;
+}
+
+.is-raised {
+  box-shadow: var(--ds-control-shadow);
+}
+
+.size-small,
+.size-small .ui-split-button__main,
+.size-small .ui-split-button__trigger {
+  min-height: 2rem;
+  font-size: 0.8125rem;
+}
+
+.size-large,
+.size-large .ui-split-button__main,
+.size-large .ui-split-button__trigger {
+  min-height: 3rem;
+}
+
+.ui-menu-separator {
+  margin: 0.25rem 0;
+  border: 0;
+  border-top: 1px solid var(--ds-border);
+}

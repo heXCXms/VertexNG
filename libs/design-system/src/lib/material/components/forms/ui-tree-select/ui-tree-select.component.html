@@ -1,0 +1,30 @@
+<mat-form-field class="ui-tree-select-field" [class]="styleClass()" appearance="outline" [floatLabel]="floatLabel() ? 'always' : 'auto'">
+  @if (label()) {
+    <mat-label>{{ label() }}</mat-label>
+  }
+  <mat-select
+    [formField]="control()"
+    [id]="inputId()"
+    [multiple]="selectionMode() !== 'single'"
+    [placeholder]="placeholder()"
+    [panelClass]="panelClass()"
+    (selectionChange)="handleSelectionChange($event)"
+    (blur)="handleBlur()"
+  >
+    @if (showClear() && selectionMode() === 'single') {
+      <mat-option [value]="null">Clear selection</mat-option>
+    }
+    @for (node of flatOptions(); track node.key || node.label) {
+      <mat-option [value]="node" [disabled]="node.selectable === false">
+        <span [style.paddingLeft.rem]="node.depth">{{ node.label }}</span>
+      </mat-option>
+    }
+  </mat-select>
+
+  @if (hint()) {
+    <mat-hint>{{ hint() }}</mat-hint>
+  }
+  @if (showErrors()) {
+    <mat-error>{{ errorMessage() }}</mat-error>
+  }
+</mat-form-field>

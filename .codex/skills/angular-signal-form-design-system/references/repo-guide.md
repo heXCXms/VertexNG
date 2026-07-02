@@ -55,7 +55,10 @@ export class UiExampleComponent {
 - Keep inputs typed and defaulted.
 - Preserve existing wrapper terminology where it is already used by consumers, such as `severity`, `outlined`, `rounded`, `paginator`, or `selectionMode`.
 - Add convenience names only when they make consuming code clearer.
-- For forms, support `FormControl` inputs where applicable and keep internal controls synchronized without emitting loops.
+- For form wrappers, accept Angular signal forms `Field<T>` inputs, not `FormControl`.
+- Use lowercase `[formField]` from `@angular/forms/signals` only on native or Material controls that directly represent the field value.
+- Do not bind duplicate state inputs such as `[value]`, `[disabled]`, `[required]`, `[readonly]`, `[min]`, `[max]`, or `[attr.maxlength]` on the same node as `[formField]`; those must come from the signal field state/schema.
+- Keep composite controls such as autocomplete query inputs, custom checkbox value mapping, and grouped checkbox arrays manual unless they implement a signal forms `FormValueControl` or equivalent signal control contract.
 
 ## Styling Guidance
 

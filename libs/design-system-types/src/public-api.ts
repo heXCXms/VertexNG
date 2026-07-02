@@ -5,7 +5,6 @@ export * from './lib/interface/UIAutocompleteOption';
 export * from './lib/interface/UIDataOptions';
 export * from './lib/constants';
 export * from './lib/enums';
-export * from './lib/helpers';
 export * from './lib/mapper/UIDataMapper';
 export * from './lib/models';
 export * from './lib/types/ui-id';

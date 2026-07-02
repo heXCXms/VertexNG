@@ -1,0 +1,44 @@
+@use '../shared/form-control-theme' as form;
+
+.ui-slider-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--ds-border, #e4e4e7);
+  border-radius: var(--ds-control-radius, 0.5rem);
+  background: var(--ds-surface-card, #ffffff);
+  --mdc-slider-active-track-color: var(--ds-primary, #18181b);
+  --mdc-slider-handle-color: var(--ds-primary, #18181b);
+  --mdc-slider-focus-handle-color: var(--ds-primary, #18181b);
+  --mdc-slider-hover-handle-color: var(--ds-primary, #18181b);
+}
+
+.ui-slider-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.ui-label {
+  color: var(--ds-text-muted, #71717a);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.ui-slider-value {
+  color: var(--ds-text, #09090b);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.ui-control-subscript {
+  margin-top: -0.5rem;
+  @include form.control-subscript;
+}
+
+.ui-control-subscript-error {
+  @include form.control-subscript-error;
+}

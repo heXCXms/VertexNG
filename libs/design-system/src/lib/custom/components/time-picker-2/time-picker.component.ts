@@ -4,6 +4,7 @@ import {
 	Component,
 	DestroyRef,
 	ElementRef,
+	OnDestroy,
 	OnInit,
 	computed,
 	effect,
@@ -23,8 +24,12 @@ export interface ITimeSelection {
 }
 
 export class TimeSelectionFormModel implements ITimeSelection {
-	hour = new FormControl<string>(undefined, { validators: [Validators.required, Validators.pattern(/^\d{1,2}$/)] });
-	minutes = new FormControl<string>(undefined, { validators: [Validators.required, Validators.pattern(/^\d{1,2}$/)] });
+	hour = new FormControl<string | undefined>(undefined, {
+		validators: [Validators.required, Validators.pattern(/^\d{1,2}$/)],
+	});
+	minutes = new FormControl<string | undefined>(undefined, {
+		validators: [Validators.required, Validators.pattern(/^\d{1,2}$/)],
+	});
 	ampm = new FormControl<'AM' | 'PM'>('AM', { validators: [Validators.required] });
 }
 
@@ -36,6 +41,7 @@ type TimePickerOption = {
 	disabled: boolean;
 };
 type TimeSegment = 'hour' | 'minute' | 'ampmToggle';
+type ParsedTime = { hour: number; minutes: number };
 
 @Component({
 	selector: 'lib-time-picker, lib-custom-time-picker',
@@ -44,7 +50,7 @@ type TimeSegment = 'hour' | 'minute' | 'ampmToggle';
 	templateUrl: './time-picker.component.html',
 	styleUrls: ['./time-picker.component.scss'],
 })
-export class TimePickerComponent implements OnInit, AfterViewInit {
+export class TimePickerComponent implements OnInit, AfterViewInit, OnDestroy {
 	private readonly destroyRef = inject(DestroyRef);
 
 	label = input('');
@@ -80,6 +86,8 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 	minuteInput = viewChild<ElementRef<HTMLInputElement>>('minuteInput');
 	ampmButton = viewChild<ElementRef<HTMLElement>>('ampmButton');
 	menuTrigger = viewChild<MatMenuTrigger>('menuTrigger');
+	hourScrollSection = viewChild<ElementRef<HTMLElement>>('hourScrollSection');
+	minuteScrollSection = viewChild<ElementRef<HTMLElement>>('minuteScrollSection');
 
 	minHour = signal(0);
 	maxHour = signal(23);
@@ -96,8 +104,10 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 	currentTime = signal(new Date());
 	currentTimeDisabled = computed(() => !this.isWithinRange(this.formatDateTime(this.currentTime())));
 
-	timer: ReturnType<typeof setTimeout>;
-	timer2: ReturnType<typeof setTimeout>;
+	private defaultMinutesTimer?: ReturnType<typeof setTimeout>;
+	private changeTimer?: ReturnType<typeof setTimeout>;
+	private focusTimer?: ReturnType<typeof setTimeout>;
+	private scrollTimer?: ReturnType<typeof setTimeout>;
 	timeForm: FormGroup<TimeSelectionFormModel> = new FormGroup(new TimeSelectionFormModel());
 
 	onClose = output<string>();
@@ -118,10 +128,18 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 		this.addPadStart();
 	}
 
+	ngOnDestroy(): void {
+		clearTimeout(this.defaultMinutesTimer);
+		clearTimeout(this.changeTimer);
+		clearTimeout(this.focusTimer);
+		clearTimeout(this.scrollTimer);
+	}
+
 	private setupEffects(): void {
 		let previousResetControl = this.resetControl();
 		let previousUpdatedValue = this.updatedValue();
 		let previousMin = this.min();
+		let previousMax = this.max();
 
 		effect(() => {
 			const resetControl = this.resetControl();
@@ -146,11 +164,13 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 
 		effect(() => {
 			const min = this.min();
-			if (min && min !== previousMin) {
+			const max = this.max();
+			if (min !== previousMin || max !== previousMax) {
 				this.valueChangeMethods();
 				this.addValidationForEndDate();
 			}
 			previousMin = min;
+			previousMax = max;
 		});
 
 		effect(() => {
@@ -172,8 +192,8 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 	initForm() {
 		this.timeForm = new FormGroup(new TimeSelectionFormModel());
 		if (this.control().disabled) {
-			this.timeForm.disable();
-			this.timeForm.updateValueAndValidity();
+			this.timeForm.disable({ emitEvent: false });
+			this.timeForm.updateValueAndValidity({ emitEvent: false });
 		}
 		this.setTimeInputs();
 		this.addValidationForEndDate();
@@ -202,17 +222,34 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 			const controlTime = this.getTime(time || this.control()?.value);
 			const { hour, minutes, ampm } = this.convertToHoursAndMinutes(controlTime);
 			this.timeForm.patchValue({ hour, minutes, ampm }, { emitEvent: false });
-			this.updateTime();
+			this.refreshMenuOptions();
 		}
 	}
 
-	getTime(time: string) {
-		return this.parseTime(time) ? this.to24HourTime(time) : time;
+	getTime(time: string): string {
+		const parsed = this.parseTime(time);
+		return parsed ? this.formatTime(parsed.hour, parsed.minutes) : time;
 	}
 
 	isFocus(state: boolean) {
 		this.isFocused.set(state);
 		this.isDirty.set(true);
+	}
+
+	handleInputFocusIn(): void {
+		this.isFocus(true);
+		this.menuTrigger()?.openMenu();
+	}
+
+	handleInputFocusOut(event: FocusEvent): void {
+		const nextTarget = event.relatedTarget as HTMLElement | null;
+		if (this.isTimeInput(nextTarget)) {
+			return;
+		}
+		this.isFocus(false);
+		if (nextTarget && !this.isMenuOverlayElement(nextTarget)) {
+			this.closeMenu();
+		}
 	}
 
 	convertToHoursAndMinutes(time: string): { hour: string; minutes: string; ampm: Meridian } {
@@ -224,10 +261,8 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 	}
 
 	onTimeChange() {
-		if (this.timer2) {
-			clearTimeout(this.timer2);
-		}
-		this.timer2 = setTimeout(() => {
+		clearTimeout(this.changeTimer);
+		this.changeTimer = setTimeout(() => {
 			if (this.isDirty()) {
 				this.onClose.emit(this.control().value);
 			}
@@ -253,6 +288,13 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 		this.menuTrigger()?.closeMenu();
 	}
 
+	openMenu(): void {
+		this.currentTime.set(new Date());
+		this.valueChangeMethods();
+		this.addValidationForEndDate();
+		this.scrollSelectedOptionsIntoView('auto');
+	}
+
 	selectCurrentTime(event: MouseEvent): void {
 		event.stopPropagation();
 		const now = new Date();
@@ -266,19 +308,21 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 		this.timeForm.patchValue({ hour, minutes, ampm }, { emitEvent: false });
 		this.updateTime();
 		this.refreshMenuOptions();
+		this.scrollSelectedOptionsIntoView();
 	}
 
-	focusTimeInput(event: MouseEvent): void {
+	openMenuFromControl(event: MouseEvent): void {
 		if (this.control().disabled) {
 			return;
 		}
-		const target = event.target as HTMLElement;
-		if (target.closest('input, button')) {
+		const input = this.getInputToFocus(event.target as HTMLElement);
+		if (!input) {
 			return;
 		}
-		const input = this.timeForm.controls.hour.value ? this.minuteInput()?.nativeElement : this.hourInput()?.nativeElement;
-		input?.focus();
-		input?.select();
+		input.focus();
+		this.menuTrigger()?.openMenu();
+		clearTimeout(this.focusTimer);
+		this.focusTimer = setTimeout(() => input.focus());
 	}
 
 	onHourInput(event: Event) {
@@ -300,11 +344,10 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 			this.onTimeChange();
 		}
 		if (value?.length === 2 && !this.hoursOnly()) {
-			const minuteInput = this.minuteInput()?.nativeElement;
-			minuteInput?.focus();
-			minuteInput?.setSelectionRange(minuteInput.value.length, minuteInput.value.length);
+			this.focusInputAt(this.minuteInput()?.nativeElement, 'end');
 		}
 		this.updateTime();
+		this.scrollSelectedOptionsIntoView();
 	}
 
 	onMinuteInput(event: Event) {
@@ -328,6 +371,7 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 			this.ampmButton()?.nativeElement.querySelector('button')?.focus();
 		}
 		this.updateTime();
+		this.scrollSelectedOptionsIntoView();
 	}
 
 	onBlur(event: EventTarget | HTMLInputElement, markAsTouched: boolean = true, isHour: boolean = false) {
@@ -348,16 +392,16 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 			this.addValidationForEndDate();
 			this.updateTime();
 		}
-		this.addDefaultMinutes();
+		this.scheduleDefaultMinutesOnBlur();
 		if (markAsTouched) {
 			this.control()?.markAsTouched();
 			this.addValidationForEndDate();
 		}
 	}
 
-	addDefaultMinutes() {
-		clearTimeout(this.timer);
-		this.timer = setTimeout(() => {
+	scheduleDefaultMinutesOnBlur() {
+		clearTimeout(this.defaultMinutesTimer);
+		this.defaultMinutesTimer = setTimeout(() => {
 			const minuteInput = this.minuteInput()?.nativeElement;
 			if (minuteInput && !minuteInput.value && this.timeForm.value?.hour && !this.isFocused()) {
 				this.timeForm.controls?.minutes.setValue('00');
@@ -381,7 +425,16 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 			return;
 		}
 		const input = event.target as HTMLInputElement;
+		if (this.handleEnterClose(event)) {
+			return;
+		}
+		if (this.handleSegmentTabNavigation(event, type)) {
+			return;
+		}
 		if (this.handleBackspaceNavigation(event, type, input)) {
+			return;
+		}
+		if (this.handleSegmentArrowNavigation(event, type, input)) {
 			return;
 		}
 		const allowedKeys = ['Backspace', 'ArrowLeft', 'ArrowRight', 'Delete', 'Tab'];
@@ -395,15 +448,18 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 		const currentValue = parseInt(input?.value ? input?.value : (newVal - 1).toString(), 10);
 		const { hour, minutes, ampm } = this.timeForm.controls;
 		this.setMaxHour();
+		let shouldScrollSelectedOption = false;
 
 		if (event.key === 'ArrowUp') {
 			event.preventDefault();
+			shouldScrollSelectedOption = true;
 			if (type === 'hour') hour.setValue(this.getConcatTime(Math.min(currentValue + 1, this.maxHour())));
 			if (type === 'minute') minutes.setValue(this.getConcatTime(Math.min(currentValue + 1, 59)));
 			if (type === 'ampmToggle' && this.is12HourFormat()) ampm.setValue('AM');
 			if (event.isTrusted) this.onTimeChange();
 		} else if (event.key === 'ArrowDown') {
 			event.preventDefault();
+			shouldScrollSelectedOption = true;
 			if (type === 'hour') hour.setValue(this.getConcatTime(Math.max(currentValue - 1, this.minHour())));
 			if (type === 'minute') {
 				minutes.setValue(this.getConcatTime(Math.max(currentValue - 1, +hour.value === this.minHour() ? this.minMinutes() : 0)));
@@ -412,6 +468,9 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 			if (event.isTrusted) this.onTimeChange();
 		}
 		this.updateTime();
+		if (shouldScrollSelectedOption) {
+			this.scrollSelectedOptionsIntoView('auto', type);
+		}
 	}
 
 	private handleBackspaceNavigation(event: KeyboardEvent, type: TimeSegment, input: HTMLInputElement): boolean {
@@ -419,10 +478,56 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 			return false;
 		}
 		event.preventDefault();
-		const hourInput = this.hourInput()?.nativeElement;
-		hourInput?.focus();
-		hourInput?.select();
+		this.focusInputAt(this.hourInput()?.nativeElement, 'end');
 		return true;
+	}
+
+	private handleEnterClose(event: KeyboardEvent): boolean {
+		if (event.key !== 'Enter' || !this.menuTrigger()?.menuOpen) {
+			return false;
+		}
+		event.preventDefault();
+		this.closeMenu();
+		return true;
+	}
+
+	private handleSegmentTabNavigation(event: KeyboardEvent, type: TimeSegment): boolean {
+		if (event.key !== 'Tab') {
+			return false;
+		}
+		if (type === 'hour' && !event.shiftKey && !this.hoursOnly()) {
+			event.preventDefault();
+			event.stopPropagation();
+			this.focusInputAt(this.minuteInput()?.nativeElement, 'start');
+			return true;
+		}
+		if (type === 'minute' && event.shiftKey) {
+			event.preventDefault();
+			event.stopPropagation();
+			this.focusInputAt(this.hourInput()?.nativeElement, 'end');
+			return true;
+		}
+		return false;
+	}
+
+	private handleSegmentArrowNavigation(event: KeyboardEvent, type: TimeSegment, input: HTMLInputElement): boolean {
+		if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+			return false;
+		}
+		if (input.selectionStart !== input.selectionEnd) {
+			return false;
+		}
+		if (type === 'minute' && event.key === 'ArrowLeft' && input.selectionStart === 0) {
+			event.preventDefault();
+			this.focusInputAt(this.hourInput()?.nativeElement, 'end');
+			return true;
+		}
+		if (type === 'hour' && event.key === 'ArrowRight' && input.selectionStart === input.value.length) {
+			event.preventDefault();
+			this.focusInputAt(this.minuteInput()?.nativeElement, 'start');
+			return true;
+		}
+		return false;
 	}
 
 	getConcatTime(time: number): string {
@@ -441,7 +546,10 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 
 	updateTime(updateControl: boolean = false) {
 		const formattedTime = this.getFormattedControlTime();
-		if (!formattedTime) return;
+		if (!formattedTime) {
+			this.clearStaleControlValue();
+			return;
+		}
 		this.setControlValue(formattedTime);
 		if (!updateControl) {
 			this.valueChangeMethods();
@@ -451,10 +559,10 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 	setControlValue(value: string) {
 		if (this.emitIfDiff() && value === this.control().value) return;
 		this.control().setValue(value);
-		this.onTimeChange();
 		this.updateControlValueAndValidity();
 		this.addValidationForEndDate();
 		this.refreshMenuOptions();
+		this.onTimeChange();
 	}
 
 	updateControlValueAndValidity() {
@@ -466,7 +574,15 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 	}
 
 	setMinMax() {
-		if (!this.min()) return;
+		if (!this.min()) {
+			this.fullAccess.set(true);
+			this.disableAMPMChange.set(false);
+			this.minHour.set(this.is12HourFormat() ? 1 : 0);
+			this.minMinutes.set(0);
+			this.setMaxHour();
+			this.refreshMenuOptions();
+			return;
+		}
 		const { hour, minutes, ampm } = this.convertToHoursAndMinutes(this.min());
 		if (!this.is12HourFormat()) {
 			this.fullAccess.set(false);
@@ -500,6 +616,7 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 		this.onBlur(this.hourInput()?.nativeElement);
 		this.updateTime();
 		this.refreshMenuOptions();
+		this.scrollSelectedOptionsIntoView();
 		event.stopPropagation();
 		event.preventDefault();
 	}
@@ -510,11 +627,18 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 		}
 		this.isDirty.set(true);
 		this.updateControlValueAndValidity();
+		if (!this.timeForm.controls.hour.value) {
+			const hour = this.getDefaultHourForMinuteSelection(option.value);
+			if (!hour) {
+				return;
+			}
+			this.timeForm.controls.hour.setValue(hour);
+		}
 		this.timeForm.controls.minutes.setValue(option.label);
 		this.onBlur(this.minuteInput()?.nativeElement);
 		this.updateTime();
 		this.refreshMenuOptions();
-		this.closeMenu();
+		this.scrollSelectedOptionsIntoView();
 	}
 
 	valueChangeMethods() {
@@ -523,8 +647,9 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 
 	private getFormattedControlTime(): string {
 		const { hour, minutes, ampm } = this.timeForm?.value;
-		if (!hour || minutes === undefined || minutes === null) return '';
-		const time = this.is12HourFormat() ? `${hour}:${minutes} ${ampm}` : `${hour}:${minutes}`;
+		if (!hour || (!this.hoursOnly() && (minutes === undefined || minutes === null))) return '';
+		const selectedMinutes = this.hoursOnly() ? '00' : minutes;
+		const time = this.is12HourFormat() ? `${hour}:${selectedMinutes} ${ampm}` : `${hour}:${selectedMinutes}`;
 		if (!this.parseTime(time)) return '';
 		return this.is12HourFormat() ? this.normalize12HourTime(time) : this.to24HourTime(time);
 	}
@@ -539,22 +664,35 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 	}
 
 	private isHourDisabled(hour: number): boolean {
-		return !this.isWithinRange(this.formatCandidateTime(hour, this.currentMinute(), this.currentMeridian()));
+		const firstMinute = 0;
+		const lastMinute = this.hoursOnly() ? 0 : 59;
+		const hourStartMinutes = this.toMinutes(this.formatCandidateTime(hour, firstMinute, this.currentMeridian()));
+		const hourEndMinutes = this.toMinutes(this.formatCandidateTime(hour, lastMinute, this.currentMeridian()));
+		const minMinutes = this.toMinutes(this.min());
+		const maxMinutes = this.toMinutes(this.max());
+
+		if (hourStartMinutes === null || hourEndMinutes === null) return true;
+		if (minMinutes !== null && hourEndMinutes < minMinutes) return true;
+		if (maxMinutes !== null && hourStartMinutes > maxMinutes) return true;
+		return false;
 	}
 
 	private isMinuteDisabled(minute: number): boolean {
+		if (!this.timeForm.value.hour) {
+			return false;
+		}
 		return !this.isWithinRange(this.formatCandidateTime(this.currentHour(), minute, this.currentMeridian()));
 	}
 
 	private currentHour(): number {
 		const hour = Number(this.timeForm.value.hour);
 		if (Number.isFinite(hour) && hour >= 0) return hour;
+		if (this.min()) {
+			const minTime = this.convertToHoursAndMinutes(this.min());
+			const minHour = Number(minTime.hour);
+			if (Number.isFinite(minHour) && minHour >= 0) return minHour;
+		}
 		return this.is12HourFormat() ? 12 : 0;
-	}
-
-	private currentMinute(): number {
-		const minute = Number(this.timeForm.value.minutes);
-		return Number.isFinite(minute) && minute >= 0 ? minute : 0;
 	}
 
 	private currentMeridian(): Meridian {
@@ -588,7 +726,8 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 	private timeRequireValidator(): ValidatorFn {
 		return (): ValidationErrors | null => {
 			const { hour, minutes } = this.timeForm?.value ?? {};
-			return this.isRequired() && (!hour || !minutes) ? { required: true } : null;
+			const isTimeMissing = this.hoursOnly() ? !hour : !hour || !minutes;
+			return this.isRequired() && isTimeMissing ? { required: true } : null;
 		};
 	}
 
@@ -604,8 +743,23 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 		};
 	}
 
-	private parseTime(time: string): { hour: number; minutes: number } | null {
-		const match = String(time ?? '').trim().match(/^(\d{1,2})(?::(\d{1,2}))?\s*(AM|PM)?$/i);
+	private clearStaleControlValue(): void {
+		if (!this.isDirty()) {
+			return;
+		}
+		if (this.control().value) {
+			this.control().setValue('');
+			this.onTimeChange();
+		}
+		this.updateControlValueAndValidity();
+		this.addValidationForEndDate();
+		this.refreshMenuOptions();
+	}
+
+	private parseTime(time: string): ParsedTime | null {
+		const match = String(time ?? '')
+			.trim()
+			.match(/^(\d{1,2})(?::(\d{1,2}))?(?::\d{1,2})?\s*(AM|PM)?$/i);
 		if (!match) return null;
 		let hour = Number(match[1]);
 		const minutes = Number(match[2] ?? 0);
@@ -622,7 +776,7 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 
 	private to24HourTime(time: string): string {
 		const parsed = this.parseTime(time);
-		return parsed ? `${this.getConcatTime(parsed.hour)}:${this.getConcatTime(this.hoursOnly() ? 0 : parsed.minutes)}` : '';
+		return parsed ? this.formatTime(parsed.hour, parsed.minutes) : '';
 	}
 
 	private normalize12HourTime(time: string): string {
@@ -631,12 +785,97 @@ export class TimePickerComponent implements OnInit, AfterViewInit {
 		const ampm: Meridian = parsed.hour >= 12 ? 'PM' : 'AM';
 		const hour = parsed.hour % 12 || 12;
 		return this.hoursOnly()
-			? `${this.getConcatTime(hour)} ${ampm}`
+			? `${this.getConcatTime(hour)}:00 ${ampm}`
 			: `${this.getConcatTime(hour)}:${this.getConcatTime(parsed.minutes)} ${ampm}`;
 	}
 
 	private toMinutes(time: string): number | null {
 		const parsed = this.parseTime(time);
 		return parsed ? parsed.hour * 60 + (this.hoursOnly() ? 0 : parsed.minutes) : null;
+	}
+
+	private formatTime(hour: number, minutes: number): string {
+		return `${this.getConcatTime(hour)}:${this.getConcatTime(this.hoursOnly() ? 0 : minutes)}`;
+	}
+
+	private getInputToFocus(target: HTMLElement): HTMLInputElement | undefined {
+		if (target.closest('button')) {
+			return undefined;
+		}
+		if (target instanceof HTMLInputElement) {
+			return target;
+		}
+		return this.timeForm.controls.hour.value && !this.hoursOnly()
+			? this.minuteInput()?.nativeElement
+			: this.hourInput()?.nativeElement;
+	}
+
+	private focusInputAt(input: HTMLInputElement | undefined, position: 'start' | 'end'): void {
+		if (!input) {
+			return;
+		}
+		input.focus();
+		const cursorPosition = position === 'start' ? 0 : input.value.length;
+		input.setSelectionRange(cursorPosition, cursorPosition);
+		this.menuTrigger()?.openMenu();
+	}
+
+	private isTimeInput(element: HTMLElement | null): boolean {
+		return element === this.hourInput()?.nativeElement || element === this.minuteInput()?.nativeElement;
+	}
+
+	private isMenuOverlayElement(element: HTMLElement): boolean {
+		return Boolean(element.closest('.cdk-overlay-pane'));
+	}
+
+	private scrollSelectedOptionsIntoView(behavior: ScrollBehavior = 'smooth', segment?: TimeSegment): void {
+		clearTimeout(this.scrollTimer);
+		this.scrollTimer = setTimeout(() => {
+			if (!segment || segment === 'hour') {
+				this.scrollOptionIntoView(
+					this.hourScrollSection()?.nativeElement,
+					this.hourOptions(),
+					Number(this.timeForm.value.hour),
+					behavior,
+				);
+			}
+			if (!this.hoursOnly() && (!segment || segment === 'minute')) {
+				this.scrollOptionIntoView(
+					this.minuteScrollSection()?.nativeElement,
+					this.minuteOptions(),
+					Number(this.timeForm.value.minutes),
+					behavior,
+				);
+			}
+		});
+	}
+
+	private scrollOptionIntoView(
+		container: HTMLElement | undefined,
+		options: TimePickerOption[],
+		value: number,
+		behavior: ScrollBehavior,
+	): void {
+		if (!container || !Number.isFinite(value)) {
+			return;
+		}
+		const index = options.findIndex((option) => option.value === value);
+		if (index < 0) {
+			return;
+		}
+		container.scrollTo({ top: index * 32, behavior });
+	}
+
+	private getDefaultHourForMinuteSelection(minute: number): string | undefined {
+		const compatibleHours = this.hourOptions().filter(
+			(option) =>
+				!option.disabled && this.isWithinRange(this.formatCandidateTime(option.value, minute, this.currentMeridian())),
+		);
+		if (!this.min()) {
+			const currentTimeHour = this.convertToHoursAndMinutes(this.formatDateTime(new Date())).hour;
+			const currentHourOption = compatibleHours.find((option) => option.label === currentTimeHour);
+			return currentHourOption?.label || compatibleHours[0]?.label;
+		}
+		return compatibleHours[0]?.label;
 	}
 }

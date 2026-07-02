@@ -1,0 +1,33 @@
+<div class="ui-slider-wrapper">
+  @if (label()) {
+    <div class="ui-slider-header">
+      <div class="ui-label">{{ label() }}</div>
+      @if (showValue()) {
+        <span class="ui-slider-value">{{ displayValue() }}</span>
+      }
+    </div>
+  }
+
+  <mat-slider
+    class="ui-slider"
+    [class]="styleClass()"
+    [min]="min()"
+    [max]="max()"
+    [step]="step()"
+    [disabled]="isDisabled()"
+    [discrete]="showValue()"
+  >
+    <input
+      matSliderThumb
+      [formField]="control()"
+      (valueChange)="handleValueChange($event)"
+      (dragEnd)="handleSlideEnd($event)"
+    />
+  </mat-slider>
+
+  @if (showErrors()) {
+    <div class="ui-control-subscript ui-control-subscript-error" aria-live="polite">{{ errorMessage() }}</div>
+  } @else if (hint()) {
+    <div class="ui-control-subscript">{{ hint() }}</div>
+  }
+</div>

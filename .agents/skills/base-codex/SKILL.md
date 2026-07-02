@@ -14,12 +14,13 @@ Trigger this skill at the start of any non-trivial work in this project, especia
 ## Workflow
 
 1. Read `.codex/skills/angular-signal-form-design-system/SKILL.md` for the current project contract.
-2. Check `.agents/AGENTS.md` for the local agent loop.
-3. Pick the narrowest `.agents/skills/*` workflow that matches the task.
-4. Inspect nearby code before editing.
-5. Keep changes scoped to the task and respect dirty worktrees.
-6. Validate with the narrowest useful command.
-7. Run `self-review` before declaring non-trivial work complete.
+2. Check root `AGENTS.md` for the skill router.
+3. Check `.agents/AGENTS.md` for the local agent loop.
+4. Pick the narrowest `.agents/skills/*` workflow that matches the task.
+5. Inspect nearby code before editing.
+6. Keep changes scoped to the task and respect dirty worktrees.
+7. Validate with the narrowest useful command.
+8. Run `self-review` before declaring non-trivial work complete.
 
 ## Rules
 
@@ -27,4 +28,5 @@ Trigger this skill at the start of any non-trivial work in this project, especia
 - Use Angular signal APIs and standalone imports that match nearby wrappers.
 - Prefer existing `ui-*` wrappers and workbench patterns before introducing new primitives.
 - Treat `libs/design-system` and `libs/design-system-types` as protected shared library surfaces unless the task explicitly targets them.
+- Keep root `AGENTS.md` as a router; put detailed workflow rules in skills or `.codex` references.
 - Keep final reports concrete: files changed, checks run, and any skipped validation.

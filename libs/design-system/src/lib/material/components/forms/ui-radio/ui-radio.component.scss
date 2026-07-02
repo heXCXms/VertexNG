@@ -1,0 +1,24 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--ds-text, #0f172a);
+  font-size: 0.875rem;
+  --mdc-radio-state-layer-size: 2rem;
+  --mdc-radio-selected-icon-color: var(--ds-primary, #18181b);
+  --mdc-radio-selected-focus-icon-color: var(--ds-primary, #18181b);
+  --mdc-radio-selected-hover-icon-color: var(--ds-primary, #18181b);
+  --mdc-radio-selected-pressed-icon-color: var(--ds-primary, #18181b);
+  --mdc-radio-selected-focus-state-layer-color: var(--ds-primary, #18181b);
+  --mdc-radio-selected-hover-state-layer-color: var(--ds-primary, #18181b);
+  --mdc-radio-selected-pressed-state-layer-color: var(--ds-primary, #18181b);
+  --mdc-radio-unselected-icon-color: var(--ds-border-strong, #d4d4d8);
+  --mdc-radio-unselected-hover-icon-color: var(--ds-text, #09090b);
+  --mdc-radio-unselected-pressed-icon-color: var(--ds-text, #09090b);
+  --mat-radio-label-text-size: 0.875rem;
+}
+
+.ui-radio-label {
+  cursor: pointer;
+  user-select: none;
+}

@@ -5,7 +5,6 @@ import {routes} from './app.routes';
 import {provideAnimationsAsync} from '@angular/platform-browser/animations/async';
 import {AlexErrorHandlerService} from './data/error-handler.service';
 import {provideTanStackQuery, QueryClient} from '@tanstack/angular-query-experimental';
-import {provideDesignSystem} from '@angular-signal-form-design-system/design-system';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -16,15 +15,6 @@ export const appConfig: ApplicationConfig = {
       useClass: AlexErrorHandlerService
     },
     provideAnimationsAsync(),
-    provideDesignSystem({
-      theme: {
-        defaultTheme: 'light'
-      },
-      i18n: {
-        appScope: 'demo',
-        defaultLanguage: 'en'
-      }
-    }),
     provideTanStackQuery(new QueryClient({
       defaultOptions: {
         queries: {

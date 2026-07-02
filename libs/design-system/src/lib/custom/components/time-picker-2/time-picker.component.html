@@ -28,7 +28,18 @@
 		[class.ant-picker-focused]="isFocused()"
 		[class.ant-picker-disabled]="control().disabled"
 		[class.ant-picker-status-error]="control().invalid && (control().dirty || control().touched)"
-		(click)="focusTimeInput($event)">
+		(click)="openMenuFromControl($event)">
+		<button
+			type="button"
+			class="time-picker-menu-anchor"
+			#menuTrigger="matMenuTrigger"
+			[matMenuTriggerFor]="timeMenu"
+			[matMenuTriggerRestoreFocus]="false"
+			(menuOpened)="openMenu()"
+			style="position: absolute; bottom: -2px; left: 0; width: 1px; height: 1px; padding: 0; border: 0; outline: 0; background: transparent; opacity: 0; pointer-events: none"
+			tabindex="-1"
+			aria-hidden="true"></button>
+
 		<div [class]="classes().join(' ') + ' ant-picker-input time-input-field hour-field time-segment'">
 			<input
 				#hourInput
@@ -36,30 +47,32 @@
 				(input)="onHourInput($event)"
 				pattern="^[0-9]+$"
 				(keydown)="onKeyDown($event, 'hour')"
-				(focusin)="isFocus(true)"
-				(focusout)="isFocus(false)"
+				(focusin)="handleInputFocusIn()"
+				(focusout)="handleInputFocusOut($event)"
 				(blur)="onBlur($event.target, true, true)"
 				[formControl]="timeForm.controls.hour"
 				placeholder="HH"
 				maxlength="2" />
 		</div>
 
-		<span class="separator-symbol">:</span>
+		@if (!hoursOnly()) {
+			<span class="separator-symbol">:</span>
 
-		<div [class]="classes().join(' ') + ' ant-picker-input time-input-field minutes-field time-segment'">
-			<input
-				#minuteInput
-				type="text"
-				(input)="onMinuteInput($event)"
-				pattern="^[0-9]+$"
-				(keydown)="onKeyDown($event, 'minute')"
-				(focusin)="isFocus(true)"
-				(focusout)="isFocus(false)"
-				(blur)="onBlur($event.target)"
-				[formControl]="timeForm.controls.minutes"
-				placeholder="MM"
-				maxlength="2" />
-		</div>
+			<div [class]="classes().join(' ') + ' ant-picker-input time-input-field minutes-field time-segment'">
+				<input
+					#minuteInput
+					type="text"
+					(input)="onMinuteInput($event)"
+					pattern="^[0-9]+$"
+					(keydown)="onKeyDown($event, 'minute')"
+					(focusin)="handleInputFocusIn()"
+					(focusout)="handleInputFocusOut($event)"
+					(blur)="onBlur($event.target)"
+					[formControl]="timeForm.controls.minutes"
+					placeholder="MM"
+					maxlength="2" />
+			</div>
+		}
 
 		@if (is12HourFormat()) {
 			<div #ampmButton class="circular-text-button" [class.timePickerRightPadding]="!showClockIcon()">
@@ -78,12 +91,11 @@
 			<div class="clock-button">
 				<div class="timePickerRightPadding">
 					<button
-						#menuTrigger="matMenuTrigger"
 						type="button"
 						class="time-picker-icon-button"
-						[matMenuTriggerFor]="timeMenu"
-						[disabled]="control().disabled">
-						<span aria-hidden="true">◷</span>
+						[disabled]="control().disabled"
+						(click)="menuTrigger.openMenu(); $event.stopPropagation()">
+						<span aria-hidden="true">&#9719;</span>
 					</button>
 				</div>
 			</div>
@@ -122,14 +134,14 @@
 		<div class="time-picker-menu">
 			<div class="title-with-scroll-section">
 				<div class="color-secondary-text font-bold border-b border-hr py-5px px-10px min-w-72px text-center">Hours</div>
-				<div class="scrollable-section">
+				<div #hourScrollSection class="scrollable-section">
 					@for (hour of hourOptions(); track hour.value) {
 						<button
 							type="button"
 							[disabled]="hour.disabled"
 							[class.pointer-event-none]="hour.disabled"
 							[class.color-accent-500]="hour.disabled"
-							[class.hover-color]="hour.value === +timeForm.value.hour"
+							[class.selected-option]="!hour.disabled && !!timeForm.value.hour && hour.value === +timeForm.value.hour"
 							(click)="selectHour(hour, $event)">
 							{{ hour.label }}
 						</button>
@@ -137,24 +149,30 @@
 				</div>
 			</div>
 
-			<div class="vertical-divider"></div>
+			@if (!hoursOnly()) {
+				<div class="vertical-divider"></div>
 
-			<div class="title-with-scroll-section">
-				<div class="color-secondary-text font-bold border-b border-hr py-5px px-10px min-w-72px text-center">Minutes</div>
-				<div class="scrollable-section">
-					@for (minute of minuteOptions(); track minute.value) {
-						<button
-							type="button"
-							[disabled]="minute.disabled"
-							[class.pointer-event-none]="minute.disabled"
-							[class.color-accent-500]="minute.disabled"
-							[class.hover-color]="minute.value === +timeForm.value.minutes"
-							(click)="selectMinute(minute)">
-							{{ minute.label }}
-						</button>
-					}
+				<div class="title-with-scroll-section">
+					<div class="color-secondary-text font-bold border-b border-hr py-5px px-10px min-w-72px text-center">
+						Minutes
+					</div>
+					<div #minuteScrollSection class="scrollable-section">
+						@for (minute of minuteOptions(); track minute.value) {
+							<button
+								type="button"
+								[disabled]="minute.disabled"
+								[class.pointer-event-none]="minute.disabled"
+								[class.color-accent-500]="minute.disabled"
+								[class.selected-option]="
+									!minute.disabled && !!timeForm.value.minutes && minute.value === +timeForm.value.minutes
+								"
+								(click)="selectMinute(minute)">
+								{{ minute.label }}
+							</button>
+						}
+					</div>
 				</div>
-			</div>
+			}
 		</div>
 		<div class="time-picker-menu-footer">
 			<button type="button" class="menu-footer-button" [disabled]="currentTimeDisabled()" (click)="selectCurrentTime($event)">
@@ -166,4 +184,3 @@
 		</div>
 	</div>
 </mat-menu>
-

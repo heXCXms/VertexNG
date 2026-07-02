@@ -1,0 +1,50 @@
+<div class="ui-autocomplete-wrapper">
+  @if (multiple() && selectedOptions().length) {
+    <mat-chip-set class="ui-autocomplete-chips">
+      @for (option of selectedOptions(); track option.id) {
+        <mat-chip [disabled]="isDisabled()" (removed)="onItemUnselect(option)">
+          {{ option.value }}
+          <button matChipRemove type="button" aria-label="Remove selected option">×</button>
+        </mat-chip>
+      }
+    </mat-chip-set>
+  }
+
+  <mat-form-field class="ui-autocomplete-field" appearance="outline" [floatLabel]="floatLabel() ? 'always' : 'auto'">
+    @if (label()) {
+      <mat-label>{{ label() }}</mat-label>
+    }
+    <input
+      matInput
+      [id]="inputId()"
+      [value]="queryValue()"
+      [disabled]="isDisabled()"
+      [readonly]="isReadonly()"
+      [required]="isRequired()"
+      [placeholder]="placeholder()"
+      [matAutocomplete]="auto"
+      (input)="handleInput($event)"
+      (blur)="handleBlur()"
+      (focus)="handleFocus()"
+    />
+    @if (showClear() && field().value()) {
+      <button matSuffix mat-icon-button type="button" aria-label="Clear selection" (click)="onClearEvent()">×</button>
+    }
+    <mat-autocomplete #auto="matAutocomplete" [class]="panelClass()" [displayWith]="displayOption" (optionSelected)="onItemSelected($event)">
+      @for (option of filteredOptions(); track option.id) {
+        <mat-option [value]="option" [disabled]="option.disable">
+          {{ option.value }}
+        </mat-option>
+      }
+      @if (!filteredOptions().length && showEmptyMessage()) {
+        <mat-option disabled>{{ emptyMessage() }}</mat-option>
+      }
+    </mat-autocomplete>
+    @if (hint()) {
+      <mat-hint>{{ hint() }}</mat-hint>
+    }
+    @if (showErrors()) {
+      <mat-error>{{ errorMessage() }}</mat-error>
+    }
+  </mat-form-field>
+</div>

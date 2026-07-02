@@ -1,0 +1,32 @@
+<div class="ui-dropdown-wrapper">
+  <mat-form-field class="ui-dropdown-field" [class]="styleClass()" appearance="outline" [floatLabel]="floatLabel() ? 'always' : 'auto'">
+    @if (label()) {
+      <mat-label>{{ label() }}</mat-label>
+    }
+    <mat-select
+      [formField]="control()"
+      [id]="inputId()"
+      [multiple]="multiple()"
+      [placeholder]="placeholder()"
+      [panelClass]="panelClass()"
+      (closed)="handleBlur()"
+      (openedChange)="onFocus.emit()"
+      (selectionChange)="onSelectionChange($event)"
+    >
+      @if (showClear() && !multiple()) {
+        <mat-option [value]="null">Clear selection</mat-option>
+      }
+      @for (option of options(); track getOptionValue(option)) {
+        <mat-option [value]="getOptionValue(option)" [disabled]="isOptionDisabled(option)">
+          {{ getOptionLabel(option) }}
+        </mat-option>
+      }
+    </mat-select>
+    @if (hint()) {
+      <mat-hint>{{ hint() }}</mat-hint>
+    }
+    @if (showErrors()) {
+      <mat-error>{{ errorMessage() }}</mat-error>
+    }
+  </mat-form-field>
+</div>

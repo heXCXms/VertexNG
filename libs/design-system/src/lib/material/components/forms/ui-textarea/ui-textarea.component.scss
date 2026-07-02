@@ -1,0 +1,17 @@
+@use '../shared/form-control-theme' as form;
+
+.ui-textarea-wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.ui-textarea-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ui-textarea-field {
+  @include form.premium-form-field;
+}

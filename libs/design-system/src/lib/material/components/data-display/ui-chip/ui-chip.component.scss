@@ -1,0 +1,76 @@
+:host {
+  display: inline-flex;
+}
+
+.ui-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 1.75rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--ds-border);
+  border-radius: 999px;
+  background: var(--ds-surface-muted);
+  color: var(--ds-text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.ui-chip img {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+.ui-chip-icon {
+  font-size: 0.75rem;
+}
+
+.ui-chip button {
+  display: inline-grid;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: currentColor;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.ui-chip button:hover {
+  opacity: 1;
+}
+
+.chip-success {
+  border-color: color-mix(in srgb, var(--ds-success) 34%, var(--ds-border));
+  background: var(--ds-success-soft);
+  color: var(--ds-success);
+}
+
+.chip-info {
+  border-color: color-mix(in srgb, var(--ds-info) 34%, var(--ds-border));
+  background: var(--ds-info-soft);
+  color: var(--ds-info);
+}
+
+.chip-warn {
+  border-color: color-mix(in srgb, var(--ds-warning) 34%, var(--ds-border));
+  background: var(--ds-warning-soft);
+  color: var(--ds-warning);
+}
+
+.chip-danger {
+  border-color: color-mix(in srgb, var(--ds-danger) 34%, var(--ds-border));
+  background: var(--ds-danger-soft);
+  color: var(--ds-danger);
+}
+
+.chip-secondary {
+  background: var(--ds-surface-card);
+  color: var(--ds-text-muted);
+}

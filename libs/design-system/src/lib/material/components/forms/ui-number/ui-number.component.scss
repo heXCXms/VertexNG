@@ -1,0 +1,59 @@
+@use '../shared/form-control-theme' as form;
+
+.ui-input-number-wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.input-container {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.ui-input-number-field,
+.ui-number-field {
+  @include form.premium-form-field;
+}
+
+.ui-input-number-wrapper.width-sm {
+  max-width: 8rem;
+}
+
+.ui-input-number-wrapper.width-md {
+  max-width: 16rem;
+}
+
+.ui-input-number-wrapper.width-lg {
+  max-width: 24rem;
+}
+
+.ui-input-number-wrapper.width-full {
+  width: 100%;
+  max-width: none;
+}
+
+.ui-input-number-wrapper.text-left input {
+  text-align: left;
+}
+
+.ui-input-number-wrapper.text-center input {
+  text-align: center;
+}
+
+.ui-input-number-wrapper.text-right input {
+  text-align: right;
+}
+
+.ui-input-number-wrapper.no-border input {
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+.ui-input-number-wrapper.intact input {
+  border-color: transparent;
+  background: transparent;
+}

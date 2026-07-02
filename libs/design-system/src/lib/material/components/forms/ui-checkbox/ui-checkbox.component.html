@@ -1,0 +1,31 @@
+<div class="ui-checkbox-wrapper">
+  @if (useNativeFormField()) {
+    <mat-checkbox
+      [formField]="control()"
+      [id]="inputId()"
+      [name]="name()"
+      [class]="styleClass()"
+      (blur)="handleBlur()"
+    >
+      {{ label() }}
+    </mat-checkbox>
+  } @else {
+    <mat-checkbox
+      [id]="inputId()"
+      [name]="name()"
+      [checked]="isChecked()"
+      [disabled]="isDisabled()"
+      [class]="styleClass()"
+      (change)="handleChange($event)"
+      (blur)="handleBlur()"
+    >
+      {{ label() }}
+    </mat-checkbox>
+  }
+
+  @if (showErrors()) {
+    <div class="ui-control-subscript ui-control-subscript-error" aria-live="polite">{{ errorMessage() }}</div>
+  } @else if (hint()) {
+    <div class="ui-control-subscript">{{ hint() }}</div>
+  }
+</div>

@@ -1,7 +1,8 @@
 # Agent Guidance
 
-This repo uses two local guidance layers:
+This repo uses three local guidance layers:
 
+- `AGENTS.md`: root Codex entrypoint and skill router.
 - `.codex/skills/angular-signal-form-design-system`: Codex entry point and project contract.
 - `.agents`: portable task workflows adapted from `alex-frontend/.agents`.
 
@@ -15,6 +16,7 @@ This repo uses two local guidance layers:
 - anti-pattern catalog
 - self-review
 - self-learning queue and scripts
+- root `AGENTS.md` router pattern
 
 ## Excluded from alex-frontend
 

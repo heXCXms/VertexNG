@@ -1,0 +1,78 @@
+@mixin premium-form-field {
+  width: 100%;
+  --mdc-outlined-text-field-container-shape: var(--ds-control-radius, 0.5rem);
+  --mdc-outlined-text-field-container-color: var(--ds-surface-card, #ffffff);
+  --mdc-outlined-text-field-outline-color: var(--ds-control-border, #d4d4d8);
+  --mdc-outlined-text-field-hover-outline-color: var(--ds-text, #09090b);
+  --mdc-outlined-text-field-focus-outline-color: var(--ds-text, #09090b);
+  --mdc-outlined-text-field-label-text-color: var(--ds-text-muted, #71717a);
+  --mdc-outlined-text-field-focus-label-text-color: var(--ds-text, #09090b);
+  --mdc-outlined-text-field-input-text-color: var(--ds-text, #09090b);
+  --mdc-outlined-text-field-input-text-placeholder-color: var(--ds-text-muted, #71717a);
+  --mdc-outlined-text-field-error-outline-color: var(--ds-danger, #dc2626);
+  --mdc-outlined-text-field-error-focus-outline-color: var(--ds-danger, #dc2626);
+  --mdc-outlined-text-field-disabled-outline-color: var(--ds-border, #e4e4e7);
+  --mdc-outlined-text-field-disabled-input-text-color: var(--ds-text-soft, #a1a1aa);
+  --mdc-outlined-text-field-disabled-label-text-color: var(--ds-text-soft, #a1a1aa);
+  --mat-form-field-container-height: var(--ds-control-height, 2.5rem);
+  --mat-form-field-container-vertical-padding: 0.5rem;
+  --mat-form-field-container-text-size: 0.875rem;
+  --mat-select-trigger-text-size: 0.875rem;
+  --mat-form-field-subscript-text-size: 0.75rem;
+
+  .mat-mdc-text-field-wrapper {
+    background: var(--ds-surface-card, #ffffff);
+  }
+
+  .mat-mdc-form-field-focus-overlay {
+    background: transparent;
+  }
+
+  &.mat-focused .mat-mdc-text-field-wrapper {
+    box-shadow: var(--ds-focus-ring, 0 0 0 2px rgba(24, 24, 27, 0.16));
+  }
+
+  .mat-mdc-form-field-infix {
+    min-height: var(--ds-control-height, 2.5rem);
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .mat-mdc-icon-button {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    color: var(--ds-text-muted, #71717a);
+  }
+
+  input,
+  textarea {
+    font-weight: 400;
+  }
+
+  .mdc-floating-label {
+    background: var(--ds-surface-card, #ffffff);
+    padding: 0 0.25rem;
+    line-height: 1.1;
+  }
+
+  .mdc-text-field--disabled {
+    background: var(--ds-surface-muted, #f4f4f5);
+    color: var(--ds-text-soft, #a1a1aa);
+  }
+
+  &.mat-form-field-disabled .mat-mdc-text-field-wrapper {
+    box-shadow: none;
+  }
+}
+
+@mixin control-subscript {
+  min-height: 1.125rem;
+  color: var(--ds-text-muted, #71717a);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+}
+
+@mixin control-subscript-error {
+  color: var(--ds-danger, #b3261e);
+}

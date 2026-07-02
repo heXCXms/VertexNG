@@ -1,0 +1,38 @@
+<div class="ui-input-number-wrapper">
+  <mat-form-field class="ui-input-number-field" [class]="styleClass()" appearance="outline" [floatLabel]="floatLabel() ? 'always' : 'auto'">
+    @if (label()) {
+      <mat-label>{{ label() }}</mat-label>
+    }
+    @if (effectivePrefix()) {
+      <span matPrefix>{{ effectivePrefix() }}</span>
+    }
+    <input
+      matInput
+      [formField]="control()"
+      type="number"
+      [id]="inputId()"
+      [placeholder]="placeholder()"
+      [step]="step()"
+      [class]="inputStyleClass()"
+      (input)="handleInput($event)"
+      (blur)="handleBlur($event)"
+      (focus)="onFocus.emit($event)"
+      (keydown)="onKeyDown.emit($event)"
+    />
+    @if (suffix()) {
+      <span matSuffix>{{ suffix() }}</span>
+    }
+    @if (showButtons()) {
+      <button mat-icon-button matSuffix type="button" [disabled]="isDisabled()" (click)="stepBy(step())">+</button>
+    }
+    @if (showButtons()) {
+      <button mat-icon-button matSuffix type="button" [disabled]="isDisabled()" (click)="stepBy(-step())">-</button>
+    }
+    @if (hint()) {
+      <mat-hint>{{ hint() }}</mat-hint>
+    }
+    @if (showErrors()) {
+      <mat-error>{{ errorMessage() }}</mat-error>
+    }
+  </mat-form-field>
+</div>

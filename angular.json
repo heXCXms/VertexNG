@@ -68,7 +68,7 @@
             },
             "development": {
               "buildTarget": "angular-signal-form-design-system:build:development",
-              "hmr": false
+              "hmr": true
             }
           },
           "defaultConfiguration": "development"

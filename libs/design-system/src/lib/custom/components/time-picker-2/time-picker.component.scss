@@ -1,10 +1,10 @@
 :host {
-	--tp-accent: #17c9d4;
-	--tp-border: #dde4ef;
-	--tp-text: #334155;
-	--tp-muted: #64748b;
-	--tp-error: #ef4444;
-	--tp-bg: var(--p-content-background, #fff);
+	--tp-accent: var(--ds-primary, #18181b);
+	--tp-border: var(--ds-border, #e4e4e7);
+	--tp-text: var(--ds-text, #09090b);
+	--tp-muted: var(--ds-text-muted, #71717a);
+	--tp-error: var(--ds-danger, #dc2626);
+	--tp-bg: var(--ds-surface-card, #fff);
 	display: inline-block;
 	position: relative;
 }
@@ -28,11 +28,11 @@
 	}
 
 	&.size-xs .ant-picker {
-		min-height: 32px;
+		min-height: 2rem;
 	}
 
 	&.size-lg .ant-picker {
-		min-height: 44px;
+		min-height: 2.75rem;
 	}
 
 	&.simple-control .ant-picker {
@@ -52,7 +52,7 @@
 }
 
 .label-bg-darker {
-	background: var(--p-surface-100, #f1f5f9);
+	background: var(--ds-surface-muted, #f4f4f5);
 }
 
 .required-asterisk {
@@ -80,14 +80,18 @@
 	margin: 0.25em 0 1.34375em;
 	padding: 0 0 0 16px;
 	border: 1px solid var(--tp-border);
-	border-radius: 6px;
+	border-radius: var(--ds-control-radius, 0.5rem);
 	background: var(--tp-bg);
 	color: var(--tp-text);
-	font-size: 14px;
+	font-size: 0.875rem;
 
 	&.ant-picker-focused,
 	&:not(.ant-picker-disabled):hover {
 		border-color: var(--tp-accent);
+	}
+
+	&.ant-picker-focused {
+		box-shadow: var(--ds-focus-ring);
 	}
 
 	&.ant-picker-status-error { border-color: var(--tp-error); }
@@ -157,7 +161,7 @@
 	height: 100%;
 	border: 0;
 	background: transparent;
-	color: #00b88a;
+	color: var(--tp-accent);
 	font: inherit;
 	font-weight: 600;
 	cursor: pointer;
@@ -166,21 +170,10 @@
 }
 
 .time-picker-icon-button {
-	color: #94a3b8;
+	color: var(--tp-muted);
 }
 
-.bordered-menu { background: #fff; }
-
-::ng-deep .time-picker-menu-panel.mat-mdc-menu-panel {
-	min-width: 146px;
-	background: #fff !important;
-	border: 1px solid #17c9d4;
-	border-radius: 4px;
-	box-shadow: 0 5px 12px rgba(15, 23, 42, 0.18);
-	overflow: hidden;
-}
-
-::ng-deep .time-picker-menu-panel .mat-mdc-menu-content { padding: 0; background: #fff !important; }
+.bordered-menu { background: var(--tp-bg); }
 
 .time-picker-menu {
 	display: flex;
@@ -196,8 +189,8 @@
 	height: 40px;
 	padding: 0;
 	border-color: var(--tp-border);
-	color: #6b7280;
-	font-weight: 700;
+	color: var(--tp-muted);
+	font-weight: 600;
 	line-height: 40px;
 	text-align: center;
 }
@@ -228,12 +221,12 @@
 	}
 
 	button:hover,
-	.hover-color {
-		background: rgba(23, 201, 212, 0.55);
+	.selected-option {
+		background: var(--ds-surface-muted, #f4f4f5);
 	}
 
 	.pointer-event-none {
-		color: #aeb8c6;
+		color: var(--ds-text-soft, #a1a1aa);
 		pointer-events: none;
 	}
 }
@@ -243,15 +236,15 @@
 	justify-content: flex-end;
 	gap: 6px;
 	padding: 6px;
-	border-top: 1px solid #dde4ef;
+	border-top: 1px solid var(--tp-border);
 }
 
 .menu-footer-button {
 	padding: 0 8px;
-	border: 1px solid #dde4ef;
-	border-radius: 4px;
-	background: #fff;
-	color: #334155;
+	border: 1px solid var(--tp-border);
+	border-radius: var(--ds-control-radius, 0.5rem);
+	background: var(--tp-bg);
+	color: var(--tp-text);
 	font: inherit;
 	cursor: pointer;
 
@@ -259,6 +252,7 @@
 }
 
 .menu-footer-button-primary {
-	border-color: #17c9d4;
-	background: #17c9d4;
+	border-color: var(--tp-accent);
+	background: var(--tp-accent);
+	color: var(--ds-primary-contrast, #ffffff);
 }

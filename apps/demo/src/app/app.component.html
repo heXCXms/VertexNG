@@ -1,11 +1,16 @@
-<div class="app-shell">
+<div class="app-shell" [class.dark]="isDarkTheme">
   <header class="app-header">
-    <div>
-      <p class="app-eyebrow">Angular Signal Form Design System</p>
-      <h1>Design System Workbench</h1>
+    <div class="app-header__brand">
+      <span class="app-logo">ds</span>
+      <strong>Angular Signal Form</strong>
     </div>
 
-    <nav class="app-nav" aria-label="Primary navigation">
+    <div class="app-command" aria-hidden="true">
+      <span>Search components...</span>
+      <kbd>Ctrl K</kbd>
+    </div>
+
+    <nav class="app-nav" aria-label="Workbench navigation">
       @for (item of navItems; track item.route) {
         <a
           class="app-nav-link"
@@ -17,6 +22,12 @@
         </a>
       }
     </nav>
+
+    <div class="app-header__tools" aria-label="User tools">
+      <button class="app-tool-button" type="button" (click)="toggleTheme()" [attr.aria-label]="isDarkTheme ? 'Use light theme' : 'Use dark theme'">
+        {{ isDarkTheme ? 'Light' : 'Dark' }} mode
+      </button>
+    </div>
   </header>
 
   <main class="app-main">

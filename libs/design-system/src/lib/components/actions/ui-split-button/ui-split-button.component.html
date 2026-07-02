@@ -1,9 +1,0 @@
-<div class="ds-split-button" [class]="state().classes">
-  <button type="button" class="ds-split-main" [disabled]="disabled() || loading()" (click)="onAction($event)">
-    @if (icon()) { <ui-icon [name]="$any(icon())" [size]="16" /> }
-    @if (labelKey()) { <span>{{ i18n.t(labelKey()) }}</span> }
-  </button>
-  <button type="button" class="ds-split-menu" [disabled]="disabled() || loading()" [attr.aria-label]="i18n.t(ariaLabelKey() || 'action.openMenu')" (click)="onMenuOpen()">
-    <ui-icon name="chevron-down" [size]="16" />
-  </button>
-</div>

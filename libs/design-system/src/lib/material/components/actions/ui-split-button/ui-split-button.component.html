@@ -1,0 +1,39 @@
+<div class="ui-split-button" [class]="splitButtonClass()">
+  <button
+    class="ui-split-button__main"
+    type="button"
+    [disabled]="disabled()"
+    [matTooltip]="tooltip()"
+    [matTooltipPosition]="materialTooltipPosition()"
+    (click)="onClick.emit($event)"
+  >
+    @if (icon()) {
+      <span [class]="icon()"></span>
+    }
+    {{ label() }}
+  </button>
+  <button
+    class="ui-split-button__trigger"
+    type="button"
+    [disabled]="disabled()"
+    [matMenuTriggerFor]="splitMenu"
+    (click)="onDropdownClick.emit($event)"
+    aria-label="Open related actions"
+  >
+    <span aria-hidden="true" class="ui-split-button__chevron"></span>
+  </button>
+  <mat-menu #splitMenu="matMenu" panelClass="ui-split-menu-panel">
+    @for (item of items(); track $index) {
+      @if (item.separator) {
+        <hr class="ui-menu-separator" />
+      } @else {
+        <button mat-menu-item type="button" [disabled]="item.disabled" (click)="item.command?.()">
+          @if (item.icon) {
+            <span [class]="item.icon"></span>
+          }
+          {{ item.label }}
+        </button>
+      }
+    }
+  </mat-menu>
+</div>

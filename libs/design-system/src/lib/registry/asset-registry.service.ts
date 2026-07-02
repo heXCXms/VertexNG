@@ -1,19 +1,13 @@
-import { computed, inject, Injectable } from '@angular/core';
-import { DESIGN_SYSTEM_CONFIG } from '../config/design-system.tokens';
-import { DESIGN_SYSTEM_ASSET_OVERRIDES } from './asset-registry.tokens';
+import { computed, Injectable } from '@angular/core';
+
+const DEFAULT_ASSET_BASE_PATH = 'assets/design-system';
 
 @Injectable({ providedIn: 'root' })
 export class AssetRegistry {
-  private readonly config = inject(DESIGN_SYSTEM_CONFIG);
-  private readonly overrides = inject(DESIGN_SYSTEM_ASSET_OVERRIDES);
-
-  readonly assets = computed<Record<string, string>>(() => ({
-    ...this.config.assets.assets,
-    ...this.overrides
-  }));
+  readonly assets = computed<Record<string, string>>(() => ({}));
 
   path(name: string): string {
-    return this.assets()[name] ?? `${this.config.assets.assetBasePath}/${name}`;
+    return this.assets()[name] ?? `${DEFAULT_ASSET_BASE_PATH}/${name}`;
   }
 
   has(name: string): boolean {

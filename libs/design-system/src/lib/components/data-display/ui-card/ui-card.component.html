@@ -1,7 +1,0 @@
-<article class="ds-card" [class]="state().classes">
-  @if (icon()) { <ui-icon [name]="$any(icon())" [size]="20" /> }
-  @if (eyebrowKey()) { <span>{{ i18n.t(eyebrowKey()) }}</span> }
-  @if (titleKey()) { <h3>{{ i18n.t(titleKey()) }}</h3> }
-  @if (descriptionKey()) { <p>{{ i18n.t(descriptionKey()) }}</p> }
-  <ng-content />
-</article>

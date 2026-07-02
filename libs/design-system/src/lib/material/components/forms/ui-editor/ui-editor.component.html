@@ -1,0 +1,20 @@
+<mat-form-field class="ui-editor-field" appearance="outline">
+  @if (label()) {
+    <mat-label>{{ label() }}</mat-label>
+  }
+  <textarea
+    matInput
+    [formField]="control()"
+    [style.height]="height()"
+    [placeholder]="placeholder()"
+    (input)="handleInput($event)"
+    (select)="handleSelectionChange($event)"
+  ></textarea>
+
+  @if (hint()) {
+    <mat-hint>{{ hint() }}</mat-hint>
+  }
+  @if (showErrors()) {
+    <mat-error>{{ errorMessage() }}</mat-error>
+  }
+</mat-form-field>

@@ -1,0 +1,48 @@
+@use '../shared/form-control-theme' as form;
+
+.ui-checkbox-group-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.ui-label {
+  color: var(--ds-text-muted, #71717a);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.ui-checkbox-group-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--ds-border, #e4e4e7);
+  border-radius: var(--ds-control-radius, 0.5rem);
+  background: var(--ds-surface-card, #ffffff);
+  --mdc-checkbox-state-layer-size: 2rem;
+  --mdc-checkbox-selected-icon-color: var(--ds-primary, #18181b);
+  --mdc-checkbox-selected-focus-icon-color: var(--ds-primary, #18181b);
+  --mdc-checkbox-selected-hover-icon-color: var(--ds-primary, #18181b);
+  --mdc-checkbox-selected-pressed-icon-color: var(--ds-primary, #18181b);
+  --mdc-checkbox-selected-focus-state-layer-color: var(--ds-primary, #18181b);
+  --mdc-checkbox-selected-hover-state-layer-color: var(--ds-primary, #18181b);
+  --mdc-checkbox-selected-pressed-state-layer-color: var(--ds-primary, #18181b);
+  --mdc-checkbox-unselected-icon-color: var(--ds-border-strong, #d4d4d8);
+  --mdc-checkbox-unselected-hover-icon-color: var(--ds-text, #09090b);
+  --mdc-checkbox-unselected-pressed-icon-color: var(--ds-text, #09090b);
+  --mat-checkbox-label-text-size: 0.875rem;
+}
+
+.ui-checkbox-group-wrapper.horizontal .ui-checkbox-group-options {
+  flex-flow: row wrap;
+  gap: 0.2rem 0.8rem;
+}
+
+.ui-control-subscript {
+  @include form.control-subscript;
+}
+
+.ui-control-subscript-error {
+  @include form.control-subscript-error;
+}

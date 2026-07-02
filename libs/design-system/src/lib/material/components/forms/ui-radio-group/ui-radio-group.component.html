@@ -1,0 +1,23 @@
+<div class="ui-radio-group-wrapper" [class.horizontal]="layout() === 'horizontal'">
+  @if (label()) {
+    <div class="ui-label">{{ label() }}</div>
+  }
+
+  <mat-radio-group
+    [formField]="control()"
+    [id]="inputId()"
+    [name]="name()"
+  >
+    @for (option of options(); track option.value) {
+      <mat-radio-button [value]="option.value" [disabled]="isDisabled() || option.disabled">
+        {{ option.label }}
+      </mat-radio-button>
+    }
+  </mat-radio-group>
+
+  @if (showErrors()) {
+    <div class="ui-control-subscript ui-control-subscript-error" aria-live="polite">{{ errorMessage() }}</div>
+  } @else if (hint()) {
+    <div class="ui-control-subscript">{{ hint() }}</div>
+  }
+</div>

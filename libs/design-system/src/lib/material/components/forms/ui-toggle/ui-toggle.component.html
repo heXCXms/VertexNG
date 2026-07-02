@@ -1,0 +1,14 @@
+<div class="ui-toggle-wrapper">
+  <mat-slide-toggle
+    [formField]="control()"
+    [id]="inputId()"
+  >
+    {{ label() }}
+  </mat-slide-toggle>
+
+  @if (showErrors()) {
+    <div class="ui-control-subscript ui-control-subscript-error" aria-live="polite">{{ errorMessage() }}</div>
+  } @else if (hint()) {
+    <div class="ui-control-subscript">{{ hint() }}</div>
+  }
+</div>

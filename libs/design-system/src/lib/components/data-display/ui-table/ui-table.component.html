@@ -1,9 +1,0 @@
-<div class="ds-table-wrap" [class]="state().classes">
-  <table class="ds-table">
-    <thead><tr>@for (column of columns(); track column.field) { <th scope="col">{{ i18n.t(column.headerKey) }}</th> }</tr></thead>
-    <tbody>
-      @for (row of rows(); track row) { <tr>@for (column of columns(); track column.field) { <td>{{ cellValue(row, column.field) }}</td> }</tr> }
-      @if (rows().length === 0) { <tr><td [attr.colspan]="columns().length || 1">{{ i18n.t(emptyKey()) }}</td></tr> }
-    </tbody>
-  </table>
-</div>

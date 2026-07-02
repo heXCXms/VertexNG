@@ -1,0 +1,65 @@
+:host {
+  display: block;
+}
+
+.ui-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  min-height: 2.5rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-control-radius);
+  background: var(--ds-surface-card);
+  color: var(--ds-text);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.ui-message-icon {
+  margin-top: 0.1rem;
+  font-size: 0.875rem;
+}
+
+.ui-message button {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: currentColor;
+  cursor: pointer;
+  opacity: 0.65;
+}
+
+.message-success {
+  border-color: color-mix(in srgb, var(--ds-success) 36%, var(--ds-border));
+  background: var(--ds-success-soft);
+  color: var(--ds-success);
+}
+
+.message-info {
+  border-color: color-mix(in srgb, var(--ds-info) 36%, var(--ds-border));
+  background: var(--ds-info-soft);
+  color: var(--ds-info);
+}
+
+.message-warn {
+  border-color: color-mix(in srgb, var(--ds-warning) 36%, var(--ds-border));
+  background: var(--ds-warning-soft);
+  color: var(--ds-warning);
+}
+
+.message-error {
+  border-color: color-mix(in srgb, var(--ds-danger) 36%, var(--ds-border));
+  background: var(--ds-danger-soft);
+  color: var(--ds-danger);
+}
+
+.message-secondary {
+  background: var(--ds-surface-muted);
+  color: var(--ds-text-muted);
+}
+
+.message-contrast {
+  background: var(--ds-text);
+  color: var(--ds-surface-card);
+}

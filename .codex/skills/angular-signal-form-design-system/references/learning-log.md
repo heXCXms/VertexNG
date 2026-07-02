@@ -41,3 +41,21 @@
 - Trigger: Added local `.agents` guidance adapted from `alex-frontend/.agents`.
 - Rule learned: Keep portable agent workflows in `.agents`, bridge them from the Codex skill, and exclude Alex frontend Nx/Jira/domain-specific skills unless this repo gains the same architecture.
 - Validation command: `npm run agent:check-skills`.
+
+## 2026-07-02
+
+- Trigger: Cleaned duplicate design-system component surfaces.
+- Rule learned: Keep reusable UI components under `libs/design-system/src/lib/material/components`; do not recreate the old root `components`, `base`, `config`, or `i18n` trees.
+- Validation command: `npm run check -- --skip-nx-cache`.
+
+## 2026-07-02
+
+- Trigger: Categorized the Material-backed wrapper component folders.
+- Rule learned: Organize `libs/design-system/src/lib/material/components` by component purpose: `actions`, `forms`, `feedback`, `layout`, `overlays`, and `data-display`; import through the matching category path.
+- Validation command: `npm run check -- --skip-nx-cache`.
+
+## 2026-07-02
+
+- Trigger: Refactored Material form wrappers for Angular 22 signal forms.
+- Rule learned: Use `Field<T>` inputs and lowercase `[formField]` from `@angular/forms/signals` only where the bound control directly represents the field value. Do not also bind value/state inputs such as `[value]`, `[disabled]`, `[required]`, `[readonly]`, `[min]`, `[max]`, or `[attr.maxlength]` on the same node; the signal field state/schema owns those. Keep composite controls manual unless they implement a signal forms control contract.
+- Validation command: `npx nx build demo --skip-nx-cache`.

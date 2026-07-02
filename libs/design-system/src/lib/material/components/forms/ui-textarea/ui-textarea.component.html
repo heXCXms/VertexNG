@@ -1,0 +1,26 @@
+<div class="ui-textarea-wrapper">
+  <mat-form-field class="ui-textarea-field" appearance="outline" [floatLabel]="floatLabel() ? 'always' : 'auto'">
+    @if (label()) {
+      <mat-label>{{ label() }}</mat-label>
+    }
+    <textarea
+      matInput
+      [formField]="control()"
+      [id]="inputId()"
+      [placeholder]="placeholder()"
+      [rows]="rows()"
+      [cols]="cols()"
+      (blur)="handleBlur()"
+      (focus)="onFocus.emit()"
+    ></textarea>
+    @if (hint()) {
+      <mat-hint>{{ hint() }}</mat-hint>
+    }
+    @if (hasCharacterCount()) {
+      <mat-hint align="end">{{ characterCount() }} / {{ maxLength() }}</mat-hint>
+    }
+    @if (showErrors()) {
+      <mat-error>{{ errorMessage() }}</mat-error>
+    }
+  </mat-form-field>
+</div>

@@ -1,4 +1,0 @@
-<button type="button" class="ds-control ds-button" [class]="state().classes" [disabled]="state().disabled || state().loading" [attr.aria-label]="ariaLabelKey() ? i18n.t(ariaLabelKey()) : null" (click)="onPress($event)">
-  @if (icon()) { <ui-icon [name]="$any(icon())" [size]="16" /> }
-  @if (labelKey()) { <span>{{ i18n.t(labelKey()) }}</span> }
-</button>
