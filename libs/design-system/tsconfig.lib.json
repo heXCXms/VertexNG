@@ -2,9 +2,10 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "outDir": "../../dist/out-tsc/libs/design-system",
+    "sourceMap": false,
     "declaration": true,
-    "declarationMap": true,
-    "inlineSources": true,
+    "declarationMap": false,
+    "inlineSources": false,
     "types": [],
     "paths": {
       "@vertexng/design-system-types": ["dist/libs/design-system-types"]

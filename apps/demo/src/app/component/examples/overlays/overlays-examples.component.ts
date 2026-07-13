@@ -205,7 +205,7 @@ import { UIOverlaysExampleTemplate } from './overlays-example-preview';
         description="Connected overlays for lightweight contextual content and loading states."
       >
                 <div summary>
-          <app-ui-popover
+          <ui-popover
           #detailsPopover
           ariaLabel="Record details"
           position="bottom"
@@ -220,9 +220,9 @@ import { UIOverlaysExampleTemplate } from './overlays-example-preview';
           <span>Status: Active</span>
           <button class="popover-action" type="button" (click)="detailsPopover.hide()">Close</button>
           </div>
-          </app-ui-popover>
+          </ui-popover>
 
-          <app-ui-popover
+          <ui-popover
           #loadingPopover
           ariaLabel="Loading preview"
           [loading]="true"
@@ -232,7 +232,7 @@ import { UIOverlaysExampleTemplate } from './overlays-example-preview';
           (closed)="popoverStatus.set('Loading closed')"
           />
 
-          <app-ui-popover
+          <ui-popover
           #modalPopover
           ariaLabel="Guided action"
           position="bottom"
@@ -248,7 +248,7 @@ import { UIOverlaysExampleTemplate } from './overlays-example-preview';
           <span>Backdrop mode keeps keyboard focus inside the popover until the workflow is closed.</span>
           <button class="popover-action" type="button" (click)="modalPopover.hide()">Close</button>
           </div>
-          </app-ui-popover>
+          </ui-popover>
         </div>
 
         <app-example-preview title="Details" description="Details overlay example." [htmlCode]="examples.detailsPopover.html" [tsCode]="examples.detailsPopover.ts">

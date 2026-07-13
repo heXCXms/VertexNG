@@ -1,4 +1,11 @@
-const exampleTypeScript = `export class OverlaysExamplesComponent {
+const exampleTypeScript = `import { signal } from '@angular/core';
+import {
+  DrawerCloseReason,
+  DrawerResizeEvent,
+  MenuItem
+} from '@vertexng/design-system';
+
+export class OverlaysExamplesComponent {
   protected readonly dialogVisible = signal(false);
 
   protected readonly dismissDialogVisible = signal(false);
@@ -104,12 +111,35 @@ export const UIOverlaysExampleTemplate = {
   confirmDialog: { html: `<ui-button label="Open Dialog" (onClick)="dialogVisible.set(true)" />\n<ui-dialog header="Confirm Action" [visible]="dialogVisible()" (visibleChange)="dialogVisible.set($event)" />`, ts: exampleTypeScript },
   maskDialog: { html: `<ui-button label="Mask Dismiss" (onClick)="dismissDialogVisible.set(true)" />\n<ui-dialog header="Dismissable Mask" [visible]="dismissDialogVisible()" [dismissableMask]="true" />`, ts: exampleTypeScript },
   workspaceDialog: { html: `<ui-button label="Workspace Dialog" (onClick)="workspaceDialogVisible.set(true)" />\n<ui-dialog header="Workspace Dialog" [visible]="workspaceDialogVisible()" [draggable]="true" [resizable]="true" [maximizable]="true" />`, ts: exampleTypeScript },
-  detailsPopover: { html: `<button #trigger (click)="detailsPopover.toggle($event, trigger)">Details</button>\n<app-ui-popover #detailsPopover>...</app-ui-popover>`, ts: exampleTypeScript },
-  loadingPopover: { html: `<button #trigger (click)="loadingPopover.toggle($event, trigger)">Loading</button>\n<app-ui-popover #loadingPopover [loading]="true" />`, ts: exampleTypeScript },
-  modalPopover: { html: `<button #trigger (click)="modalPopover.toggle($event, trigger)">Modal Popover</button>\n<app-ui-popover #modalPopover [showBackdrop]="true">...</app-ui-popover>`, ts: exampleTypeScript },
-  detailsDrawer: { html: `<ui-button label="Details Drawer" (onClick)="openDrawer('Details')" />\n<ui-drawer header="Account Details" [(open)]="detailsDrawerOpen" [resizable]="true">...</ui-drawer>`, ts: exampleTypeScript },
-  filtersDrawer: { html: `<ui-button label="Filters" (onClick)="openDrawer('Filters')" />\n<ui-drawer header="Filters" [(open)]="filtersDrawerOpen" position="left">...</ui-drawer>`, ts: exampleTypeScript },
-  activityDrawer: { html: `<ui-button label="Activity" (onClick)="openDrawer('Activity')" />\n<ui-drawer header="Recent Activity" [(open)]="activityDrawerOpen" position="bottom" [modal]="false">...</ui-drawer>`, ts: exampleTypeScript },
+  detailsPopover: { html: `<button #trigger type="button" (click)="detailsPopover.toggle($event, trigger)">Details</button>
+<ui-popover #detailsPopover ariaLabel="Record details" position="right">
+  <div class="popover-content">
+    <strong>Account health</strong>
+    <span>Renewal review is due in 14 days.</span>
+  </div>
+</ui-popover>`, ts: exampleTypeScript },
+  loadingPopover: { html: `<button #trigger type="button" (click)="loadingPopover.toggle($event, trigger)">Loading</button>\n<ui-popover #loadingPopover ariaLabel="Loading account details" [loading]="true" />`, ts: exampleTypeScript },
+  modalPopover: { html: `<button #trigger type="button" (click)="modalPopover.toggle($event, trigger)">Modal Popover</button>
+<ui-popover #modalPopover ariaLabel="Guided action" [showBackdrop]="true" [closeOnOutsideClick]="false">
+  <div class="popover-content">
+    <strong>Guided action</strong>
+    <span>Complete or close this focused workflow.</span>
+    <button type="button" (click)="modalPopover.hide()">Close</button>
+  </div>
+</ui-popover>`, ts: exampleTypeScript },
+  detailsDrawer: { html: `<ui-button label="Details Drawer" (onClick)="openDrawer('Details')" />
+<ui-drawer header="Account Details" [(open)]="detailsDrawerOpen" [resizable]="true">
+  <dl><dt>Owner</dt><dd>Platform Operations</dd><dt>Status</dt><dd>Active</dd></dl>
+</ui-drawer>`, ts: exampleTypeScript },
+  filtersDrawer: { html: `<ui-button label="Filters" (onClick)="openDrawer('Filters')" />
+<ui-drawer header="Filters" [(open)]="filtersDrawerOpen" position="left">
+  <label><input type="checkbox" checked /> Active records</label>
+  <label><input type="checkbox" /> Pending approval</label>
+</ui-drawer>`, ts: exampleTypeScript },
+  activityDrawer: { html: `<ui-button label="Activity" (onClick)="openDrawer('Activity')" />
+<ui-drawer header="Recent Activity" [(open)]="activityDrawerOpen" position="bottom" [modal]="false">
+  <ol><li>Record approved by Finance</li><li>SLA rule changed by Operations</li></ol>
+</ui-drawer>`, ts: exampleTypeScript },
   overlays1: { html: `<div class="example-preview example-preview--wrap">
               <ui-menu
                 ariaLabel="Record actions"

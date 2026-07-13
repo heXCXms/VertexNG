@@ -2,9 +2,10 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "outDir": "../../dist/out-tsc/libs/design-system-types",
+    "sourceMap": false,
     "declaration": true,
-    "declarationMap": true,
-    "inlineSources": true,
+    "declarationMap": false,
+    "inlineSources": false,
     "types": []
   },
   "angularCompilerOptions": {

@@ -1,6 +1,6 @@
 {
   "name": "@vertexng/design-system",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Material-backed Angular Signal Forms component library.",
   "keywords": ["angular", "design-system", "signal-forms", "angular-material", "components"],
   "homepage": "https://github.com/heXCXms/VertexNG#readme",

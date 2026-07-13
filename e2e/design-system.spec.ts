@@ -59,6 +59,31 @@ test('all documented routes satisfy the responsive documentation contract', asyn
     await waitForWorkbench(page);
     if (route !== '/design-system/overview') {
       await expect(page.locator('app-api-docs'), `${route} is missing API documentation`).toBeVisible();
+      await expect(page.locator('app-api-docs tbody tr'), `${route} has no API rows`).not.toHaveCount(0);
+
+      const previews = page.locator('app-example-preview');
+      const previewCount = await previews.count();
+      expect(previewCount, `${route} has no interactive examples`).toBeGreaterThan(0);
+
+      const codeButtons = previews.locator('.example-preview-card__actions button[title="Code"]');
+      expect(await codeButtons.count(), `${route} does not expose code for every example`).toBe(previewCount);
+      await codeButtons.evaluateAll(buttons => buttons.forEach(button => (button as HTMLButtonElement).click()));
+
+      const snippetIssues = await previews.evaluateAll(cards => cards.flatMap((card, index) => {
+        const title = card.querySelector('h3')?.textContent?.trim() || `example ${index + 1}`;
+        const sections = [...card.querySelectorAll('.example-preview-card__code section')];
+        const html = sections.find(section => section.querySelector('h4')?.textContent?.trim() === 'HTML')?.querySelector('code')?.textContent?.trim() ?? '';
+        const typescript = sections.find(section => section.querySelector('h4')?.textContent?.trim() === 'TypeScript')?.querySelector('code')?.textContent?.trim() ?? '';
+        const issues: string[] = [];
+
+        if (!html || !html.includes('<')) issues.push(`${title}: missing useful HTML`);
+        if (!typescript || typescript.length < 20) issues.push(`${title}: missing useful TypeScript`);
+        if (html.includes('...')) issues.push(`${title}: HTML contains a placeholder`);
+        if (typescript.includes('export class ExampleComponent')) issues.push(`${title}: TypeScript uses a generic placeholder class`);
+
+        return issues;
+      }));
+      expect(snippetIssues, `${route} contains incomplete example code`).toEqual([]);
     }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `${route} has horizontal page overflow`).toBeLessThanOrEqual(1);

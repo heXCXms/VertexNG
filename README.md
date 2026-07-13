@@ -164,6 +164,7 @@ Icons are resolved through the centralized VertexNG registry. The workbench uses
 - [Library usage](libs/design-system/README.md)
 - [PrimeNG migration](docs/MIGRATION.md)
 - [Component maturity and QA evidence](docs/COMPONENT_STATUS.md)
+- [Complete 60-page component gallery](docs/COMPONENT_GALLERY.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)
 - **Engineering article:** [Building VertexNG: A Signal-First Angular Design System for Enterprise Applications](https://medium.com/@msuthar.work/building-vertexng-a-signal-first-angular-design-system-for-enterprise-applications-936900d58bc0)
@@ -171,6 +172,8 @@ Icons are resolved through the centralized VertexNG registry. The workbench uses
 ## Status
 
 VertexNG is under active development. APIs may change before the first stable release. Review generated API tables and migration guidance before integrating it into another application.
+
+The `0.1.2` component package is 281 KB compressed and 2.1 MB unpacked. Published source maps are excluded while application source and type declarations remain available, cutting the tarball by about 48% from `0.1.1`.
 
 ## License
 

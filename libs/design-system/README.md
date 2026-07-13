@@ -38,6 +38,7 @@ Both libraries include npm publication metadata and build as Angular partial-Ivy
 npm run build:libs
 npm run test:unit
 npm run test:e2e
+npm run docs:capture
 npm pack --dry-run ./dist/libs/design-system-types
 npm pack --dry-run ./dist/libs/design-system
 ```
