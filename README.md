@@ -151,7 +151,7 @@ Icons are resolved through the centralized VertexNG registry. The workbench uses
 - [PrimeNG migration](docs/MIGRATION.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)
-- **Engineering article:** Medium link will be added after publication.
+- **Engineering article:** [Building VertexNG: A Signal-First Angular Design System for Enterprise Applications](https://medium.com/@msuthar.work/building-vertexng-a-signal-first-angular-design-system-for-enterprise-applications-936900d58bc0)
 
 ## Status
 
