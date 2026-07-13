@@ -241,4 +241,3 @@ Generated from the live documentation workbench. Each page includes interactive 
 ## Confirm
 
 ![Confirm documentation](media/components/overlays-confirm.jpg)
-
