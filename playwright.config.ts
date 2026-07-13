@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './e2e',
-  timeout: 120_000,
+  timeout: 300_000,
   expect: { timeout: 8_000, toHaveScreenshot: { maxDiffPixelRatio: 0.015 } },
   fullyParallel: false,
   workers: 1,
@@ -10,8 +10,8 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4302',
     channel: 'chrome',
-    trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
+    trace: 'off',
+    screenshot: 'off',
     video: 'off'
   },
   projects: [
@@ -19,7 +19,7 @@ export default defineConfig({
     { name: 'mobile', use: { ...devices['Pixel 7'] } }
   ],
   webServer: {
-    command: 'npm start -- --port 4302',
+    command: 'npm start -- --port=4302',
     url: 'http://127.0.0.1:4302/design-system/overview',
     reuseExistingServer: true,
     timeout: 120_000

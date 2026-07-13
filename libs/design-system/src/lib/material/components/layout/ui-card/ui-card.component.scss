@@ -44,6 +44,10 @@
   min-width: 0;
 }
 
+.ui-card__header mat-card-subtitle {
+  color: var(--ds-text-muted);
+}
+
 .ui-card--padding-none .ui-card__content {
   padding: 0;
 }

@@ -106,7 +106,7 @@
 
 .variant-primary { --sbg: var(--ds-primary); --sc: var(--ds-primary-contrast); --sbr: color-mix(in srgb, var(--ds-primary-contrast) 22%, #0000); }
 .variant-contrast { --st: var(--ds-text); --sbg: var(--ds-text); --sc: var(--ds-surface-card); }
-.variant-success { --st: color-mix(in srgb, var(--ds-success) 68%, black); --sbg: var(--st); --sc: var(--ds-success-action-foreground); --sbr: color-mix(in srgb, var(--ds-success-action-foreground) 22%, #0000); }
+.variant-success { --st: color-mix(in srgb, var(--ds-success) 55%, black); --sbg: var(--st); --sc: var(--ds-success-action-foreground); --sbr: color-mix(in srgb, var(--ds-success-action-foreground) 22%, #0000); }
 .variant-info { --st: var(--ds-info); --sbg: var(--ds-info); --sc: var(--ds-primary-contrast); --sbr: color-mix(in srgb, var(--ds-primary-contrast) 22%, #0000); }
 .variant-warn { --st: var(--ds-warning); --sbg: var(--ds-warning); --sc: var(--ds-warning-action-foreground); --sbr: color-mix(in srgb, var(--ds-warning-action-foreground) 18%, #0000); }
 .variant-danger { --st: var(--ds-danger); --sbg: var(--ds-danger); --sc: var(--ds-primary-contrast); --sbr: color-mix(in srgb, var(--ds-primary-contrast) 22%, #0000); }

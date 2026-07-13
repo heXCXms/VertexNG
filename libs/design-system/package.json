@@ -1,8 +1,26 @@
 {
   "name": "@vertexng/design-system",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Material-backed Angular Signal Forms component library.",
+  "keywords": ["angular", "design-system", "signal-forms", "angular-material", "components"],
+  "homepage": "https://github.com/heXCXms/VertexNG#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/heXCXms/VertexNG.git",
+    "directory": "libs/design-system"
+  },
+  "bugs": {
+    "url": "https://github.com/heXCXms/VertexNG/issues"
+  },
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    "./styles": "./src/lib/styles/design-system.tokens.css",
+    "./styles/tokens.css": "./src/lib/styles/design-system.tokens.css",
+    "./styles/primitives.scss": "./src/lib/styles/component-primitives.scss"
+  },
   "sideEffects": ["**/*.css", "**/*.scss"],
   "peerDependencies": {
     "@angular/animations": "^22.0.0",

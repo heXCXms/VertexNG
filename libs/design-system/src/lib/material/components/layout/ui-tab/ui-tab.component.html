@@ -10,7 +10,7 @@
 
     <div #tabList class="ui-tab-list" role="tablist" [attr.aria-label]="view.ariaLabel">
       @for (tabView of view.tabViews; track tabView.tab.value) {
-        <span class="ui-tab-item" [class.ui-tab-item--active]="tabView.active" [class.ui-tab-item--disabled]="tabView.tab.disabled">
+        <span role="presentation" class="ui-tab-item" [class.ui-tab-item--active]="tabView.active" [class.ui-tab-item--disabled]="tabView.tab.disabled">
           <button
             #tabButton
             type="button"
@@ -34,17 +34,16 @@
             @if (tabView.tab.badge != null) {
               <span class="ui-tab__badge" aria-hidden="true">{{ tabView.tab.badge }}</span>
             }
+            @if (tabView.canClose) {
+              <span
+                class="ui-tab__close"
+                aria-hidden="true"
+                (click)="closeTab($event, tabView.tab, tabView.index)"
+              >
+                <ui-icon [name]="tabView.closeIconClass" size="small" />
+              </span>
+            }
           </button>
-          @if (tabView.canClose) {
-            <button
-              type="button"
-              class="ui-tab__close"
-              [attr.aria-label]="tabView.closeLabel"
-              (click)="closeTab($event, tabView.tab, tabView.index)"
-            >
-              <ui-icon [name]="tabView.closeIconClass" size="small" />
-            </button>
-          }
         </span>
       }
     </div>
@@ -59,7 +58,7 @@
   <div class="ui-tab-panels">
     @for (tabView of view.tabViews; track tabView.tab.value) {
       @if (!view.lazy || tabView.active) {
-        <section
+        <div
           class="ui-tab-panel"
           role="tabpanel"
           [id]="tabView.panelId"
@@ -69,7 +68,7 @@
           @if (view.contentTemplate) {
             <ng-container *ngTemplateOutlet="view.contentTemplate; context: tabView.context" />
           }
-        </section>
+        </div>
       }
     }
   </div>

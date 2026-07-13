@@ -13,8 +13,8 @@
   ![License](https://img.shields.io/badge/license-MIT-a3e635)
 </div>
 
-> [!IMPORTANT]
-> VertexNG is currently a private pre-release workspace. The package names document the intended public API but are not yet published to npm.
+> [!NOTE]
+> VertexNG is available on npm as `@vertexng/design-system` and `@vertexng/design-system-types`. The repository remains private while the first public API line is hardened.
 
 ## Why VertexNG
 
@@ -42,6 +42,18 @@ VertexNG provides a consistent Angular component layer for teams building dense,
 | Overlays | Dialog, confirmation, drawer, menu, popover, tooltip |
 
 ## Quick Start
+
+### Install
+
+```bash
+npm install @vertexng/design-system @vertexng/design-system-types
+```
+
+Load the shared semantic tokens once in the application stylesheet:
+
+```css
+@import '@vertexng/design-system/styles';
+```
 
 ### Requirements
 
@@ -135,8 +147,10 @@ npm run build          # Production workbench build
 npm run build:libs     # Package both libraries
 npm run ds:validate    # Enforce design-system architecture rules
 npm run ds:api:check   # Verify generated API documentation is current
-npm test               # Run unit and regression specifications
-npm run test:e2e       # Run browser coverage when Playwright browsers are installed
+npm run test:unit      # Run focused component interaction regressions
+npm run test:a11y      # Run the route and theme accessibility matrix
+npm run test:visual    # Compare priority desktop and mobile baselines
+npm run test:e2e       # Run responsive, accessibility, and visual browser QA
 ```
 
 ## Themes and Icons
@@ -149,6 +163,7 @@ Icons are resolved through the centralized VertexNG registry. The workbench uses
 
 - [Library usage](libs/design-system/README.md)
 - [PrimeNG migration](docs/MIGRATION.md)
+- [Component maturity and QA evidence](docs/COMPONENT_STATUS.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)
 - **Engineering article:** [Building VertexNG: A Signal-First Angular Design System for Enterprise Applications](https://medium.com/@msuthar.work/building-vertexng-a-signal-first-angular-design-system-for-enterprise-applications-936900d58bc0)

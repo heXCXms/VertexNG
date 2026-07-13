@@ -235,6 +235,7 @@ import { UIButtonExampleTemplate } from './button-example-preview';
             [ariaExpanded]="true"
             (onClick)="recordAction('Review request')"
             />
+            <span id="button-demo-review-panel" hidden>Review request details are expanded.</span>
           </div>
         </app-example-preview>
 

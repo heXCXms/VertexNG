@@ -6,12 +6,12 @@
 >
   @if (label()) {
     <div class="ui-slider-header">
-      <div class="ui-label" [id]="labelId()">
+      <label class="ui-label" [id]="labelId()" [attr.for]="isRange() ? null : resolvedInputId()">
         {{ label() }}
         @if (isRequired()) {
           <span class="ui-slider-required" aria-hidden="true">*</span>
         }
-      </div>
+      </label>
       @if (showValue()) {
         <span class="ui-slider-value">{{ displayValue() }}</span>
       }

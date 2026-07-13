@@ -45,7 +45,6 @@ interface UiTabView {
   ariaLabel: string;
   canClose: boolean;
   closeIconClass: string;
-  closeLabel: string;
   context: UiTabTemplateContext;
   iconClass: string;
   index: number;
@@ -118,7 +117,6 @@ export class UiTabsComponent {
         ariaLabel: this.createTabAriaLabel(tab),
         canClose: this.canCloseTab(tab),
         closeIconClass,
-        closeLabel: `Close ${tab.label}`,
         context: {
           $implicit: tab,
           index,
@@ -221,7 +219,8 @@ export class UiTabsComponent {
 
   private createTabAriaLabel(tab: UiTabItem): string {
     const badge = tab.badge != null ? String(tab.badge).trim() : '';
-    return badge ? `${tab.label}, ${badge}` : tab.label;
+    const label = badge ? `${tab.label}, ${badge}` : tab.label;
+    return this.canCloseTab(tab) ? `${label}, closable. Press Delete to close.` : label;
   }
 
   canCloseTab(tab: UiTabItem): boolean {

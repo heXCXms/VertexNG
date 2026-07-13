@@ -210,7 +210,7 @@ import { UIFeedbackExampleTemplate } from './feedback-example-preview';
         <div class="example-grid">
           <app-example-preview title="Skeleton" description="Placeholder layouts for pages, forms, lists, tables, and compact profile rows." [htmlCode]="examples.feedback4.html" [tsCode]="examples.feedback4.ts">
           <div preview>
-            <div class="workspace-skeleton" aria-label="Loading workspace summary">
+            <div class="workspace-skeleton" role="status" aria-label="Loading workspace summary">
               <div class="workspace-skeleton__identity">
                 <ui-skeleton size="3.5rem" shape="rounded" />
                 <div class="workspace-skeleton__copy">
@@ -245,7 +245,7 @@ import { UIFeedbackExampleTemplate } from './feedback-example-preview';
 
           <app-example-preview title="Skeleton" description="Placeholder layouts for pages, forms, lists, tables, and compact profile rows." [htmlCode]="examples.feedback5.html" [tsCode]="examples.feedback5.ts">
           <div preview>
-            <div class="workspace-bar-skeleton" aria-label="Loading workspace toolbar">
+            <div class="workspace-bar-skeleton" role="status" aria-label="Loading workspace toolbar">
               <ui-skeleton width="100%" height="3.125rem" shape="rounded" />
             </div>
 
@@ -277,7 +277,7 @@ import { UIFeedbackExampleTemplate } from './feedback-example-preview';
           </app-example-preview>
           <app-example-preview title="Skeleton" description="Placeholder layouts for pages, forms, lists, tables, and compact profile rows." [htmlCode]="examples.feedback7.html" [tsCode]="examples.feedback7.ts">
           <div preview>
-            <div class="skeleton-list" aria-label="Loading activity list">
+            <div class="skeleton-list" role="status" aria-label="Loading activity list">
               @for (item of listSkeletons; track item) {
                 <div class="skeleton-list__item">
                   <ui-skeleton size="2.5rem" shape="circle" />
@@ -316,7 +316,7 @@ import { UIFeedbackExampleTemplate } from './feedback-example-preview';
           </app-example-preview>
           <app-example-preview title="Skeleton" description="Placeholder layouts for pages, forms, lists, tables, and compact profile rows." [htmlCode]="examples.feedback9.html" [tsCode]="examples.feedback9.ts">
           <div preview>
-            <div class="skeleton-table" aria-label="Loading table rows">
+            <div class="skeleton-table" role="status" aria-label="Loading table rows">
               @for (row of tableSkeletonRows; track row) {
                 <div class="skeleton-table__row">
                   @for (col of tableSkeletonCols; track col) {
@@ -330,7 +330,7 @@ import { UIFeedbackExampleTemplate } from './feedback-example-preview';
         </app-example-preview>
           <app-example-preview title="Skeleton" description="Placeholder layouts for pages, forms, lists, tables, and compact profile rows." [htmlCode]="examples.feedback10.html" [tsCode]="examples.feedback10.ts">
           <div preview>
-            <div class="skeleton-form" aria-label="Loading form fields">
+            <div class="skeleton-form" role="status" aria-label="Loading form fields">
               @for (item of formSkeletons; track item) {
                 <div class="skeleton-form__field">
                   <ui-skeleton width="36%" height="0.75rem" animation="pulse" />

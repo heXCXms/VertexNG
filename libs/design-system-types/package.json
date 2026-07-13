@@ -2,7 +2,20 @@
   "name": "@vertexng/design-system-types",
   "version": "0.1.0",
   "description": "Shared types and mappers for the Angular Signal Forms design system.",
+  "keywords": ["angular", "design-system", "signal-forms", "types", "mappers"],
+  "homepage": "https://github.com/heXCXms/VertexNG#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/heXCXms/VertexNG.git",
+    "directory": "libs/design-system-types"
+  },
+  "bugs": {
+    "url": "https://github.com/heXCXms/VertexNG/issues"
+  },
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "sideEffects": false,
   "peerDependencies": {
     "@angular/core": "^22.0.0"

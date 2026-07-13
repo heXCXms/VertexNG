@@ -6,6 +6,8 @@ const designSystemRoot = join(root, 'libs', 'design-system', 'src', 'lib');
 const typesRoot = join(root, 'libs', 'design-system-types', 'src', 'lib');
 const materialComponentsRoot = join(designSystemRoot, 'material', 'components');
 const customComponentsRoot = join(designSystemRoot, 'custom', 'components');
+const publicComponentIndex = join(materialComponentsRoot, 'index.ts');
+const componentStatusFile = join(typesRoot, 'models', 'component-status.ts');
 
 const errors = [];
 
@@ -110,6 +112,66 @@ for (const category of categories) {
 }
 
 assertDir(customComponentsRoot);
+
+function extractStatusSelectors(source, arrayName) {
+  const block = source.match(new RegExp(`const ${arrayName} = \\[([\\s\\S]*?)\\] as const;`));
+
+  if (!block) {
+    fail(`Missing ${arrayName} component status list`);
+    return [];
+  }
+
+  return [...block[1].matchAll(/'(ui-[^']+)'/g)].map(match => match[1]);
+}
+
+if (existsSync(publicComponentIndex) && existsSync(componentStatusFile)) {
+  const componentIndexSource = read(publicComponentIndex);
+  const publicSelectors = [];
+
+  for (const componentExport of componentIndexSource.matchAll(/export \* from '([^']+\.component)'/g)) {
+    const componentFile = join(materialComponentsRoot, `${componentExport[1]}.ts`);
+
+    if (!existsSync(componentFile)) {
+      fail(`Public component export does not exist: ${relative(root, componentFile)}`);
+      continue;
+    }
+
+    for (const selectorDeclaration of read(componentFile).matchAll(/selector:\s*'([^']+)'/g)) {
+      publicSelectors.push(...selectorDeclaration[1]
+        .split(',')
+        .map(selector => selector.trim())
+        .filter(selector => selector.startsWith('ui-')));
+    }
+  }
+
+  const statusSource = read(componentStatusFile);
+  const statusSelectors = [
+    ...extractStatusSelectors(statusSource, 'stable'),
+    ...extractStatusSelectors(statusSource, 'preview')
+  ];
+  const duplicatedStatuses = statusSelectors.filter((selector, index) => statusSelectors.indexOf(selector) !== index);
+  const missingStatuses = publicSelectors.filter(selector => !statusSelectors.includes(selector));
+  const staleStatuses = statusSelectors.filter(selector => !publicSelectors.includes(selector));
+
+  if (duplicatedStatuses.length > 0) {
+    fail(`Duplicate component statuses: ${[...new Set(duplicatedStatuses)].join(', ')}`);
+  }
+
+  if (missingStatuses.length > 0) {
+    fail(`Public components missing status metadata: ${missingStatuses.join(', ')}`);
+  }
+
+  if (staleStatuses.length > 0) {
+    fail(`Status metadata without a public component: ${staleStatuses.join(', ')}`);
+  }
+
+  const excludedSelectors = ['ui-command-menu', 'ui-context-menu', 'ui-timeline', 'ui-bottom-sheet'];
+  const implementedExclusions = excludedSelectors.filter(selector => publicSelectors.includes(selector));
+
+  if (implementedExclusions.length > 0) {
+    fail(`Out-of-scope components must not be exported: ${implementedExclusions.join(', ')}`);
+  }
+}
 
 if (errors.length > 0) {
   console.error(errors.map((error) => `- ${error}`).join('\n'));

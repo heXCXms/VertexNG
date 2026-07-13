@@ -34,6 +34,7 @@ const ROUTE_COMPONENTS: Readonly<Record<string, readonly string[]>> = {
   textarea: ['ui-textarea'],
   editor: ['ui-editor'],
   'file-upload': ['ui-file-upload'],
+  filter: ['ui-filter'],
   icon: ['ui-icon'],
   image: ['ui-image'],
   gallery: ['ui-gallery'],

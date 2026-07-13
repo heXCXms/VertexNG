@@ -40,7 +40,7 @@ interface ButtonView {
 
 const BADGE_STYLES: Record<ButtonTone, ButtonStyle> = {
   primary: { background: 'var(--ds-primary)', color: 'var(--ds-primary-contrast)' },
-  success: { background: 'color-mix(in srgb, var(--ds-success) 68%, black)', color: 'var(--ds-success-action-foreground)' },
+  success: { background: 'color-mix(in srgb, var(--ds-success) 55%, black)', color: 'var(--ds-success-action-foreground)' },
   info: { background: 'var(--ds-info)', color: 'var(--ds-primary-contrast)' },
   warn: { background: 'var(--ds-warning)', color: 'var(--ds-warning-action-foreground)' },
   danger: { background: 'var(--ds-danger)', color: 'var(--ds-primary-contrast)' },

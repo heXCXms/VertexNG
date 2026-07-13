@@ -130,7 +130,7 @@
 }
 
 .variant-primary { --button-color: var(--ds-primary); --ui-button-foreground: var(--ds-primary-contrast); border-color: var(--ds-primary); background: var(--ds-primary); }
-.variant-success { --button-color: color-mix(in srgb, var(--ds-success) 68%, black); --ui-button-foreground: var(--ds-success-action-foreground); border-color: var(--button-color); background: var(--button-color); }
+.variant-success { --button-color: color-mix(in srgb, var(--ds-success) 55%, black); --ui-button-foreground: var(--ds-success-action-foreground); border-color: var(--button-color); background: var(--button-color); }
 .variant-info { --button-color: var(--ds-info); --ui-button-foreground: var(--ds-primary-contrast); border-color: var(--ds-info); background: var(--ds-info); }
 .variant-warn { --button-color: var(--ds-warning); --ui-button-foreground: var(--ds-warning-action-foreground); border-color: var(--ds-warning); background: var(--ds-warning); }
 .variant-danger { --button-color: var(--ds-danger); --ui-button-foreground: var(--ds-primary-contrast); border-color: var(--ds-danger); background: var(--ds-danger); }

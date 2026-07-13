@@ -1,41 +1,117 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-test('all documented routes render without horizontal page overflow', async ({ page }) => {
+const priorityAccessibilityRoutes = [
+  '/design-system/overview',
+  '/design-system/components/actions/button',
+  '/design-system/components/forms/input',
+  '/design-system/components/forms/select',
+  '/design-system/components/forms/date-range',
+  '/design-system/components/forms/file-upload',
+  '/design-system/components/forms/filter',
+  '/design-system/components/data-display/table',
+  '/design-system/components/forms/segmented-control',
+  '/design-system/components/feedback/inline-banner',
+  '/design-system/components/navigation/paginator',
+  '/design-system/components/data-display/tree',
+  '/design-system/components/overlays/dialog',
+  '/design-system/components/overlays/confirm',
+  '/design-system/components/overlays/tooltip'
+] as const;
+
+const visualRoutes = [
+  ['overview', '/design-system/overview'],
+  ['button', '/design-system/components/actions/button'],
+  ['input', '/design-system/components/forms/input'],
+  ['select', '/design-system/components/forms/select'],
+  ['date-range', '/design-system/components/forms/date-range'],
+  ['file-upload', '/design-system/components/forms/file-upload'],
+  ['filter', '/design-system/components/forms/filter'],
+  ['table', '/design-system/components/data-display/table'],
+  ['segmented-control', '/design-system/components/forms/segmented-control'],
+  ['paginator', '/design-system/components/navigation/paginator'],
+  ['dialog', '/design-system/components/overlays/dialog']
+] as const;
+
+async function documentedRoutes(page: Page): Promise<string[]> {
   await page.goto('/design-system/overview');
-  const routes = await page.locator('a[href^="/design-system/"]').evaluateAll(anchors =>
-    [...new Set(anchors.map(anchor => (anchor as HTMLAnchorElement).getAttribute('href')).filter((href): href is string => Boolean(href)))]
+  await waitForWorkbench(page);
+  return page.locator('a[href^="/design-system/"]').evaluateAll(anchors =>
+    [...new Set(anchors
+      .map(anchor => new URL((anchor as HTMLAnchorElement).href).pathname)
+      .filter((href): href is string => Boolean(href)))]
   );
-  expect(routes.length).toBeGreaterThan(30);
+}
+
+async function waitForWorkbench(page: Page): Promise<void> {
+  await expect(page.locator('.app-brand-name')).toContainText('VertexNG');
+  await expect.poll(() => page.locator('.docs-nav a').count()).toBeGreaterThan(50);
+  await expect(page.locator('.docs-content h1')).toBeVisible();
+}
+
+test('all documented routes satisfy the responsive documentation contract', async ({ page }) => {
+  test.setTimeout(300_000);
+  const routes = await documentedRoutes(page);
+  expect(routes.length).toBeGreaterThan(50);
 
   for (const route of routes) {
     await page.goto(route);
-    await expect(page.locator('.docs-content h1')).toBeVisible();
+    await waitForWorkbench(page);
+    if (route !== '/design-system/overview') {
+      await expect(page.locator('app-api-docs'), `${route} is missing API documentation`).toBeVisible();
+    }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `${route} has horizontal page overflow`).toBeLessThanOrEqual(1);
   }
 });
 
-test('@a11y representative routes pass axe in every theme', async ({ page }) => {
-  const routes = [
-    '/design-system/overview',
-    '/design-system/components/forms/input',
-    '/design-system/components/forms/file-upload',
-    '/design-system/components/data-display/table',
-    '/design-system/components/overlays/dialog'
-  ];
-  for (const theme of ['Light', 'Graphite', 'Midnight']) {
+test('@a11y all routes pass axe in Midnight and priority routes pass every theme', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Desktop axe coverage avoids duplicating the same DOM audit.');
+  const allRoutes = await documentedRoutes(page);
+  const themeRoutes = [
+    ['Midnight', allRoutes],
+    ['Light', priorityAccessibilityRoutes],
+    ['Graphite', priorityAccessibilityRoutes]
+  ] as const;
+  const failures: Array<{
+    route: string;
+    theme: string;
+    violations: Array<{ id: string; impact: string | null; targets: string[] }>;
+  }> = [];
+
+  for (const [theme, routes] of themeRoutes) {
     for (const route of routes) {
       await page.goto(route);
+      await waitForWorkbench(page);
       await page.getByRole('button', { name: `${theme} theme` }).click();
       const results = await new AxeBuilder({ page }).exclude('.docs-code-example').analyze();
-      expect(results.violations, `${theme}: ${route}`).toEqual([]);
+      if (results.violations.length > 0) {
+        failures.push({
+          route,
+          theme,
+          violations: results.violations.map(violation => ({
+            id: violation.id,
+            impact: violation.impact,
+            targets: violation.nodes.map(node => node.target.map(String).join(' > '))
+          }))
+        });
+      }
     }
   }
+
+  expect(failures).toEqual([]);
 });
 
-test('component shell remains stable at desktop and mobile sizes', async ({ page }, testInfo) => {
-  await page.goto('/design-system/components/forms/input');
-  await expect(page.locator('.docs-content')).toBeVisible();
-  await expect(page).toHaveScreenshot(`input-${testInfo.project.name}.png`, { fullPage: true, animations: 'disabled' });
+test('@visual priority component routes remain stable', async ({ page }, testInfo) => {
+  test.setTimeout(300_000);
+
+  for (const [name, route] of visualRoutes) {
+    await page.goto(route);
+    await waitForWorkbench(page);
+    await expect(page).toHaveScreenshot(`${name}-${testInfo.project.name}.png`, {
+      animations: 'disabled',
+      caret: 'hide',
+      fullPage: false
+    });
+  }
 });

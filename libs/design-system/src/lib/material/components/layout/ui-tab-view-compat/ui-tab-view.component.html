@@ -30,7 +30,7 @@
   </div>
 
   @for (panelView of view.panelViews; track panelView.panelId) {
-    <section
+    <div
       class="compat-tab-panel"
       role="tabpanel"
       [id]="panelView.panelId"
@@ -40,6 +40,6 @@
       @if (panelView.active) {
         <ng-container *ngTemplateOutlet="panelView.template" />
       }
-    </section>
+    </div>
   }
 </div>
