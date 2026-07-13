@@ -11,8 +11,15 @@
   @include form.premium-form-field;
 }
 
+.ui-autocomplete-suffix-spacer {
+  width: 0.25rem;
+}
+
 .ui-autocomplete-chips {
+  display: flex;
+  align-items: center;
   gap: 0.375rem;
+  min-width: 0;
   --mdc-chip-container-shape-radius: 999px;
   --mdc-chip-elevated-container-color: var(--ds-surface-muted);
   --mdc-chip-label-text-color: var(--ds-text);
@@ -24,4 +31,102 @@
   color: var(--ds-text-muted);
   font-size: 1rem;
   line-height: 1;
+}
+
+.ui-autocomplete-chips .mat-mdc-standard-chip {
+  min-height: 2rem;
+  margin: 0;
+  border: 1px solid color-mix(in srgb, var(--ds-border) 72%, transparent);
+}
+
+.ui-autocomplete-chips .ui-autocomplete-chip-summary {
+  --mdc-chip-elevated-container-color: transparent;
+  border-style: dashed;
+  color: var(--ds-text-muted);
+}
+
+.ui-autocomplete-action-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ds-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ui-autocomplete-option {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  gap: 0.5rem;
+}
+
+.ui-autocomplete-option__icon {
+  flex: 0 0 auto;
+  color: var(--ds-text-muted);
+  font-size: 0.875rem;
+}
+
+.ui-autocomplete-option__content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.ui-autocomplete-option__label,
+.ui-autocomplete-option__description {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-autocomplete-option__description {
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.1;
+}
+
+.ui-autocomplete-virtual-viewport {
+  width: 100%;
+  min-width: 0;
+  max-height: 16rem;
+  overflow-x: hidden !important;
+}
+
+.ui-autocomplete-virtual-viewport .cdk-virtual-scroll-content-wrapper {
+  width: 100%;
+  max-width: 100%;
+}
+
+.ui-autocomplete-virtual-viewport .mat-mdc-option {
+  min-height: 38px;
+}
+
+.ui-autocomplete-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ds-text-muted);
+}
+
+.ui-autocomplete-spinner {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid color-mix(in srgb, var(--ds-text-muted) 25%, transparent);
+  border-top-color: var(--ds-primary);
+  border-radius: 999px;
+  animation: ui-autocomplete-spin 0.8s linear infinite;
+}
+
+@keyframes ui-autocomplete-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }

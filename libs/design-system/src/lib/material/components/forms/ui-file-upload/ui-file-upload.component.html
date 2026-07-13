@@ -1,0 +1,189 @@
+<div [class]="wrapperClasses()">
+  <input
+    #fileInput
+    class="uf-i"
+    type="file"
+    [id]="resolvedInputId()"
+    [accept]="resolvedAccept()"
+    [multiple]="multiple()"
+    [disabled]="isLocked()"
+    tabindex="-1"
+    aria-hidden="true"
+    (change)="handleFileInput($event)"
+  />
+
+  @if (!profileMode()) {
+    <div class="uf-h">
+      <div class="uf-h-meta">
+        @if (label()) {
+          <span class="uf-l">{{ label() }}</span>
+        }
+        <span class="uf-m">{{ acceptLabel() }} &middot; {{ maxFileSizeLabel() }} maximum</span>
+      </div>
+    </div>
+  }
+
+  <div
+    class="uf-dz"
+    [class.has-files]="hasFiles()"
+    [class.is-profile]="profileMode()"
+    (drop)="handleDrop($event)"
+    (dragover)="handleDragOver($event)"
+  >
+    @if (!hasFiles() || !profileMode()) {
+      <button
+        type="button"
+        class="uf-da"
+        [class.is-profile]="profileMode()"
+        [disabled]="!canAddFiles()"
+        [attr.aria-label]="resolvedBrowseLabel()"
+        [attr.aria-describedby]="dropzoneDescribedBy()"
+        (click)="openFileDialog()"
+        (keydown)="handleDropzoneKeydown($event)"
+      >
+        @if (!profileMode()) {
+          <ui-icon name="upload" size="small" styleClass="uf-di" />
+        }
+        <span class="uf-dc">
+        @if (profileMode()) {
+            <strong><span>Browse picture</span></strong>
+          } @else if (hasFiles()) {
+            <strong>Add more files</strong>
+            <span>Drop here or choose from your device</span>
+          } @else {
+            <strong>Drop files here</strong>
+          }
+          @if (!hasFiles() && !profileMode()) {
+            <span class="uf-choose">Choose files</span>
+          }
+          @if (description() && !profileMode()) {
+            <span [id]="dropzoneDescriptionId()">{{ description() }}</span>
+          }
+        </span>
+      </button>
+    }
+    @if (showCapture()) {
+      <button type="button" class="uf-capture" [disabled]="!canAddFiles()" [attr.aria-label]="captureLabel()" (click)="openCaptureDialog()">
+        <ui-icon name="camera" size="small" />
+        <span>{{ captureLabel() }}</span>
+      </button>
+    }
+
+    @if (hasFiles()) {
+      <div [class]="listClass()" [class.is-profile]="profileMode()">
+        @for (fileView of previewFileViews(); track fileView.file.id) {
+          <ui-file-upload-item
+            [fileView]="fileView"
+            [selected]="selectedImageId() === fileView.file.id"
+            [profileMode]="profileMode()"
+            [locked]="isLocked()"
+            [editableImages]="editableImages()"
+            [showUploadButton]="showUploadButton()"
+            (preview)="previewFile($event)"
+            (edit)="openImageEditor($event.fileId, $event.event)"
+            (upload)="startUpload([$event])"
+            (undo)="undoUpload($event)"
+            (remove)="removeFile($event)"
+            (retry)="retryUpload($event)"
+          />
+          @if (profileMode()) {
+            <div class="uf-profile-actions">
+              @if (fileView.previewable) {
+                <button type="button" class="uf-profile-action uf-profile-action--preview" [attr.aria-label]="'Preview ' + fileView.file.name" [title]="'Preview ' + fileView.file.name" [disabled]="isLocked()" (click)="previewFile(fileView.file)">
+                  <ui-icon name="eye" size="small" />
+                  <span>Preview</span>
+                </button>
+              }
+              @if (fileView.file.image && editableImages()) {
+                <button type="button" class="uf-profile-action uf-profile-action--edit" [attr.aria-label]="'Edit ' + fileView.file.name" [title]="'Edit ' + fileView.file.name" [disabled]="isLocked()" (click)="openImageEditor(fileView.file.id, $event)">
+                  <ui-icon name="pencil" size="small" />
+                  <span>Edit</span>
+                </button>
+              }
+              <button type="button" class="uf-profile-action uf-profile-action--danger uf-profile-action--clear" title="Clear profile picture" aria-label="Clear profile picture" [disabled]="isLocked()" (click)="removeFile(fileView.file.id)">
+                <ui-icon name="times" size="small" />
+                <span>Clear</span>
+              </button>
+            </div>
+          }
+        }
+        @if (remainingPreviewCount() > 0) {
+          <div class="uf-more">
+            +{{ remainingPreviewCount() }} more
+          </div>
+        }
+      </div>
+
+    }
+  </div>
+
+  @if (hint() && !profileMode()) {
+    <p class="uf-hint" [id]="hintId()">{{ hint() }}</p>
+  }
+
+  @if (showErrors()) {
+    <p class="uf-err" [id]="errorId()">{{ errorMessage() }}</p>
+  }
+
+  @if (hasFiles() && !profileMode()) {
+    <div class="uf-sum">
+      <span>{{ selectedFiles().length }} selected</span>
+      <span>{{ uploadingCount() }} uploading</span>
+      <span>{{ completedCount() }} completed</span>
+    </div>
+  } @else {
+    @if (!profileMode()) {
+      <p class="uf-empty">{{ emptyMessage() }}</p>
+    }
+  }
+
+  <ng-template #fileOverlay>
+  @if (showPreviewDialog()) {
+    @let preview = selectedPreview();
+    @if (preview) {
+      <ui-file-upload-preview-dialog
+        [imageName]="preview.name"
+        [image]="preview.image"
+        [imageUrl]="preview.objectUrl"
+        [trustedUrl]="trustedPreviewUrl()"
+        (close)="closePreview()"
+      />
+    }
+  }
+
+  @if (showImageEditor()) {
+    @let image = selectedImage();
+    @if (image) {
+      <ui-file-upload-image-editor
+        [sourceKey]="image.id"
+        [imageName]="image.name"
+        [imageUrl]="image.objectUrl"
+        [titleId]="editorTitleId()"
+        [rotation]="image.rotation"
+        [flipX]="image.flipX"
+        [flipY]="image.flipY"
+        [cropMode]="editorInitialCropMode()"
+        [cropBox]="editorInitialCropBox()"
+        [brightness]="image.brightness ?? 100"
+        [contrast]="image.contrast ?? 100"
+        [saturation]="image.saturation ?? 100"
+        [filter]="image.filter ?? 'none'"
+        [disabled]="isDisabled()"
+        [readonly]="isReadonly()"
+        (cancel)="closeImageEditor()"
+        (applyEdit)="applySelectedEdit($event)"
+      />
+    }
+  }
+  @if (captureOpen()) {
+    <ui-file-upload-capture-dialog
+      [facingMode]="captureFacingMode()"
+      [fileName]="captureFileName()"
+      [disabled]="isLocked()"
+      (cancel)="closeCaptureDialog()"
+      (save)="saveCapturedFile($event)"
+      (edit)="saveCapturedFile($event, true)"
+    />
+  }
+  </ng-template>
+</div>

@@ -1,20 +1,35 @@
-<div class="ui-autocomplete-wrapper">
-  @if (multiple() && selectedOptions().length) {
+<div [class]="styleClass()">
+  @if (multiple() && visibleSelectedViewOptions().length) {
     <mat-chip-set class="ui-autocomplete-chips">
-      @for (option of selectedOptions(); track option.id) {
-        <mat-chip [disabled]="isDisabled()" (removed)="onItemUnselect(option)">
-          {{ option.value }}
-          <button matChipRemove type="button" aria-label="Remove selected option">×</button>
+      @for (option of visibleSelectedViewOptions(); track option.trackId) {
+        <mat-chip [disabled]="isDisabled()" (removed)="onItemUnselect(option.option)">
+          @if (option.icon) {
+            <ui-icon [name]="option.icon" size="small" styleClass="ui-autocomplete-option__icon" />
+          }
+          {{ option.label }}
+          <button matChipRemove type="button" [attr.aria-label]="option.removeLabel" [disabled]="isReadonly() || isDisabled()">
+            <ui-icon name="times" size="small" styleClass="ui-autocomplete-action-icon" />
+          </button>
+        </mat-chip>
+      }
+      @if (hiddenSelectedCount()) {
+        <mat-chip class="ui-autocomplete-chip-summary" disabled>
+          {{ hiddenSelectedLabel() }}
         </mat-chip>
       }
     </mat-chip-set>
   }
 
-  <mat-form-field class="ui-autocomplete-field" appearance="outline" [floatLabel]="floatLabel() ? 'always' : 'auto'">
+  <mat-form-field class="ui-autocomplete-field" appearance="outline" [floatLabel]="floatLabelMode()">
     @if (label()) {
       <mat-label>{{ label() }}</mat-label>
     }
+    @if (hasSuffixAction()) {
+      <span matTextSuffix class="ui-autocomplete-suffix-spacer" aria-hidden="true"></span>
+    }
     <input
+      #autocompleteInput
+      #autocompleteTrigger="matAutocompleteTrigger"
       matInput
       [id]="inputId()"
       [value]="queryValue()"
@@ -22,29 +37,125 @@
       [readonly]="isReadonly()"
       [required]="isRequired()"
       [placeholder]="placeholder()"
+      [attr.aria-invalid]="showErrors()"
+      [attr.aria-describedby]="describedBy()"
       [matAutocomplete]="auto"
+      [matAutocompleteDisabled]="isReadonly() || isDisabled()"
       (input)="handleInput($event)"
-      (blur)="handleBlur()"
+      (blur)="handleBlur(autocompleteTrigger)"
       (focus)="handleFocus()"
     />
-    @if (showClear() && field().value()) {
-      <button matSuffix mat-icon-button type="button" aria-label="Clear selection" (click)="onClearEvent()">×</button>
+    @if (showClearAction()) {
+      <button
+        matSuffix
+        mat-icon-button
+        type="button"
+        aria-label="Clear selection"
+        [disabled]="isDisabled()"
+        (mousedown)="$event.preventDefault(); $event.stopPropagation()"
+        (click)="onClearEvent($event)"
+      >
+        <ui-icon name="times" size="small" styleClass="ui-autocomplete-action-icon" />
+      </button>
+    }
+    @if (showDropdownAction()) {
+      <button
+        matSuffix
+        mat-icon-button
+        type="button"
+        aria-label="Show suggestions"
+        [disabled]="isDisabled()"
+        (mousedown)="$event.preventDefault(); $event.stopPropagation()"
+        (click)="openPanel(autocompleteInput, autocompleteTrigger)"
+      >
+        <ui-icon name="chevron-down" size="small" styleClass="ui-autocomplete-action-icon" />
+      </button>
     }
     <mat-autocomplete #auto="matAutocomplete" [class]="panelClass()" [displayWith]="displayOption" (optionSelected)="onItemSelected($event)">
-      @for (option of filteredOptions(); track option.id) {
-        <mat-option [value]="option" [disabled]="option.disable">
-          {{ option.value }}
+      @if (loading()) {
+        <mat-option disabled>
+          <span class="ui-autocomplete-status">
+            <ui-icon name="spinner" size="small" styleClass="ui-autocomplete-spinner" />
+            {{ loadingMessage() }}
+          </span>
         </mat-option>
-      }
-      @if (!filteredOptions().length && showEmptyMessage()) {
-        <mat-option disabled>{{ emptyMessage() }}</mat-option>
+      } @else if (!isQueryReady()) {
+        <mat-option disabled>{{ minQueryHelp() }}</mat-option>
+      } @else {
+        @if (hasGroupedOptions()) {
+          @for (group of optionGroups(); track group.trackId) {
+            <mat-optgroup [label]="group.label">
+              @for (option of group.options; track option.trackId) {
+                <mat-option [value]="option.option" [disabled]="option.disabled" (mousedown)="$event.preventDefault()" [attr.title]="option.description ? option.label + ' - ' + option.description : option.label">
+                  <span class="ui-autocomplete-option">
+                    @if (option.icon) {
+                      <ui-icon [name]="option.icon" size="small" styleClass="ui-autocomplete-option__icon" />
+                    }
+                    <span class="ui-autocomplete-option__content">
+                      <span class="ui-autocomplete-option__label">{{ option.label }}</span>
+                      @if (option.description) {
+                        <span class="ui-autocomplete-option__description" aria-hidden="true">{{ option.description }}</span>
+                      }
+                    </span>
+                  </span>
+                </mat-option>
+              }
+            </mat-optgroup>
+          }
+        } @else {
+          @if (useVirtualScroll()) {
+            <cdk-virtual-scroll-viewport
+              class="ui-autocomplete-virtual-viewport"
+              [itemSize]="safeVirtualScrollItemSize()"
+              [style.height.px]="virtualPanelHeight()"
+            >
+              <mat-option
+                *cdkVirtualFor="let option of visibleOptions(); trackBy: trackByViewOption"
+                [value]="option.option"
+                [disabled]="option.disabled"
+                (mousedown)="$event.preventDefault()"
+               [attr.title]="option.description ? option.label + ' - ' + option.description : option.label">
+                <span class="ui-autocomplete-option">
+                  @if (option.icon) {
+                    <ui-icon [name]="option.icon" size="small" styleClass="ui-autocomplete-option__icon" />
+                  }
+                  <span class="ui-autocomplete-option__content">
+                    <span class="ui-autocomplete-option__label">{{ option.label }}</span>
+                    @if (option.description) {
+                      <span class="ui-autocomplete-option__description" aria-hidden="true">{{ option.description }}</span>
+                    }
+                  </span>
+                </span>
+              </mat-option>
+            </cdk-virtual-scroll-viewport>
+          } @else {
+            @for (option of visibleOptions(); track option.trackId) {
+              <mat-option [value]="option.option" [disabled]="option.disabled" (mousedown)="$event.preventDefault()" [attr.title]="option.description ? option.label + ' - ' + option.description : option.label">
+                <span class="ui-autocomplete-option">
+                  @if (option.icon) {
+                    <ui-icon [name]="option.icon" size="small" styleClass="ui-autocomplete-option__icon" />
+                  }
+                  <span class="ui-autocomplete-option__content">
+                    <span class="ui-autocomplete-option__label">{{ option.label }}</span>
+                    @if (option.description) {
+                      <span class="ui-autocomplete-option__description" aria-hidden="true">{{ option.description }}</span>
+                    }
+                  </span>
+                </span>
+              </mat-option>
+            }
+          }
+        }
+        @if (!visibleOptions().length && showEmptyMessage()) {
+          <mat-option disabled>{{ emptyMessage() }}</mat-option>
+        }
       }
     </mat-autocomplete>
     @if (hint()) {
-      <mat-hint>{{ hint() }}</mat-hint>
+      <mat-hint [id]="hintId()">{{ hint() }}</mat-hint>
     }
     @if (showErrors()) {
-      <mat-error>{{ errorMessage() }}</mat-error>
+      <mat-error [id]="errorId()">{{ errorMessage() }}</mat-error>
     }
   </mat-form-field>
 </div>

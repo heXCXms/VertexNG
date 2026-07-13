@@ -12,12 +12,13 @@
   --mdc-outlined-text-field-error-outline-color: var(--ds-danger, #dc2626);
   --mdc-outlined-text-field-error-focus-outline-color: var(--ds-danger, #dc2626);
   --mdc-outlined-text-field-disabled-outline-color: var(--ds-border, #e4e4e7);
-  --mdc-outlined-text-field-disabled-input-text-color: var(--ds-text-soft, #a1a1aa);
-  --mdc-outlined-text-field-disabled-label-text-color: var(--ds-text-soft, #a1a1aa);
+  --mdc-outlined-text-field-disabled-input-text-color: var(--ds-text-disabled, #71717a);
+  --mdc-outlined-text-field-disabled-label-text-color: var(--ds-text-disabled, #71717a);
   --mat-form-field-container-height: var(--ds-control-height, 2.5rem);
   --mat-form-field-container-vertical-padding: 0.5rem;
   --mat-form-field-container-text-size: 0.875rem;
   --mat-select-trigger-text-size: 0.875rem;
+  --mat-select-disabled-trigger-text-color: var(--ds-text-disabled, #71717a);
   --mat-form-field-subscript-text-size: 0.75rem;
 
   .mat-mdc-text-field-wrapper {
@@ -58,7 +59,11 @@
 
   .mdc-text-field--disabled {
     background: var(--ds-surface-muted, #f4f4f5);
-    color: var(--ds-text-soft, #a1a1aa);
+    color: var(--ds-text-disabled, #71717a);
+  }
+
+  .mat-mdc-select-disabled .mat-mdc-select-value {
+    color: var(--ds-text-disabled, #71717a);
   }
 
   &.mat-form-field-disabled .mat-mdc-text-field-wrapper {

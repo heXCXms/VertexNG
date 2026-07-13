@@ -1,6 +1,16 @@
 <ng-template #popoverTemplate>
   <div
+    #popoverPanel
+    [id]="popoverId"
     class="ui-popover"
+    tabindex="-1"
+    [attr.role]="role()"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-describedby]="popoverDescribedBy()"
+    [attr.aria-modal]="popoverAriaModal()"
+    [attr.aria-busy]="loading() ? 'true' : null"
+    [cdkTrapFocus]="shouldTrapFocus()"
+    [cdkTrapFocusAutoCapture]="shouldTrapFocus()"
     [class.has-arrow]="showArrow() && !isMobile()"
     [class.ui-popover--mobile]="isMobile()"
     [class.ui-popover--centered]="isMobile() && mobileDisplayMode() === 'center'"
@@ -12,13 +22,13 @@
     @popoverAnimation
   >
     @if (showArrow() && !isMobile()) {
-      <div class="ui-popover-arrow"></div>
+      <div #popoverArrow class="ui-popover-arrow"></div>
     }
 
-    <div class="ui-popover-content" [@contentAnimation]="contentState()">
+    <div #popoverContent class="ui-popover-content" [id]="contentId" [@contentAnimation]="contentState()">
       @if (loading()) {
-        <div class="ui-popover-loader" [class]="loaderClass()">
-          <mat-spinner diameter="24"></mat-spinner>
+        <div [class]="'ui-popover-loader ' + loaderClasses()" role="status" aria-label="Loading">
+          <mat-spinner diameter="24" aria-hidden="true"></mat-spinner>
         </div>
       } @else {
         <ng-content></ng-content>

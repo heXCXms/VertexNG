@@ -1,68 +1,79 @@
-import { Component, input, signal, computed, ChangeDetectionStrategy } from '@angular/core';
+import { UiIconComponent } from '../ui-icon/ui-icon.component';
+import { NgStyle } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core';
 
-export type AvatarSize = 'normal' | 'large' | 'xlarge';
+export type AvatarSize = 'small' | 'normal' | 'large' | 'xlarge';
 export type AvatarShape = 'square' | 'circle';
+export type AvatarBadgeSeverity = 'primary' | 'success' | 'info' | 'warn' | 'danger';
+export type AvatarStyle = Record<string, string | number | null | undefined>;
+
+const AVATAR_SIZE_MAP: Record<AvatarSize, string> = {
+  small: '1.5rem',
+  normal: '2rem',
+  large: '3rem',
+  xlarge: '4rem'
+};
 
 @Component({
   selector: 'ui-avatar',
   standalone: true,
+  imports: [UiIconComponent, NgStyle],
   templateUrl: './ui-avatar.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './ui-avatar.component.scss'
 })
 export class UiAvatarComponent {
-  // Image source
   image = input<string>('');
   alt = input<string>('Avatar');
+  ariaLabel = input<string>('');
 
-  // Fallback options
   icon = input<string>('');
   label = input<string>('');
-  fallbackIcon = input<string>('pi pi-user');
+  fallbackIcon = input<string>('user');
   fallbackLabel = input<string>('');
 
-  // Appearance
   size = input<AvatarSize>('normal');
   shape = input<AvatarShape>('circle');
   styleClass = input<string>('');
-  style = input<any>({});
+  style = input<AvatarStyle>({});
 
-  // Badge
   badge = input<string>('');
   badgeIcon = input<string>('');
-  badgeSeverity = input<'primary' | 'success' | 'info' | 'warn' | 'danger'>('primary');
+  badgeSeverity = input<AvatarBadgeSeverity>('primary');
+  badgeAriaLabel = input<string>('');
 
-  // Loading state (external)
   loading = input<boolean>(false);
 
-  // Internal state
   imageLoading = signal<boolean>(true);
   imageError = signal<boolean>(false);
 
-  skeletonSize = computed(() => {
-    const sizeMap: Record<AvatarSize, string> = {
-      'normal': '2rem',
-      'large': '3rem',
-      'xlarge': '4rem'
-    };
-    return sizeMap[this.size()];
-  });
+  avatarSizeValue = computed(() => AVATAR_SIZE_MAP[this.size()]);
 
-  imageSizeValue = computed(() => {
-    const sizeMap: Record<AvatarSize, string> = {
-      'normal': '2rem',
-      'large': '3rem',
-      'xlarge': '4rem'
-    };
-    return sizeMap[this.size()];
-  });
+  avatarLabel = computed(() => {
+    const baseLabel = this.ariaLabel() || (this.image() ? this.alt() : '') || this.label() || this.fallbackLabel() || this.alt() || 'Avatar';
+    const badgeLabel = this.badgeAriaLabel();
 
-  badgeClass = computed(() => {
-    return this.badgeSeverity();
+    return badgeLabel ? `${baseLabel}, ${badgeLabel}` : baseLabel;
   });
+  displayLabel = computed(() => (this.label() || this.fallbackLabel()).slice(0, 3).toUpperCase());
+
+  fallbackClasses = computed(() => [
+    `ui-avatar-fallback--${this.size()}`,
+    this.shape() === 'circle' ? 'circle' : '',
+    this.styleClass()
+  ].filter(Boolean).join(' '));
+
+  imageClasses = computed(() => [this.shape() === 'circle' ? 'circle' : ''].filter(Boolean).join(' '));
+  skeletonClasses = computed(() => [this.shape() === 'circle' ? 'circle' : ''].filter(Boolean).join(' '));
+  badgeClass = computed(() => this.badgeSeverity());
+  badgeIconClass = computed(() => this.badgeSeverity());
 
   constructor() {
-    // Reset loading state when image changes
+    effect(() => {
+      const image = this.image();
+      this.imageError.set(false);
+      this.imageLoading.set(!!image);
+    });
   }
 
   onImageLoad(): void {

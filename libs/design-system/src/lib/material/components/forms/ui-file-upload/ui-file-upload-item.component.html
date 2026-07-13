@@ -1,0 +1,51 @@
+@let itemView = fileView();
+@let item = itemView.file;
+
+<article [class]="cardClasses()">
+  @if (item.image) {
+    <div class="uf-preview-surface">
+      <img [src]="item.objectUrl" [alt]="item.name" />
+    </div>
+  } @else {
+    <div class="uf-file-visual">
+      <ui-icon [name]="item.type === 'application/pdf' ? 'file-text' : 'file'" size="large" styleClass="uf-file-icon" />
+    </div>
+  }
+
+  @if (!profileMode()) {
+    <div class="uf-file-copy">
+      <strong>{{ item.name }}</strong>
+      <span>{{ itemView.sizeLabel }} &middot; {{ item.image ? 'Image' : (item.type || 'File') }}</span>
+    </div>
+
+    <div class="uf-file-actions">
+      @if (showUploadButton() && (item.status === 'queued' || item.status === 'error')) {
+        <button type="button" class="uf-icon-action uf-icon-action--primary" [attr.aria-label]="'Upload ' + item.name" [title]="'Upload ' + item.name" [disabled]="locked()" (click)="uploadFile($event)">
+          <ui-icon [name]="item.status === 'error' ? 'refresh' : 'cloud-upload'" size="small" />
+        </button>
+      }
+      @if (isPreviewable()) {
+        <button type="button" class="uf-icon-action" [attr.aria-label]="'Preview ' + item.name" [title]="'Preview ' + item.name" [disabled]="locked()" (click)="previewFile($event)">
+          <ui-icon name="eye" size="small" />
+        </button>
+      }
+      @if (item.image && editableImages()) {
+        <button type="button" class="uf-icon-action" [attr.aria-label]="'Edit ' + item.name" [title]="'Edit ' + item.name" [disabled]="locked()" (click)="editFile($event)">
+          <ui-icon name="pencil" size="small" />
+        </button>
+      }
+      <button type="button" class="uf-icon-action uf-icon-action--danger" [attr.aria-label]="'Remove ' + item.name" [title]="'Remove ' + item.name" [disabled]="locked()" (click)="removeFile($event)">
+        <ui-icon name="trash" size="small" />
+      </button>
+    </div>
+
+    <button type="button" class="uf-state" [disabled]="item.status !== 'completed' || locked()" [attr.aria-label]="stateLabel()" (click)="undoUpload($event)">
+      <span class="uf-state-dot"></span>
+      {{ itemView.statusTitle }}
+    </button>
+  }
+
+  @if (item.status === 'uploading') {
+    <mat-progress-bar mode="determinate" [value]="item.progress" />
+  }
+</article>

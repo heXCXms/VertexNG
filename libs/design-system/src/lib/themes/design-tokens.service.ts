@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { DesignTokenMap } from '@angular-signal-form-design-system/design-system-types';
+import { DesignTokenMap } from '@vertexng/design-system-types';
 
 export const DEFAULT_DESIGN_TOKENS: DesignTokenMap = {
   color: {

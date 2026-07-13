@@ -6,16 +6,65 @@
   width: 100%;
 }
 
-.input-container {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100%;
+.ui-input-number-field {
+  @include form.premium-form-field;
 }
 
-.ui-input-number-field,
-.ui-number-field {
-  @include form.premium-form-field;
+.ui-input-number-field input {
+  min-height: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5rem;
+}
+
+.ui-input-number-action-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ds-text-muted);
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
+.ui-input-number-affix {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  min-width: 1.125rem;
+  min-height: 1.5rem;
+  margin-top: 0.0625rem;
+  color: var(--ds-text-muted);
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.5rem;
+  white-space: nowrap;
+}
+
+.ui-input-number-affix--prefix {
+  padding-right: 0.5rem;
+}
+
+.ui-input-number-affix--suffix {
+  padding-left: 0.5rem;
+}
+
+.ui-input-number-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  margin-left: 0.25rem;
+}
+
+.ui-input-number-stepper.is-vertical,
+.ui-input-number-stepper.is-stacked {
+  flex-direction: column;
+  gap: 0;
+}
+
+.ui-input-number-stepper button {
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
 }
 
 .ui-input-number-wrapper.width-sm {
@@ -45,6 +94,10 @@
 
 .ui-input-number-wrapper.text-right input {
   text-align: right;
+}
+
+.ui-input-number-wrapper.has-affix input {
+  min-width: 0;
 }
 
 .ui-input-number-wrapper.no-border input {

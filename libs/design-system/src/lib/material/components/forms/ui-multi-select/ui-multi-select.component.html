@@ -1,29 +1,106 @@
+@let view = multiSelectView();
+
 <div class="ui-multi-select-wrapper">
-  <mat-form-field class="ui-multi-select-field" [class]="styleClass()" appearance="outline" [floatLabel]="floatLabel() ? 'always' : 'auto'">
-    @if (label()) {
-      <mat-label>{{ label() }}</mat-label>
+  <mat-form-field [class]="'ui-multi-select-field ' + view.styleClass" appearance="outline" [floatLabel]="view.floatLabel">
+    @if (view.label) {
+      <mat-label>{{ view.label }}</mat-label>
     }
     <mat-select
-      [formField]="control()"
+      #selectControl
+      [formField]="view.control"
       multiple
-      [id]="inputId()"
-      [placeholder]="placeholder()"
-      [panelClass]="panelClass()"
+      [id]="view.id"
+      [placeholder]="view.placeholder"
+      [panelClass]="view.panelClass"
+      [uiMaterialSelectErrorState]="view.showErrors"
       (closed)="handleBlur()"
-      (openedChange)="onFocus.emit()"
+      (openedChange)="handleOpenedChange($event)"
       (selectionChange)="onSelectionChange($event)"
     >
-      @for (option of options(); track getOptionValue(option)) {
-        <mat-option [value]="getOptionValue(option)" [disabled]="isOptionDisabled(option)">
-          {{ getOptionLabel(option) }}
+      <mat-select-trigger>
+        @if (view.display === 'chip' && view.selectedOptions.length) {
+          <span class="ui-multi-select-chips">
+            @for (option of view.selectedOptions; track option.trackId) {
+              <span class="ui-multi-select-chip">
+                @if (option.icon) {
+                  <ui-icon [name]="option.icon" size="small" styleClass="ui-multi-select-option__icon" />
+                }
+                {{ option.label }}
+              </span>
+            }
+          </span>
+        } @else {
+          <span class="ui-multi-select-trigger">{{ view.selectedSummary }}</span>
+        }
+      </mat-select-trigger>
+      @if (view.filter) {
+        <div class="ui-multi-select-filter" role="presentation" (click)="$event.stopPropagation()" (keydown)="handleFilterKeydown($event)">
+          <ui-icon name="search" size="small" />
+          <input
+            #filterInput
+            class="ui-multi-select-filter__input"
+            type="text"
+            [value]="view.filterValue"
+            [placeholder]="view.filterPlaceholder"
+            aria-label="Filter options"
+            (input)="handleFilterInput($event)"
+          />
+        </div>
+      }
+      @if (view.showToggleAllHeader) {
+        <div
+          class="ui-multi-select-header"
+          [class.ui-multi-select-header--after-filter]="view.filter"
+          role="presentation"
+          (click)="$event.stopPropagation()"
+          (keydown)="$event.stopPropagation()"
+        >
+          <button mat-button type="button" class="ui-multi-select-toggle" (click)="toggleVisibleSelection($event)">
+            <ui-icon [name]="view.allVisibleSelected ? 'check-square' : 'stop'" size="small" />
+            {{ view.toggleVisibleLabel }}
+          </button>
+          <span class="ui-multi-select-status">{{ view.selectionStatus }}</span>
+        </div>
+      }
+      @for (option of view.options; track option.trackId) {
+        <mat-option [value]="option.value" [disabled]="option.disabled">
+          <span class="ui-multi-select-option">
+            @if (option.icon) {
+              <ui-icon [name]="option.icon" size="small" styleClass="ui-multi-select-option__icon" />
+            }
+            <span class="ui-multi-select-option__content">
+              <span class="ui-multi-select-option__label">{{ option.label }}</span>
+              @if (option.description) {
+                <span class="ui-multi-select-option__description" aria-hidden="true">{{ option.description }}</span>
+              }
+            </span>
+          </span>
         </mat-option>
       }
+      @if (!view.hasVisibleOptions) {
+        <mat-option disabled>{{ view.emptyMessage }}</mat-option>
+      }
     </mat-select>
-    @if (hint()) {
-      <mat-hint>{{ hint() }}</mat-hint>
+    @if (view.showClear && view.hasSelectedValues) {
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        [attr.aria-label]="view.clearButtonAriaLabel"
+        [disabled]="view.isDisabled"
+        (mousedown)="clearSelection($event)"
+        (keydown.enter)="clearSelection($event)"
+        (keydown.space)="clearSelection($event)"
+        (click)="consumeClearClick($event)"
+      >
+        <ui-icon name="times" size="small" />
+      </button>
     }
-    @if (showErrors()) {
-      <mat-error>{{ errorMessage() }}</mat-error>
+    @if (view.hint) {
+      <mat-hint [id]="view.hintId">{{ view.hint }}</mat-hint>
+    }
+    @if (view.showErrors) {
+      <mat-error [id]="view.errorId">{{ view.errorMessage }}</mat-error>
     }
   </mat-form-field>
 </div>

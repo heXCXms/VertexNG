@@ -1,38 +1,132 @@
-@if (popup()) {
-      <button mat-button type="button" [matMenuTriggerFor]="menu" (click)="toggle($event)">
-        @if (triggerIcon()) {
-          <span [class]="triggerIcon()"></span>
-        }
-        {{ triggerLabel() }}
-      </button>
-    }
+@let view = menuView();
 
-    <mat-menu #menu="matMenu" [class]="styleClass()" (closed)="onHideEvent()">
-      @for (item of items(); track $index) {
-        @if (item.separator) {
-          <hr class="ui-menu-separator" />
-        } @else {
-          <button mat-menu-item type="button" [disabled]="item.disabled" (click)="item.command?.()">
-            @if (item.icon) {
-              <span [class]="item.icon"></span>
+@if (view.popup) {
+  <button
+    [id]="view.triggerId"
+    mat-button
+    type="button"
+    [class]="view.triggerClassName"
+    [matMenuTriggerFor]="menu"
+    [disabled]="view.disabled"
+    [attr.aria-label]="view.triggerAriaLabel"
+    aria-haspopup="menu"
+    [attr.aria-expanded]="view.open"
+    (menuOpened)="onShowEvent()"
+    (menuClosed)="onHideEvent()"
+  >
+    @if (view.triggerIconClass) {
+      <ui-icon [name]="view.triggerIconClass" size="small" />
+    }
+    @if (view.triggerLabel) {
+      <span>{{ view.triggerLabel }}</span>
+    }
+  </button>
+}
+
+<mat-menu
+  #menu="matMenu"
+  [class]="'ui-menu-panel ' + view.styleClass"
+  [aria-label]="view.ariaLabel"
+  [aria-describedby]="view.describedBy"
+>
+  @if (view.loading) {
+    <button mat-menu-item type="button" class="ui-menu-state" disabled [id]="view.loadingId" aria-live="polite">
+      <mat-progress-spinner diameter="16" mode="indeterminate" aria-hidden="true" />
+      <span>{{ view.loadingMessage }}</span>
+    </button>
+  } @else if (!view.hasVisibleItems) {
+    <button mat-menu-item type="button" class="ui-menu-state" disabled [id]="view.emptyId">
+      <ui-icon name="inbox" size="small" />
+      <span>{{ view.emptyMessage }}</span>
+    </button>
+  } @else {
+    @for (itemView of view.itemViews; track itemView.key) {
+      @if (itemView.item.separator) {
+        <hr class="ui-menu-separator" role="separator" />
+      } @else {
+        <button
+          mat-menu-item
+          type="button"
+          [class]="itemView.className"
+          [disabled]="itemView.item.disabled"
+          [attr.aria-disabled]="itemView.item.disabled ? 'true' : null"
+          [attr.aria-label]="itemView.ariaLabel"
+          [attr.aria-keyshortcuts]="itemView.ariaKeyShortcuts"
+          (click)="onItemClick(itemView.item)"
+        >
+          @if (itemView.item.icon) {
+            <ui-icon [name]="itemView.item.icon!" size="small" styleClass="ui-menu-icon" />
+          }
+          <span class="ui-menu-content">
+            <span class="ui-menu-label">{{ itemView.item.label }}</span>
+            @if (itemView.item.description) {
+              <span class="ui-menu-description">{{ itemView.item.description }}</span>
             }
-            <span>{{ item.label }}</span>
-            @if (item.badge) {
-              <span class="ui-menu-badge">{{ item.badge }}</span>
+          </span>
+          @if (itemView.item.badge) {
+            <span class="ui-menu-badge" aria-hidden="true">{{ itemView.item.badge }}</span>
+          }
+          @if (itemView.item.shortcut) {
+            <span class="ui-menu-shortcut" aria-hidden="true">{{ itemView.item.shortcut }}</span>
+          }
+        </button>
+      }
+    }
+  }
+</mat-menu>
+
+@if (!view.popup) {
+  <div
+    [id]="view.inlineMenuId"
+    [class]="view.inlineClassName"
+    role="menu"
+    [attr.aria-label]="view.ariaLabel"
+    [attr.aria-busy]="view.loading ? 'true' : null"
+    [attr.aria-describedby]="view.describedBy"
+  >
+    @if (view.loading) {
+      <div class="ui-menu-state" [id]="view.loadingId" role="status" aria-live="polite">
+        <mat-progress-spinner diameter="16" mode="indeterminate" aria-hidden="true" />
+        <span>{{ view.loadingMessage }}</span>
+      </div>
+    } @else if (!view.hasVisibleItems) {
+      <div class="ui-menu-state" [id]="view.emptyId" role="status">
+        <ui-icon name="inbox" size="small" />
+        <span>{{ view.emptyMessage }}</span>
+      </div>
+    } @else {
+      @for (itemView of view.itemViews; track itemView.key) {
+        @if (itemView.item.separator) {
+          <hr class="ui-menu-separator" role="separator" />
+        } @else {
+          <button
+            type="button"
+            role="menuitem"
+            [class]="itemView.className"
+            [disabled]="itemView.item.disabled"
+            [attr.aria-disabled]="itemView.item.disabled ? 'true' : null"
+            [attr.aria-label]="itemView.ariaLabel"
+            [attr.aria-keyshortcuts]="itemView.ariaKeyShortcuts"
+            (click)="onItemClick(itemView.item)"
+          >
+            @if (itemView.item.icon) {
+              <ui-icon [name]="itemView.item.icon!" size="small" styleClass="ui-menu-icon" />
+            }
+            <span class="ui-menu-content">
+              <span class="ui-menu-label">{{ itemView.item.label }}</span>
+              @if (itemView.item.description) {
+                <span class="ui-menu-description">{{ itemView.item.description }}</span>
+              }
+            </span>
+            @if (itemView.item.badge) {
+              <span class="ui-menu-badge" aria-hidden="true">{{ itemView.item.badge }}</span>
+            }
+            @if (itemView.item.shortcut) {
+              <span class="ui-menu-shortcut" aria-hidden="true">{{ itemView.item.shortcut }}</span>
             }
           </button>
         }
       }
-    </mat-menu>
-
-    @if (!popup()) {
-      <div class="ui-menu-inline" [class]="styleClass()">
-        @for (item of items(); track $index) {
-          @if (item.separator) {
-            <hr class="ui-menu-separator" />
-          } @else {
-            <button mat-button type="button" [disabled]="item.disabled" (click)="item.command?.()">{{ item.label }}</button>
-          }
-        }
-      </div>
     }
+  </div>
+}

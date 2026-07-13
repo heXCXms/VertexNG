@@ -1,24 +1,45 @@
-<div class="compat-tab-view" [class.is-scrollable]="scrollable()">
-  <div class="compat-tab-list" role="tablist">
-    @for (panel of panelsArray(); track $index) {
+@let view = tabView();
+
+<div [class]="view.className">
+  <div class="compat-tab-list" role="tablist" [attr.aria-label]="view.ariaLabel">
+    @for (panelView of view.panelViews; track panelView.tabId) {
       <button
+        #tabButton
         type="button"
         class="compat-tab"
         role="tab"
-        [class.active]="activeIndex() === $index"
-        [disabled]="panel.disabled()"
-        (click)="activeIndex.set($index)"
+        [id]="panelView.tabId"
+        [class.compat-tab--active]="panelView.active"
+        [disabled]="panelView.disabled"
+        [attr.aria-label]="panelView.ariaLabel"
+        [attr.aria-selected]="panelView.active"
+        [attr.aria-controls]="panelView.panelId"
+        [attr.tabindex]="panelView.tabIndex"
+        (click)="selectTab(panelView.index)"
+        (keydown)="onTabKeydown($event, panelView.index)"
       >
-        {{ panel.header() }}
+        @if (panelView.iconClass) {
+          <ui-icon [name]="panelView.iconClass" size="small" />
+        }
+        <span class="compat-tab__label">{{ panelView.header }}</span>
+        @if (panelView.badge != null) {
+          <span class="compat-tab__badge" aria-hidden="true">{{ panelView.badge }}</span>
+        }
       </button>
     }
   </div>
 
-  <section class="compat-tab-panel" role="tabpanel">
-    @for (panel of panelsArray(); track $index) {
-      @if (activeIndex() === $index) {
-        <ng-container *ngTemplateOutlet="panel.content" />
+  @for (panelView of view.panelViews; track panelView.panelId) {
+    <section
+      class="compat-tab-panel"
+      role="tabpanel"
+      [id]="panelView.panelId"
+      [attr.aria-labelledby]="panelView.tabId"
+      [hidden]="!panelView.active"
+    >
+      @if (panelView.active) {
+        <ng-container *ngTemplateOutlet="panelView.template" />
       }
-    }
-  </section>
+    </section>
+  }
 </div>

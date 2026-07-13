@@ -1,0 +1,55 @@
+<div class="ui-date-range" [class.is-disabled]="isDisabled()" [class.is-readonly]="isReadonly()">
+  <mat-form-field appearance="outline">
+    @if (label()) {
+      <mat-label>{{ label() }}</mat-label>
+    }
+    <mat-date-range-input
+      [rangePicker]="picker"
+      [min]="minDate()"
+      [max]="maxDate()"
+      [disabled]="isDisabled()"
+      [required]="isRequired()"
+    >
+      <input
+        matStartDate
+        [value]="field().value().begin"
+        [id]="resolvedInputId() + '-start'"
+        [placeholder]="startLabel()"
+        [readOnly]="isReadonly()"
+        (beforeinput)="preventReadonlyInput($event)"
+        (dateChange)="handleStartChange($event)"
+        (blur)="blur()"
+      />
+      <input
+        matEndDate
+        [value]="field().value().end"
+        [id]="resolvedInputId() + '-end'"
+        [placeholder]="endLabel()"
+        [readOnly]="isReadonly()"
+        (beforeinput)="preventReadonlyInput($event)"
+        (dateChange)="handleEndChange($event)"
+        (blur)="blur()"
+      />
+    </mat-date-range-input>
+    <mat-date-range-picker #picker [touchUi]="touchUI()" />
+    @if (showIcon()) {
+      <button
+        mat-icon-button
+        matIconSuffix
+        type="button"
+        class="ui-date-range__trigger"
+        aria-label="Open date range calendar"
+        [disabled]="isDisabled() || isReadonly()"
+        (click)="openPicker($event, picker)"
+      >
+        <ui-icon name="calendar-range" size="small" />
+      </button>
+    }
+    @if (hint()) {
+      <mat-hint>{{ hint() }}</mat-hint>
+    }
+    @if (showErrors()) {
+      <mat-error>{{ errorMessage() }}</mat-error>
+    }
+  </mat-form-field>
+</div>

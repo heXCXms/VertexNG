@@ -6,12 +6,59 @@
   width: 100%;
 }
 
-.ui-textarea-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
 .ui-textarea-field {
   @include form.premium-form-field;
+
+  textarea {
+    background: var(--ds-surface-card);
+    color: var(--ds-text);
+    caret-color: var(--ds-text);
+  }
+}
+
+.ui-textarea-required {
+  color: var(--ds-danger);
+}
+
+.ui-textarea-action-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ds-text-muted);
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
+.ui-textarea-hint {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ui-textarea-count {
+  flex: 0 0 auto;
+  margin-left: 0.75rem;
+  white-space: nowrap;
+}
+
+.ui-textarea-wrapper.resize-none textarea {
+  resize: none;
+}
+
+.ui-textarea-wrapper.resize-vertical textarea {
+  resize: vertical;
+}
+
+.ui-textarea-wrapper.resize-both textarea {
+  resize: both;
+}
+
+.ui-textarea-wrapper.is-disabled textarea,
+.ui-textarea-wrapper.is-readonly textarea {
+  background: var(--ds-surface-muted);
+  color: var(--ds-text-muted);
+}
+
+.ui-textarea-wrapper.is-disabled textarea {
+  cursor: not-allowed;
+  pointer-events: none;
 }

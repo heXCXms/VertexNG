@@ -1,35 +1,116 @@
+.ui-stepper {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.ui-step-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+
+.ui-stepper--vertical .ui-step-list {
+  grid-template-columns: 1fr;
+}
+
+.ui-step {
+  min-width: 0;
+}
+
 .step-header {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      cursor: pointer;
-      padding: 0.5rem;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 3.75rem;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-control-radius);
+  background: var(--ds-surface-card);
+  color: var(--ds-text-muted);
+  cursor: pointer;
+  font: inherit;
+  outline: 0;
+  text-align: left;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease, color 160ms ease;
+}
 
-      .step-number {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 2rem;
-        height: 2rem;
-        border-radius: 50%;
-        background: #3b82f6;
-        color: #1d4ed8;
-        font-weight: 600;
-      }
+.step-header:hover:not(:disabled),
+.step-header:focus-visible,
+.step-header.active {
+  border-color: color-mix(in srgb, var(--ds-primary) 34%, var(--ds-border));
+  color: var(--ds-text);
+}
 
-      .step-label {
-        font-weight: 500;
-      }
-    }
+.step-header:focus-visible {
+  box-shadow: var(--ds-focus-ring);
+}
 
-    .step-content {
-      padding: 1rem 0;
-    }
+.step-header.active {
+  background: var(--ds-primary-soft);
+}
 
-    .step-navigation {
-      display: flex;
-      justify-content: flex-end;
-      gap: 0.5rem;
-      padding-top: 1rem;
-      border-top: 1px solid white;
-    }
+.step-header:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.step-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 2rem;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: var(--ds-surface-muted);
+  color: var(--ds-text-muted);
+  font-weight: 750;
+}
+
+.ui-step--active .step-marker,
+.ui-step--completed .step-marker {
+  background: var(--ds-primary);
+  color: var(--ds-primary-contrast);
+}
+
+.step-text {
+  display: grid;
+  min-width: 0;
+  gap: 0.15rem;
+}
+
+.step-label {
+  overflow: hidden;
+  color: inherit;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.step-description {
+  overflow: hidden;
+  color: var(--ds-text-muted);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.step-content {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-card-radius);
+  background: var(--ds-surface-card);
+}
+
+.step-navigation {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ds-border);
+  flex-wrap: wrap;
+}

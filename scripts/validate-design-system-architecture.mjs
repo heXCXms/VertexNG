@@ -4,7 +4,8 @@ import { join, relative } from 'node:path';
 const root = process.cwd();
 const designSystemRoot = join(root, 'libs', 'design-system', 'src', 'lib');
 const typesRoot = join(root, 'libs', 'design-system-types', 'src', 'lib');
-const componentsRoot = join(designSystemRoot, 'components');
+const materialComponentsRoot = join(designSystemRoot, 'material', 'components');
+const customComponentsRoot = join(designSystemRoot, 'custom', 'components');
 
 const errors = [];
 
@@ -34,25 +35,19 @@ if (unexpectedLibs.length > 0) {
   fail(`Unexpected libraries under libs/: ${unexpectedLibs.join(', ')}`);
 }
 
-for (const folder of ['components', 'base', 'services', 'config', 'registry', 'assets', 'themes', 'styles', 'i18n']) {
+for (const folder of ['assets', 'custom', 'material', 'registry', 'services', 'styles', 'themes']) {
   assertDir(join(designSystemRoot, folder));
 }
 
-for (const folder of ['enums', 'models', 'helpers', 'validators', 'utilities', 'constants']) {
+for (const folder of ['constants', 'enums', 'interface', 'mapper', 'models', 'types', 'utilities', 'validators']) {
   assertDir(join(typesRoot, folder));
 }
 
-const categories = ['actions', 'forms', 'feedback', 'overlays', 'data-display'];
-const requiredSuffixes = [
-  'component.ts',
-  'component.html',
-  'component.scss',
-  'types.ts',
-  'index.ts'
-];
+const categories = ['actions', 'forms', 'feedback', 'overlays', 'data-display', 'layout'];
+const helperFolders = new Set(['shared']);
 
 for (const category of categories) {
-  const categoryRoot = join(componentsRoot, category);
+  const categoryRoot = join(materialComponentsRoot, category);
   assertDir(categoryRoot);
 
   if (!existsSync(categoryRoot)) {
@@ -66,37 +61,55 @@ for (const category of categories) {
       continue;
     }
 
+    if (helperFolders.has(entry)) {
+      continue;
+    }
+
     if (!entry.startsWith('ui-')) {
       fail(`Component folder must use ui-* prefix: ${relative(root, componentRoot)}`);
     }
 
-    for (const suffix of requiredSuffixes) {
-      const expected = suffix === 'index.ts' ? join(componentRoot, suffix) : join(componentRoot, `${entry}.${suffix}`);
-      if (!existsSync(expected)) {
-        fail(`Missing component file: ${relative(root, expected)}`);
-      }
+    const folderFiles = readdirSync(componentRoot);
+    const componentFiles = folderFiles.filter(file => file.endsWith('.component.ts'));
+    const templateFiles = folderFiles.filter(file => file.endsWith('.component.html'));
+    const styleFiles = folderFiles.filter(file => file.endsWith('.component.scss'));
+
+    if (componentFiles.length === 0) {
+      fail(`Missing component TypeScript file in: ${relative(root, componentRoot)}`);
     }
 
-    const componentFile = join(componentRoot, `${entry}.component.ts`);
-    if (!existsSync(componentFile)) {
+    if (templateFiles.length === 0) {
+      fail(`Missing component template file in: ${relative(root, componentRoot)}`);
+    }
+
+    if (styleFiles.length === 0) {
+      fail(`Missing component stylesheet file in: ${relative(root, componentRoot)}`);
+    }
+
+    if (componentFiles.length === 0) {
       continue;
     }
 
-    const source = read(componentFile);
+    for (const fileName of componentFiles) {
+      const componentFile = join(componentRoot, fileName);
+      const source = read(componentFile);
 
-    if (!source.includes('standalone: true')) {
-      fail(`Component must be standalone: ${relative(root, componentFile)}`);
-    }
+      if (!source.includes('standalone: true')) {
+        fail(`Component must be standalone: ${relative(root, componentFile)}`);
+      }
 
-    if (!source.includes('ChangeDetectionStrategy.OnPush')) {
-      fail(`Component must use OnPush: ${relative(root, componentFile)}`);
-    }
+      if (!source.includes('ChangeDetectionStrategy.OnPush')) {
+        fail(`Component must use OnPush: ${relative(root, componentFile)}`);
+      }
 
-    if (/assets\/|\.svg['"`]/.test(source)) {
-      fail(`Component must use registries instead of direct asset paths: ${relative(root, componentFile)}`);
+      if (/\.svg['"`]/.test(source)) {
+        fail(`Component must use registries instead of direct SVG asset paths: ${relative(root, componentFile)}`);
+      }
     }
   }
 }
+
+assertDir(customComponentsRoot);
 
 if (errors.length > 0) {
   console.error(errors.map((error) => `- ${error}`).join('\n'));

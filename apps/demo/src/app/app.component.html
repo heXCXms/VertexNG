@@ -1,37 +1,84 @@
-<div class="app-shell" [class.dark]="isDarkTheme">
+<div class="app-shell">
   <header class="app-header">
     <div class="app-header__brand">
-      <span class="app-logo">ds</span>
-      <strong>Angular Signal Form</strong>
+      <span class="app-logo" aria-hidden="true"><ui-icon name="brand-mark" size="small" /></span>
+      <div class="app-brand-copy">
+        <strong class="app-brand-name">Vertex<span>NG</span></strong>
+        <span class="app-brand-tagline">Angular design system</span>
+      </div>
     </div>
 
-    <div class="app-command" aria-hidden="true">
-      <span>Search components...</span>
+    <button class="app-command" type="button" (click)="openSearch()" aria-label="Search design system components">
+      <span><ui-icon name="search" size="small" /> Search components</span>
       <kbd>Ctrl K</kbd>
-    </div>
-
-    <nav class="app-nav" aria-label="Workbench navigation">
-      @for (item of navItems; track item.route) {
-        <a
-          class="app-nav-link"
-          [routerLink]="item.route"
-          routerLinkActive="is-active"
-          [routerLinkActiveOptions]="{ exact: item.exact }"
-        >
-          {{ item.label }}
-        </a>
-      }
-    </nav>
+    </button>
 
     <div class="app-header__tools" aria-label="User tools">
-      <button class="app-tool-button" type="button" (click)="toggleTheme()" [attr.aria-label]="isDarkTheme ? 'Use light theme' : 'Use dark theme'">
-        {{ isDarkTheme ? 'Light' : 'Dark' }} mode
+      <button class="app-tool-button app-mobile-search" type="button" (click)="openSearch()" aria-label="Search components">
+        <ui-icon name="search" size="small" />
       </button>
+      <div class="app-theme-switcher" role="group" aria-label="Color theme">
+        @for (option of themeOptions; track option.value) {
+          <button
+            class="app-theme-option"
+            type="button"
+            [class.is-active]="theme() === option.value"
+            [attr.aria-pressed]="theme() === option.value"
+            [attr.aria-label]="option.label + ' theme'"
+            [title]="option.label"
+            (click)="setTheme(option.value)"
+          >
+            <ui-icon [name]="option.icon" size="small" />
+            <span>{{ option.label }}</span>
+          </button>
+        }
+      </div>
     </div>
   </header>
 
   <main class="app-main">
     <router-outlet />
   </main>
+
+  @if (searchOpen()) {
+    <div class="app-search" role="dialog" aria-label="Search components" (click)="closeSearch()">
+      <div class="app-search__panel" (click)="$event.stopPropagation()">
+        <div class="app-search__field">
+          <ui-icon name="search" size="small" />
+          <input
+            #searchInput
+            type="search"
+            aria-label="Search components"
+            placeholder="Search components"
+            [value]="searchQuery()"
+            (input)="updateSearchQuery($event)"
+            (keydown.arrowDown)="moveSearchSelection(1); $event.preventDefault()"
+            (keydown.arrowUp)="moveSearchSelection(-1); $event.preventDefault()"
+            (keydown.enter)="chooseActiveSearchItem(); $event.preventDefault()"
+          />
+          <button type="button" (click)="closeSearch()" aria-label="Close search">
+            <ui-icon name="close" size="small" />
+          </button>
+        </div>
+
+        <div class="app-search__results">
+          @for (item of filteredSearchItems(); track item.route; let index = $index) {
+            <button
+              class="app-search__item"
+              type="button"
+              [class.is-active]="index === activeSearchIndex()"
+              (mouseenter)="activeSearchIndex.set(index)"
+              (click)="navigateToSearchItem(item)"
+            >
+              <span>{{ item.label }}</span>
+              <small>{{ item.group }}</small>
+            </button>
+          } @empty {
+            <p class="app-search__empty">No matching components</p>
+          }
+        </div>
+      </div>
+    </div>
+  }
 </div>
 

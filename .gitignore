@@ -10,6 +10,13 @@
 /node_modules
 npm-debug.log
 yarn-error.log
+*.log
+/.tmp-*
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
 
 # IDEs and editors
 .idea/
@@ -35,9 +42,17 @@ yarn-error.log
 .sass-cache/
 /connect.lock
 /coverage
+/playwright-report
+/qa-screenshots
+/screenshots
+/test-results
 /libpeerconnection.log
 testem.log
 /typings
+
+# Local QA journals and generated agent reports
+/.docs/
+/QA_FINDINGS.md
 
 # System files
 .DS_Store

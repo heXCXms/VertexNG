@@ -1,0 +1,22 @@
+{
+  "name": "@vertexng/design-system",
+  "version": "0.1.0",
+  "description": "Material-backed Angular Signal Forms component library.",
+  "license": "MIT",
+  "sideEffects": ["**/*.css", "**/*.scss"],
+  "peerDependencies": {
+    "@angular/animations": "^22.0.0",
+    "@angular/cdk": "^22.0.0",
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.0.0",
+    "@angular/material": "^22.0.0",
+    "@angular/platform-browser": "^22.0.0",
+    "@vertexng/design-system-types": "^0.1.0",
+    "libphonenumber-js": "^1.13.0",
+    "rxjs": "^7.8.0"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  }
+}

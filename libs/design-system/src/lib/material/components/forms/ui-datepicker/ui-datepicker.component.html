@@ -1,5 +1,11 @@
-<div class="ui-datepicker-wrapper">
-  <mat-form-field class="ui-datepicker-field" [class]="styleClass()" appearance="outline" [floatLabel]="floatLabel() ? 'always' : 'auto'">
+@if (inline()) {
+  <div [class]="wrapperClasses()">
+    @if (label()) { <span class="ui-datepicker-inline-label">{{ label() }}@if (isRequired()) { <b aria-hidden="true">*</b> }</span> }
+    <mat-calendar [selected]="field().value()" [minDate]="minDate()" [maxDate]="maxDate()" [dateFilter]="dateFilter" [startView]="calendarStartView()" (selectedChange)="onInlineDateChange($event)" (yearSelected)="onCalendarYearSelected($event)" (monthSelected)="onCalendarMonthSelected($event)" />
+  </div>
+} @else {
+<div [class]="wrapperClasses()">
+  <mat-form-field [class]="fieldClasses()" appearance="outline" [floatLabel]="floatLabel() ? 'always' : 'auto'">
     @if (label()) {
       <mat-label>{{ label() }}</mat-label>
     }
@@ -7,19 +13,52 @@
       matInput
       [formField]="control()"
       [matDatepicker]="picker"
-      [id]="inputId()"
+      [matDatepickerFilter]="dateFilter"
+      [id]="resolvedInputId()"
       [placeholder]="placeholder()"
       (dateChange)="onDateChange($event)"
       (blur)="handleBlur()"
-      (focus)="onFocus.emit()"
+      (beforeinput)="handleBeforeInput($event)"
+      (focus)="handleFocus(picker)"
     />
-    <mat-datepicker-toggle matIconSuffix [for]="picker" />
-    <mat-datepicker #picker [touchUi]="touchUI()" />
+    <mat-datepicker #picker [touchUi]="touchUI()" [startView]="calendarStartView()" (yearSelected)="onCalendarYearSelected($event, picker)" (monthSelected)="onCalendarMonthSelected($event, picker)">
+      @if (showButtonBar()) {
+        <mat-datepicker-actions>
+          <button mat-button type="button" matDatepickerCancel>Cancel</button>
+          <button mat-flat-button type="button" matDatepickerApply>Apply</button>
+        </mat-datepicker-actions>
+      }
+    </mat-datepicker>
+    @if (showIcon()) {
+      <button
+        mat-icon-button
+        matIconSuffix
+        type="button"
+        class="ui-datepicker-trigger"
+        aria-label="Open calendar"
+
+        (click)="openPicker($event, picker)"
+      >
+        <ui-icon name="calendar" size="small" />
+      </button>
+    }
     @if (hint()) {
-      <mat-hint>{{ hint() }}</mat-hint>
+      <mat-hint [id]="hintId()">{{ hint() }}</mat-hint>
     }
     @if (showErrors()) {
-      <mat-error>{{ errorMessage() }}</mat-error>
+      <mat-error [id]="errorId()">{{ errorMessage() }}</mat-error>
     }
   </mat-form-field>
+  @if (showTodayButton() || (showClear() && hasSelection() && !isReadonly())) {
+    <div class="ui-datepicker-actions" aria-label="Date actions">
+      @if (showTodayButton()) {
+        <button mat-button type="button" class="ui-datepicker-action" (click)="setToday($event)">Today</button>
+      }
+      @if (showClear() && hasSelection() && !isReadonly()) {
+        <button mat-button type="button" class="ui-datepicker-action" [disabled]="isDisabled()" (click)="clearSelection($event)">Clear</button>
+      }
+    </div>
+  }
 </div>
+
+}

@@ -1,36 +1,107 @@
 .compat-tab-view {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 1rem;
+  min-width: 0;
 }
 
 .compat-tab-list {
-  display: flex;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
   gap: 0.25rem;
-  border-bottom: 1px solid var(--ds-border);
   overflow-x: auto;
+  padding: 0.25rem;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-control-radius);
+  background: var(--ds-surface-muted);
+}
+
+.compat-tab-view:not(.is-scrollable) .compat-tab-list {
+  flex-wrap: wrap;
 }
 
 .compat-tab {
-  padding: 0.75rem 1rem;
-  color: var(--ds-text-muted);
-  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  gap: 0.45rem;
   border: 0;
-  border-bottom: 2px solid transparent;
+  border-radius: calc(var(--ds-control-radius) - 0.125rem);
+  background: transparent;
+  color: var(--ds-text-muted);
   cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+  outline: 0;
+  transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
   white-space: nowrap;
 }
 
-.compat-tab.active {
-  color: var(--ds-primary);
-  border-bottom-color: var(--ds-primary);
+.compat-tab-view--small .compat-tab {
+  min-height: 2rem;
+  padding: 0 0.65rem;
+  font-size: 0.8125rem;
+}
+
+.compat-tab-view--medium .compat-tab {
+  min-height: 2.35rem;
+  padding: 0 0.85rem;
+  font-size: 0.875rem;
+}
+
+.compat-tab-view--large .compat-tab {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  font-size: 0.9375rem;
+}
+
+.compat-tab:hover:not(:disabled),
+.compat-tab:focus-visible {
+  color: var(--ds-text);
+}
+
+.compat-tab:focus-visible {
+  box-shadow: var(--ds-focus-ring);
+}
+
+.compat-tab--active {
+  background: var(--ds-surface-card);
+  color: var(--ds-text);
+  box-shadow: var(--ds-control-shadow);
 }
 
 .compat-tab:disabled {
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: 0.52;
+}
+
+.compat-tab__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.compat-tab__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--ds-primary-soft);
+  color: var(--ds-primary);
+  font-size: 0.75rem;
+  font-weight: 750;
 }
 
 .compat-tab-panel {
   min-width: 0;
+  padding: 0.875rem;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-control-radius);
+  background: var(--ds-surface-card);
+  color: var(--ds-text);
 }

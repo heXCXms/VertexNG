@@ -1,33 +1,40 @@
+@let view = buttonView();
+
 <button
-  type="button"
-  class="ui-button"
+  [id]="view.id"
+  [type]="view.type"
   matButton
-  [class]="[
-    'variant-' + (variant() || 'primary'),
-    size() ? 'size-' + size() : '',
-    outlined() ? 'is-outlined' : '',
-    text() ? 'is-text' : '',
-    rounded() ? 'is-rounded' : '',
-    raised() ? 'is-raised' : ''
-  ].join(' ')"
-  [disabled]="disabled() || loading()"
-  [matTooltip]="tooltip()"
-  [matTooltipPosition]="materialTooltipPosition()"
-  (click)="onClick.emit($event)"
+  [class]="view.classes"
+  [ngStyle]="view.style"
+  [disabled]="view.disabled"
+  [matTooltip]="view.tooltip"
+  [matTooltipPosition]="view.tooltipPosition"
+  [matTooltipDisabled]="view.tooltipDisabled"
+  [attr.aria-label]="view.ariaLabel"
+  [attr.aria-busy]="view.ariaBusy"
+  [attr.aria-controls]="view.ariaControls"
+  [attr.aria-expanded]="view.ariaExpanded"
+  [attr.aria-pressed]="view.ariaPressed"
+  [attr.tabindex]="view.tabIndex"
+  (click)="handleClick($event)"
 >
-  @if (loading()) {
-    <mat-progress-spinner diameter="16" mode="indeterminate" />
-  } @else if (icon() && iconPos() !== 'right') {
-    <span class="ui-button-icon" [class]="icon()"></span>
+  @if (view.loading) {
+    @if (view.loadingIcon) {
+      <ui-icon [name]="view.loadingIcon" size="small" styleClass="ui-button-icon ui-button-loading-icon" />
+    } @else {
+      <mat-progress-spinner diameter="16" mode="indeterminate" aria-hidden="true" />
+    }
+  } @else if (view.iconAtStart) {
+    <ui-icon [name]="view.icon" size="small" styleClass="ui-button-icon" />
   }
-  @if (label()) {
-    <span>{{ label() }}</span>
+  @if (view.label) {
+    <span class="ui-button-label">{{ view.label }}</span>
   }
   <ng-content />
-  @if (icon() && iconPos() === 'right') {
-    <span class="ui-button-icon" [class]="icon()"></span>
+  @if (view.iconAtEnd) {
+    <ui-icon [name]="view.icon" size="small" styleClass="ui-button-icon" />
   }
-  @if (badge()) {
-    <span class="ui-button-badge" [class]="'badge-' + (badgeSeverity() || 'info')">{{ badge() }}</span>
+  @if (view.badge) {
+    <span [class]="view.badgeClasses" [ngStyle]="view.badgeStyle" aria-hidden="true">{{ view.badge }}</span>
   }
 </button>

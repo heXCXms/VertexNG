@@ -9,4 +9,53 @@
 .ui-icon {
   display: block;
   object-fit: contain;
+  flex: 0 0 auto;
+  color: currentColor;
+  background-color: currentColor;
+  mask: var(--ui-icon-url) center / contain no-repeat;
+  -webkit-mask: var(--ui-icon-url) center / contain no-repeat;
+}
+
+.ui-icon--muted {
+  color: var(--ds-text-muted);
+}
+
+.ui-icon--primary {
+  color: var(--ds-primary);
+}
+
+.ui-icon--success {
+  color: var(--ds-success);
+}
+
+.ui-icon--warn {
+  color: var(--ds-warning);
+}
+
+.ui-icon--danger {
+  color: var(--ds-danger);
+}
+
+.ui-icon--info {
+  color: var(--ds-info);
+}
+
+.ui-icon--disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.ui-icon--loading {
+  border-radius: 0.35rem;
+  background: linear-gradient(90deg, var(--ds-surface-muted), var(--ds-border), var(--ds-surface-muted));
+  background-size: 200% 100%;
+  mask: none;
+  -webkit-mask: none;
+  animation: ui-icon-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes ui-icon-shimmer {
+  to {
+    background-position-x: -200%;
+  }
 }

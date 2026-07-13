@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { DesignSystemThemeName } from '@angular-signal-form-design-system/design-system-types';
+import { DesignSystemThemeName } from '@vertexng/design-system-types';
 
 @Injectable({ providedIn: 'root' })
 export class DesignSystemThemeService {

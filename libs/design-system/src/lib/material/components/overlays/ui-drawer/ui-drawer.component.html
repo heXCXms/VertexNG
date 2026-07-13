@@ -1,0 +1,73 @@
+@let view = drawerView();
+
+@if (view.open) {
+  @if (view.showBackdrop) {
+    <div
+      class="ui-drawer-backdrop"
+      [attr.aria-hidden]="true"
+      (click)="onBackdropClick()"
+    ></div>
+  }
+
+  <aside
+    #drawerPanel
+    [id]="view.panelId"
+    [class]="view.classes"
+    [ngStyle]="view.style"
+    role="dialog"
+    [attr.aria-modal]="view.modal"
+    [attr.aria-label]="view.ariaLabel"
+    [attr.aria-labelledby]="view.ariaLabelledBy"
+    [attr.aria-describedby]="view.ariaDescribedBy"
+    [cdkTrapFocus]="view.modal"
+    [cdkTrapFocusAutoCapture]="view.modal"
+    tabindex="-1"
+  >
+    @if (view.resizable) {
+      <button
+        type="button"
+        [class]="view.resizeHandleClasses"
+        [id]="view.resizeHandleId"
+        role="separator"
+        [attr.aria-orientation]="view.resizeHandleOrientation"
+        [attr.aria-controls]="view.panelId"
+        [attr.aria-valuemin]="view.resizeValueMin"
+        [attr.aria-valuemax]="view.resizeValueMax"
+        [attr.aria-valuenow]="view.resizeValueNow"
+        [attr.aria-valuetext]="view.resizeValueText"
+        aria-label="Resize drawer"
+        (pointerdown)="startResize($event)"
+        (keydown)="onResizeHandleKeydown($event)"
+      >
+        <span aria-hidden="true"></span>
+      </button>
+    }
+
+    <header class="ui-drawer-header">
+      <div class="ui-drawer-heading">
+        @if (view.title) {
+          <h2 [id]="view.titleId">{{ view.title }}</h2>
+        }
+        @if (view.subheader) {
+          <p>{{ view.subheader }}</p>
+        }
+      </div>
+
+      @if (view.closable) {
+        <button mat-button type="button" class="ui-drawer-close" aria-label="Close drawer" (click)="closeDrawer('close-button')">
+          <ui-icon name="times" size="small" />
+        </button>
+      }
+    </header>
+
+    <div class="ui-drawer-content" [id]="view.contentId" [ngStyle]="view.contentStyle">
+      <ng-content />
+    </div>
+
+    @if (view.showFooter) {
+      <footer class="ui-drawer-footer">
+        <ng-content select="[drawer-footer]" />
+      </footer>
+    }
+  </aside>
+}

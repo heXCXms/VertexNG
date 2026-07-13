@@ -1,0 +1,300 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.uf-f {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    "visual copy actions"
+    "visual state actions";
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  min-width: 0;
+  min-height: 4.75rem;
+  padding: 0.625rem;
+  border: 1px solid var(--ds-border);
+  border-radius: 0.375rem;
+  background: var(--ds-surface-card);
+  overflow: hidden;
+}
+
+.uf-preview-surface,
+.uf-file-visual {
+  grid-area: visual;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 0.375rem;
+  background: color-mix(in srgb, var(--ds-primary) 8%, var(--ds-surface-muted));
+  color: var(--ds-primary);
+  overflow: hidden;
+}
+
+.uf-preview-surface img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.uf-file-copy {
+  grid-area: copy;
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+  padding-right: 8.75rem;
+}
+
+.uf-file-copy strong,
+.uf-file-copy span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uf-file-copy strong {
+  color: var(--ds-text);
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+
+.uf-file-copy span {
+  color: var(--ds-text-muted);
+  font-size: 0.6875rem;
+}
+
+.uf-file-actions {
+  position: absolute;
+  z-index: 3;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+.uf-icon-action--primary {
+  border-color: color-mix(in srgb, var(--ds-primary) 60%, var(--ds-border));
+  background: var(--ds-primary);
+  color: var(--ds-primary-contrast, #fff);
+}
+
+.uf-icon-action {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--ds-border) 85%, transparent);
+  border-radius: 0.375rem;
+  background: color-mix(in srgb, var(--ds-surface-card) 94%, transparent);
+  color: var(--ds-text);
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
+}
+
+.uf-icon-action:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--ds-primary) 55%, var(--ds-border));
+  background: color-mix(in srgb, var(--ds-primary) 10%, var(--ds-surface-card));
+  color: var(--ds-primary);
+}
+
+.uf-icon-action--danger:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--ds-danger) 55%, var(--ds-border));
+  color: var(--ds-danger);
+}
+
+.uf-icon-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.uf-state {
+  grid-area: state;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  justify-self: start;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ds-text-muted);
+  font: inherit;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.uf-state-dot {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 999px;
+  background: var(--ds-text-muted);
+}
+
+.is-complete .uf-state-dot {
+  background: var(--ds-success);
+}
+
+.is-uploading .uf-state-dot {
+  background: var(--ds-primary);
+}
+
+.is-error .uf-state-dot {
+  background: var(--ds-danger);
+}
+
+.uf-f mat-progress-bar {
+  position: absolute;
+  inset: auto 0 0;
+}
+
+.uf-icon-action:focus-visible,
+.uf-state:focus-visible {
+  outline: 0;
+  box-shadow: var(--ds-focus-ring);
+}
+
+:host-context(.uf--grid) .uf-f {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  aspect-ratio: 4 / 3;
+  background: #080c12;
+}
+
+:host-context(.uf--grid) .uf-f::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(4 8 14 / 0.78), transparent 34%, transparent 62%, rgb(4 8 14 / 0.74));
+  content: '';
+}
+
+:host-context(.uf--grid) .uf-file-copy {
+  position: absolute;
+  z-index: 2;
+  top: 0.625rem;
+  right: 5.75rem;
+  left: 0.625rem;
+  display: grid;
+  padding: 0;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.75);
+}
+
+:host-context(.uf--grid) .uf-file-copy strong,
+:host-context(.uf--grid) .uf-file-copy span {
+  color: #fff;
+}
+
+:host-context(.uf--grid) .uf-file-actions {
+  top: auto;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  z-index: 3;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+
+:host-context(.uf--grid) .uf-icon-action {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  box-shadow: none;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.9));
+}
+
+:host-context(.uf--grid) .uf-icon-action--primary {
+  background: transparent;
+  color: var(--ds-primary);
+}
+
+:host-context(.uf--grid) .uf-icon-action:hover:not(:disabled),
+:host-context(.uf--grid) .uf-icon-action:focus-visible {
+  border: 0;
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+}
+
+:host-context(.uf--grid) :is(.uf-preview-surface, .uf-file-visual) {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+  border-radius: 0;
+}
+
+:host-context(.uf--grid) .uf-state {
+  position: absolute;
+  z-index: 3;
+  top: 0.5rem;
+  right: 0.5rem;
+  max-width: 5rem;
+  min-height: 1.75rem;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.9);
+  backdrop-filter: none;
+}
+
+:host-context(.uf--grid) .uf-f mat-progress-bar {
+  z-index: 4;
+}
+
+:host.uf-item--profile .uf-f,
+:host.uf-item--profile .uf-preview-surface {
+  display: block;
+  width: 12.5rem;
+  height: 12.5rem;
+  min-height: 12.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+}
+
+:host.uf-item--profile .uf-preview-surface img {
+  width: 12.5rem;
+  height: 12.5rem;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+@media (max-width: 520px) {
+  .uf-f {
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    grid-template-areas:
+      "visual copy"
+      "visual state"
+      "actions actions";
+  }
+
+  .uf-preview-surface,
+  .uf-file-visual {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .uf-file-actions {
+    top: 0.375rem;
+    right: 0.375rem;
+  }
+
+
+  .uf-file-copy {
+    padding-right: 0;
+  }
+}

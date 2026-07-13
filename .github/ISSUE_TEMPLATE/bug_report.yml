@@ -1,0 +1,50 @@
+name: Bug report
+description: Report a reproducible VertexNG component problem
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Component area
+      options:
+        - Forms
+        - Data display
+        - Feedback
+        - Layout and navigation
+        - Overlays
+        - Documentation workbench
+        - Build or packaging
+    validations:
+      required: true
+  - type: input
+    id: route
+    attributes:
+      label: Documentation route or component selector
+      placeholder: /design-system/components/forms/input or ui-input
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Provide the smallest reproducible markup, data, and interaction sequence.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: Angular, browser, operating system, and active theme
+    validations:
+      required: true

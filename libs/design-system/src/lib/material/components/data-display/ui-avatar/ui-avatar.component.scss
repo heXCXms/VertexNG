@@ -6,8 +6,8 @@
 }
 
 .ui-avatar-skeleton {
-  position: absolute;
-  inset: 0;
+  display: inline-flex;
+  flex: 0 0 auto;
   border-radius: var(--ds-control-radius);
   background: linear-gradient(90deg, var(--ds-surface-muted) 25%, var(--ds-border) 37%, var(--ds-surface-muted) 63%);
   background-size: 400% 100%;
@@ -44,6 +44,18 @@
   font-size: 0.8125rem;
   font-weight: 650;
   line-height: 1;
+}
+
+.ui-avatar-fallback--small {
+  font-size: 0.6875rem;
+}
+
+.ui-avatar-fallback--large {
+  font-size: 1rem;
+}
+
+.ui-avatar-fallback--xlarge {
+  font-size: 1.25rem;
 }
 
 .ui-avatar-badge,

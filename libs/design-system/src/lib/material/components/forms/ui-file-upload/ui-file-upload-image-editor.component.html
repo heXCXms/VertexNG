@@ -1,0 +1,180 @@
+<div class="uie-backdrop" (click)="close()">
+  <section
+    class="uie"
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+    cdkTrapFocus
+    [cdkTrapFocusAutoCapture]="true"
+    [attr.data-source-key]="sourceKey()"
+    [attr.aria-labelledby]="titleId()"
+    (click)="$event.stopPropagation()"
+    (keydown.escape)="close()"
+  >
+    <header class="uie-top">
+      <div class="uie-top__left">
+        <button type="button" aria-label="Close image editor" (click)="close()">
+          <ui-icon name="times" size="small" />
+        </button>
+        <button type="button" aria-label="Reset image edit" [disabled]="isLocked()" (click)="resetFromInputs()">
+          <ui-icon name="replay" size="small" />
+        </button>
+      </div>
+
+      <div class="uie-title">
+        <span>Image editor</span>
+        <h3 [id]="titleId()">{{ imageName() }}</h3>
+      </div>
+
+      <button class="uie-done" type="button" [disabled]="isLocked()" (click)="apply()">Done</button>
+    </header>
+
+    <div class="uie-body">
+      <nav class="uie-rail" aria-label="Editor tools">
+        <button type="button" [class.is-active]="activeTool() === 'crop'" [attr.aria-pressed]="activeTool() === 'crop'" (click)="setActiveTool('crop')">
+          <ui-icon name="crop" size="small" />
+          <span>Crop</span>
+        </button>
+        <button type="button" [class.is-active]="activeTool() === 'finetune'" [attr.aria-pressed]="activeTool() === 'finetune'" (click)="setActiveTool('finetune')">
+          <ui-icon name="sliders-h" size="small" />
+          <span>Finetune</span>
+        </button>
+        <button type="button" [class.is-active]="activeTool() === 'filter'" [attr.aria-pressed]="activeTool() === 'filter'" (click)="setActiveTool('filter')">
+          <ui-icon name="palette" size="small" />
+          <span>Filter</span>
+        </button>
+      </nav>
+
+      <main class="uie-stage">
+        <div class="uie-toolbar" aria-label="Transform image">
+          <button type="button" aria-label="Rotate left" [disabled]="isLocked()" (click)="rotate(-90)">
+            <ui-icon name="undo" size="small" />
+            <span>Rotate left</span>
+          </button>
+          <button type="button" aria-label="Rotate right" [disabled]="isLocked()" (click)="rotate(90)">
+            <ui-icon name="refresh" size="small" />
+            <span>Rotate right</span>
+          </button>
+          <button type="button" aria-label="Flip horizontal" [class.is-active]="editorFlipX()" [disabled]="isLocked()" (click)="flip('x')">
+            <ui-icon name="arrows-h" size="small" />
+            <span>Flip horizontal</span>
+          </button>
+          <button type="button" aria-label="Flip vertical" [class.is-active]="editorFlipY()" [disabled]="isLocked()" (click)="flip('y')">
+            <ui-icon name="arrows-v" size="small" />
+            <span>Flip vertical</span>
+          </button>
+        </div>
+
+        <div class="uie-canvas">
+          <div #editorFrame class="uie-frame">
+            <img
+              [src]="imageUrl()"
+              [alt]="imageName()"
+              [style.transform]="editorImageTransform()"
+              [style.filter]="editorImageFilter()"
+              (load)="handleEditorImageLoad($event)"
+            />
+            <div
+              #cropBox
+              class="uie-cropbox"
+              role="group"
+              tabindex="0"
+              [attr.aria-label]="'Crop selection. Arrow keys move. Shift plus arrow keys resize. ' + editorCropSummary()"
+              [style.left.%]="editorCropBox().x"
+              [style.top.%]="editorCropBox().y"
+              [style.width.%]="editorCropBox().width"
+              [style.height.%]="editorCropBox().height"
+              (keydown)="handleCropKeydown($event)"
+              (pointerdown)="startCropInteraction($event, 'move')"
+              (pointermove)="updateCropInteraction($event)"
+              (pointerup)="endCropInteraction($event)"
+              (pointercancel)="endCropInteraction($event)"
+            >
+              <span class="uie-handle uie-handle--n" aria-hidden="true" (pointerdown)="startCropInteraction($event, 'n')"></span>
+              <span class="uie-handle uie-handle--e" aria-hidden="true" (pointerdown)="startCropInteraction($event, 'e')"></span>
+              <span class="uie-handle uie-handle--s" aria-hidden="true" (pointerdown)="startCropInteraction($event, 's')"></span>
+              <span class="uie-handle uie-handle--w" aria-hidden="true" (pointerdown)="startCropInteraction($event, 'w')"></span>
+              <span class="uie-handle uie-handle--nw" aria-hidden="true" (pointerdown)="startCropInteraction($event, 'nw')"></span>
+              <span class="uie-handle uie-handle--ne" aria-hidden="true" (pointerdown)="startCropInteraction($event, 'ne')"></span>
+              <span class="uie-handle uie-handle--sw" aria-hidden="true" (pointerdown)="startCropInteraction($event, 'sw')"></span>
+              <span class="uie-handle uie-handle--se" aria-hidden="true" (pointerdown)="startCropInteraction($event, 'se')"></span>
+            </div>
+          </div>
+        </div>
+
+        <label class="uie-scale">
+          <span>Rotation</span>
+          <input type="range" min="0" max="359" step="1" aria-label="Rotation angle" [value]="editorRotation()" [disabled]="isLocked()" (input)="setRotation($event)" />
+          <strong>{{ editorRotation() }}&deg;</strong>
+        </label>
+      </main>
+
+      <aside class="uie-panel">
+        @if (activeTool() === 'crop') {
+          <section>
+            <span class="uie-kicker">Crop presets</span>
+            <div class="uie-presets" aria-label="Crop presets">
+              @for (preset of cropPresets; track preset.mode) {
+                <button
+                  type="button"
+                  class="uie-preset"
+                  [class.is-active]="editorCropMode() === preset.mode"
+                  [attr.aria-pressed]="editorCropMode() === preset.mode"
+                  [disabled]="isLocked()"
+                  (click)="selectCropPreset(preset.mode)"
+                >
+                  <ui-icon [name]="preset.icon" size="small" />
+                  <span>{{ preset.label }}</span>
+                </button>
+              }
+            </div>
+          </section>
+
+          <section class="uie-summary" aria-live="polite">
+            <span>Crop frame</span>
+            <strong>{{ editorCropSummary() }}</strong>
+            <small>Drag the frame or pull a corner handle to resize.</small>
+          </section>
+        } @else if (activeTool() === 'finetune') {
+          <section class="uie-controls" aria-label="Image adjustments">
+            <span class="uie-kicker">Finetune</span>
+            <label>
+              <span>Brightness</span>
+              <input type="range" min="50" max="150" aria-label="Brightness" [value]="editorBrightness()" [disabled]="isLocked()" (input)="setAdjustment('brightness', $event)" />
+              <strong>{{ editorBrightness() }}%</strong>
+            </label>
+            <label>
+              <span>Contrast</span>
+              <input type="range" min="50" max="150" aria-label="Contrast" [value]="editorContrast()" [disabled]="isLocked()" (input)="setAdjustment('contrast', $event)" />
+              <strong>{{ editorContrast() }}%</strong>
+            </label>
+            <label>
+              <span>Saturation</span>
+              <input type="range" min="0" max="180" aria-label="Saturation" [value]="editorSaturation()" [disabled]="isLocked()" (input)="setAdjustment('saturation', $event)" />
+              <strong>{{ editorSaturation() }}%</strong>
+            </label>
+          </section>
+        } @else {
+          <section>
+            <span class="uie-kicker">Filters</span>
+            <div class="uie-presets" aria-label="Image filters">
+              @for (filterOption of filters; track filterOption.value) {
+                <button
+                  type="button"
+                  class="uie-preset"
+                  [class.is-active]="editorFilter() === filterOption.value"
+                  [attr.aria-pressed]="editorFilter() === filterOption.value"
+                  [disabled]="isLocked()"
+                  (click)="selectFilter(filterOption.value)"
+                >
+                  <ui-icon name="circle-fill" size="small" />
+                  <span>{{ filterOption.label }}</span>
+                </button>
+              }
+            </div>
+          </section>
+        }
+      </aside>
+    </div>
+  </section>
+</div>

@@ -1,23 +1,34 @@
-<mat-card class="ui-card" [class]="styleClass()">
-  @if (showHeader()) {
+@let view = cardView();
+
+<mat-card
+  [class]="view.className"
+  [attr.aria-label]="view.ariaLabel"
+  [attr.aria-busy]="view.ariaBusy"
+  [attr.aria-disabled]="view.ariaDisabled"
+>
+  @if (view.loading) {
+    <span class="ui-card__loading-bar" aria-hidden="true"></span>
+  }
+
+  @if (view.showProjectedHeader) {
     <ng-content select="[card-header]" />
-  } @else if (header() || subheader()) {
-    <mat-card-header>
-      @if (header()) {
-        <mat-card-title>{{ header() }}</mat-card-title>
+  } @else if (view.showTextHeader) {
+    <mat-card-header class="ui-card__header">
+      @if (view.header) {
+        <mat-card-title>{{ view.header }}</mat-card-title>
       }
-      @if (subheader()) {
-        <mat-card-subtitle>{{ subheader() }}</mat-card-subtitle>
+      @if (view.subheader) {
+        <mat-card-subtitle>{{ view.subheader }}</mat-card-subtitle>
       }
     </mat-card-header>
   }
 
-  <mat-card-content>
+  <mat-card-content class="ui-card__content">
     <ng-content />
   </mat-card-content>
 
-  @if (showFooter()) {
-    <mat-card-actions>
+  @if (view.showFooter) {
+    <mat-card-actions class="ui-card__footer">
       <ng-content select="[card-footer]" />
     </mat-card-actions>
   }

@@ -1,0 +1,61 @@
+<div class="ui-color-picker">
+  @if (label()) {
+    <span class="ui-color-picker-label">{{ label() }}@if (isRequired()) {<b aria-hidden="true">*</b>}</span>
+  }
+
+  <div class="ui-color-picker-box" [class.ui-color-picker-disabled]="!canInteract()">
+    <button
+      type="button"
+      class="ui-color-picker-open-button"
+      [disabled]="!canInteract()"
+      [attr.aria-expanded]="isOpen()"
+      aria-haspopup="dialog"
+      (click)="openPicker()"
+    >
+      <span class="ui-color-picker-checker" aria-hidden="true">
+        <span class="ui-color-picker-open-swatch" [style.background]="resolvedBaseColor()"></span>
+      </span>
+      @if (showValue()) {
+        <span class="ui-color-picker-open-value">{{ resolvedBaseColor() }}</span>
+      }
+    </button>
+
+    @if (isOpen()) {
+      <div class="ui-color-picker-panel" role="dialog" aria-label="Choose color" (contextmenu)="preventPickerContextMenu($event)">
+        <div class="ui-color-picker-view-frame" (mousedown)="startCanvasSelection($event)">
+          <canvas #colorCanvas class="ui-color-picker-canvas" width="216" height="130" aria-label="Color saturation and brightness"></canvas>
+          <div class="ui-color-picker-crosshair" [style.left.px]="ringLeft()" [style.top.px]="ringTop()"></div>
+        </div>
+
+        <div class="ui-color-picker-track ui-color-picker-hue" aria-label="Hue" (mousedown)="startHueSelection($event)">
+          <div class="ui-color-picker-slider-thumb" [style.background]="draftColor()" [style.left.px]="hueThumbLeft()"></div>
+        </div>
+
+        @if (alphaMode()) {
+          <div class="ui-color-picker-checker ui-color-picker-alpha-checker">
+            <div class="ui-color-picker-track ui-color-picker-alpha" aria-label="Opacity" [style.background-image]="alphaBackground()" (mousedown)="startAlphaSelection($event)">
+              <div class="ui-color-picker-slider-thumb" [style.left.px]="alphaThumbLeft()"></div>
+            </div>
+          </div>
+        }
+
+        <div class="ui-color-picker-footer">
+          <span class="ui-color-picker-checker" aria-hidden="true">
+            <span class="ui-color-picker-preview" [style.background]="draftColor()"></span>
+          </span>
+          <input type="text" class="ui-color-picker-hex-input" aria-label="Hex color" [value]="draftColor()" [maxLength]="alphaMode() ? 9 : 7" spellcheck="false" (input)="updateDraftFromHex($event)" (keydown.enter)="applyColorOnEnter($event)" />
+        </div>
+
+        <div class="ui-color-picker-button-group">
+          <button type="button" class="ui-color-picker-ok-button" (click)="applyColor($event)">{{ okLabel() }}</button>
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (showErrors()) {
+    <span class="ui-color-picker-error" aria-live="polite">{{ errorMessage() }}</span>
+  } @else if (hint()) {
+    <span class="ui-color-picker-hint">{{ hint() }}</span>
+  }
+</div>

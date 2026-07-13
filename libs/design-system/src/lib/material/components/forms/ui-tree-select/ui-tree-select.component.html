@@ -1,30 +1,102 @@
-<mat-form-field class="ui-tree-select-field" [class]="styleClass()" appearance="outline" [floatLabel]="floatLabel() ? 'always' : 'auto'">
-  @if (label()) {
-    <mat-label>{{ label() }}</mat-label>
-  }
-  <mat-select
-    [formField]="control()"
-    [id]="inputId()"
-    [multiple]="selectionMode() !== 'single'"
-    [placeholder]="placeholder()"
-    [panelClass]="panelClass()"
-    (selectionChange)="handleSelectionChange($event)"
-    (blur)="handleBlur()"
-  >
-    @if (showClear() && selectionMode() === 'single') {
-      <mat-option [value]="null">Clear selection</mat-option>
-    }
-    @for (node of flatOptions(); track node.key || node.label) {
-      <mat-option [value]="node" [disabled]="node.selectable === false">
-        <span [style.paddingLeft.rem]="node.depth">{{ node.label }}</span>
-      </mat-option>
-    }
-  </mat-select>
+@let view = treeSelectView();
 
-  @if (hint()) {
-    <mat-hint>{{ hint() }}</mat-hint>
-  }
-  @if (showErrors()) {
-    <mat-error>{{ errorMessage() }}</mat-error>
-  }
-</mat-form-field>
+<div class="ui-tree-select-wrapper">
+  <mat-form-field [class]="'ui-tree-select-field ' + view.styleClass" appearance="outline" [floatLabel]="view.floatLabel">
+    @if (view.label) {
+      <mat-label>{{ view.label }}</mat-label>
+    }
+    <mat-select
+      #selectControl
+      [formField]="view.control"
+      [id]="view.id"
+      [multiple]="view.isMultiple"
+      [placeholder]="view.placeholder"
+      [panelClass]="view.panelClass"
+      [uiMaterialSelectErrorState]="view.showErrors"
+      (closed)="handleBlur()"
+      (openedChange)="handleOpenedChange($event)"
+      (selectionChange)="handleSelectionChange($event)"
+    >
+      <mat-select-trigger>
+        @if (view.display === 'chip' && view.selectedNodes.length) {
+          <span class="ui-tree-select-chips">
+            @for (node of view.selectedNodes; track node.trackId) {
+              <span class="ui-tree-select-chip">
+                @if (node.icon) {
+                  <ui-icon [name]="node.icon" size="small" styleClass="ui-tree-select-node__icon" />
+                }
+                {{ node.label }}
+              </span>
+            }
+          </span>
+        } @else {
+          <span class="ui-tree-select-trigger">
+            @if (view.primarySelectedNode; as selected) {
+              @if (selected.icon) {
+                <ui-icon [name]="selected.icon" size="small" styleClass="ui-tree-select-node__icon" />
+              }
+            }
+            <span class="ui-tree-select-trigger__label">{{ view.selectedSummary }}</span>
+          </span>
+        }
+      </mat-select-trigger>
+      @if (view.filter) {
+        <div class="ui-tree-select-filter" role="presentation" (click)="$event.stopPropagation()" (keydown)="handleFilterKeydown($event)">
+          <ui-icon name="search" size="small" />
+          <input
+            #filterInput
+            class="ui-tree-select-filter__input"
+            type="text"
+            [value]="view.filterValue"
+            [placeholder]="view.filterPlaceholder"
+            aria-label="Filter tree nodes"
+            (input)="handleFilterInput($event)"
+          />
+        </div>
+      }
+      @if (view.showClear && !view.isMultiple && view.hasSelection) {
+        <mat-option [value]="null">Clear selection</mat-option>
+      }
+      @for (node of view.nodes; track node.trackId) {
+        <mat-option [value]="node.node" [disabled]="node.disabled" [attr.aria-label]="node.pathLabel">
+          <span class="ui-tree-select-node" [style.--ui-tree-select-node-depth]="node.depth">
+            @if (node.icon) {
+              <ui-icon [name]="node.icon" size="small" styleClass="ui-tree-select-node__icon" />
+            }
+            <span class="ui-tree-select-node__content">
+              <span class="ui-tree-select-node__label">{{ node.label }}</span>
+              @if (node.pathLabel !== node.label) {
+                <span class="ui-tree-select-node__path" aria-hidden="true">{{ node.pathLabel }}</span>
+              }
+            </span>
+          </span>
+        </mat-option>
+      }
+      @if (!view.hasVisibleOptions) {
+        <mat-option disabled>{{ view.emptyMessage }}</mat-option>
+      }
+    </mat-select>
+    @if (view.showClear && view.hasSelection) {
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        [attr.aria-label]="view.clearButtonAriaLabel"
+        [disabled]="view.isDisabled"
+        (mousedown)="clearSelection($event)"
+        (keydown.enter)="clearSelection($event)"
+        (keydown.space)="clearSelection($event)"
+        (click)="consumeClearClick($event)"
+      >
+        <ui-icon name="times" size="small" />
+      </button>
+    }
+
+    @if (view.hint) {
+      <mat-hint [id]="view.hintId">{{ view.hint }}</mat-hint>
+    }
+    @if (view.showErrors) {
+      <mat-error [id]="view.errorId">{{ view.errorMessage }}</mat-error>
+    }
+  </mat-form-field>
+</div>

@@ -1,4 +1,4 @@
-import { UiPopoverComponent } from "@angular-signal-form-design-system/design-system/material/overlays/ui-popover/ui-popover.component";
+import { UiPopoverComponent } from "./ui-popover.component";
 
 export class PopoverRegistry {
   private static instance: PopoverRegistry;

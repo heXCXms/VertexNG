@@ -1,0 +1,76 @@
+:host {
+  display: block;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.ui-paginator {
+  --mat-paginator-container-background-color: var(--ds-surface-panel, transparent);
+  --mat-paginator-container-text-color: var(--ds-text, currentColor);
+  --mat-paginator-enabled-icon-color: var(--ds-text-muted, currentColor);
+  --mat-paginator-disabled-icon-color: var(--ds-text-soft, currentColor);
+  --mat-paginator-container-size: 3.5rem;
+  --mat-paginator-container-text-font: inherit;
+  --mat-paginator-container-text-size: 0.8125rem;
+  --mat-paginator-container-text-tracking: 0;
+  --mat-paginator-select-trigger-text-size: 0.8125rem;
+
+  overflow: hidden;
+  border: 1px solid var(--ds-border, currentColor);
+  border-radius: var(--ds-control-radius, 0.25rem);
+  color: var(--ds-text, inherit);
+}
+
+:host ::ng-deep {
+  .mat-mdc-paginator-container {
+    min-height: 3.5rem;
+    padding: 0.25rem 0.5rem;
+  }
+
+  .mat-mdc-paginator-page-size-select {
+    margin: 0 0.5rem;
+  }
+
+  .mat-mdc-paginator-range-actions {
+    gap: 0.125rem;
+  }
+
+  .mat-mdc-icon-button {
+    color: var(--ds-text-muted, currentColor);
+  }
+
+  .mat-mdc-icon-button:not(:disabled):hover {
+    background: var(--ds-surface-muted, transparent);
+    color: var(--ds-text, currentColor);
+  }
+}
+
+@container (max-width: 34rem) {
+  :host ::ng-deep {
+    .mat-mdc-paginator-container {
+      justify-content: space-between;
+      gap: 0.25rem 0.75rem;
+      padding: 0.5rem;
+    }
+
+    .mat-mdc-paginator-page-size {
+      flex: 1 1 100%;
+      justify-content: flex-end;
+    }
+
+    .mat-mdc-paginator-range-actions {
+      flex: 1 1 100%;
+      justify-content: flex-end;
+    }
+
+    .mat-mdc-paginator-range-label {
+      margin: 0 auto 0 0;
+    }
+  }
+}
+
+@container (max-width: 24rem) {
+  :host ::ng-deep .mat-mdc-paginator-range-actions {
+    flex-wrap: wrap;
+  }
+}

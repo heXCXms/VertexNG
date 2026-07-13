@@ -1,37 +1,78 @@
-<div class="ui-split-button" [class]="splitButtonClass()">
+@let splitView = splitButtonView();
+
+<div [id]="splitView.id" [class]="splitView.classes" [ngStyle]="splitView.style">
   <button
+    [id]="splitView.mainId"
     class="ui-split-button__main"
-    type="button"
-    [disabled]="disabled()"
-    [matTooltip]="tooltip()"
-    [matTooltipPosition]="materialTooltipPosition()"
-    (click)="onClick.emit($event)"
+    [type]="splitView.mainType"
+    [disabled]="splitView.mainDisabled"
+    [matTooltip]="splitView.tooltip"
+    [matTooltipPosition]="splitView.tooltipPosition"
+    [matTooltipDisabled]="splitView.tooltipDisabled"
+    [attr.aria-label]="splitView.mainAriaLabel"
+    [attr.aria-busy]="splitView.mainAriaBusy"
+    [attr.tabindex]="splitView.tabIndex"
+    (click)="handleMainClick($event)"
   >
-    @if (icon()) {
-      <span [class]="icon()"></span>
+    @if (splitView.loading) {
+      @if (splitView.loadingIcon) {
+        <ui-icon [name]="splitView.loadingIcon" size="small" styleClass="ui-split-button__icon ui-split-button__loading-icon" />
+      } @else {
+        <mat-progress-spinner diameter="16" mode="indeterminate" aria-hidden="true" />
+      }
+    } @else if (splitView.showMainIcon) {
+      <ui-icon [name]="splitView.mainIcon" size="small" styleClass="ui-split-button__icon" />
     }
-    {{ label() }}
+    @if (splitView.mainLabel) {
+      <span class="ui-split-button__label">{{ splitView.mainLabel }}</span>
+    }
   </button>
   <button
+    #menuTrigger="matMenuTrigger"
+    [id]="splitView.triggerId"
     class="ui-split-button__trigger"
     type="button"
-    [disabled]="disabled()"
+    [disabled]="splitView.dropdownDisabled"
     [matMenuTriggerFor]="splitMenu"
-    (click)="onDropdownClick.emit($event)"
-    aria-label="Open related actions"
+    (click)="handleDropdownClick($event)"
+    (menuOpened)="handleMenuOpened()"
+    (menuClosed)="handleMenuClosed()"
+    [attr.aria-label]="splitView.dropdownLabel"
+    [attr.tabindex]="splitView.tabIndex"
   >
-    <span aria-hidden="true" class="ui-split-button__chevron"></span>
+    <ui-icon name="chevron-down" size="small" styleClass="ui-split-button__chevron" />
   </button>
-  <mat-menu #splitMenu="matMenu" panelClass="ui-split-menu-panel">
-    @for (item of items(); track $index) {
-      @if (item.separator) {
-        <hr class="ui-menu-separator" />
+  <mat-menu #splitMenu="matMenu" [class]="splitView.menuPanelClass" [aria-label]="splitView.menuAriaLabel">
+    @for (view of splitView.items; track view.trackId) {
+      @if (view.separator) {
+        <hr class="ui-menu-separator" role="separator" />
       } @else {
-        <button mat-menu-item type="button" [disabled]="item.disabled" (click)="item.command?.()">
-          @if (item.icon) {
-            <span [class]="item.icon"></span>
+        <button
+          mat-menu-item
+          type="button"
+          [class]="'ui-split-menu__item ' + view.itemClass"
+          [disabled]="view.disabled"
+          [attr.aria-disabled]="view.disabled ? 'true' : null"
+          [attr.aria-label]="view.ariaLabel"
+          [attr.aria-keyshortcuts]="view.ariaKeyShortcuts"
+          (click)="handleItemClick(view.item)"
+          (keydown.escape)="handleMenuItemEscape($event, menuTrigger)"
+        >
+          @if (view.icon) {
+            <ui-icon [name]="view.icon" size="small" styleClass="ui-split-menu__icon" />
           }
-          {{ item.label }}
+          <span class="ui-split-menu__content">
+            <span class="ui-split-menu__label">{{ view.label }}</span>
+            @if (view.description) {
+              <span class="ui-split-menu__description">{{ view.description }}</span>
+            }
+          </span>
+          @if (view.badge) {
+            <span class="ui-split-menu__badge" aria-hidden="true">{{ view.badge }}</span>
+          }
+          @if (view.shortcut) {
+            <span class="ui-split-menu__shortcut" aria-hidden="true">{{ view.shortcut }}</span>
+          }
         </button>
       }
     }

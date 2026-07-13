@@ -52,22 +52,22 @@
       "@widget/*": [
         "apps/demo/src/app/widgets/*"
       ],
-      "@angular-signal-form-design-system/design-system": [
+      "@vertexng/design-system": [
         "libs/design-system/src/public-api.ts"
       ],
-      "@angular-signal-form-design-system/design-system/material/*": [
+      "@vertexng/design-system/material/*": [
         "libs/design-system/src/lib/material/components/*"
       ],
-      "@angular-signal-form-design-system/design-system/custom/*": [
+      "@vertexng/design-system/custom/*": [
         "libs/design-system/src/lib/custom/components/*"
       ],
-      "@angular-signal-form-design-system/design-system/assets/*": [
+      "@vertexng/design-system/assets/*": [
         "libs/design-system/src/lib/assets/*"
       ],
-      "@angular-signal-form-design-system/design-system-types": [
+      "@vertexng/design-system-types": [
         "libs/design-system-types/src/public-api.ts"
       ],
-      "@angular-signal-form-design-system/design-system-types/*": [
+      "@vertexng/design-system-types/*": [
         "libs/design-system-types/src/lib/*"
       ],
       "@environments/*": [

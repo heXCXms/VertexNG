@@ -4,6 +4,13 @@
   "projectType": "library",
   "sourceRoot": "libs/design-system-types/src",
   "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/libs/design-system-types"],
+      "options": {
+        "command": "npx ng-packagr -p libs/design-system-types/ng-package.json -c libs/design-system-types/tsconfig.lib.json"
+      }
+    },
     "check": {
       "executor": "nx:run-commands",
       "options": {

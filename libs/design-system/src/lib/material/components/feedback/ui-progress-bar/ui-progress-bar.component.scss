@@ -3,6 +3,10 @@
   flex-direction: column;
   gap: 0.5rem;
   width: 100%;
+
+  &.is-disabled {
+    opacity: 0.62;
+  }
 }
 
 .ui-progress-header {
@@ -24,6 +28,7 @@
   font-weight: 600;
 }
 
+.ui-progress-buffer,
 .ui-progress-hint {
   color: var(--ds-text-muted);
   font-size: 0.8125rem;
@@ -32,22 +37,28 @@
 mat-progress-bar {
   overflow: hidden;
   border-radius: 999px;
+  --mat-progress-bar-track-color: var(--ds-surface-muted);
+  --mat-progress-bar-active-indicator-color: var(--ds-primary);
   --mdc-linear-progress-track-color: var(--ds-surface-muted);
   --mdc-linear-progress-active-indicator-color: var(--ds-primary);
 }
 
 .progress-success {
+  --mat-progress-bar-active-indicator-color: var(--ds-success);
   --mdc-linear-progress-active-indicator-color: var(--ds-success);
 }
 
 .progress-info {
+  --mat-progress-bar-active-indicator-color: var(--ds-info);
   --mdc-linear-progress-active-indicator-color: var(--ds-info);
 }
 
 .progress-warn {
+  --mat-progress-bar-active-indicator-color: var(--ds-warning);
   --mdc-linear-progress-active-indicator-color: var(--ds-warning);
 }
 
 .progress-danger {
+  --mat-progress-bar-active-indicator-color: var(--ds-danger);
   --mdc-linear-progress-active-indicator-color: var(--ds-danger);
 }

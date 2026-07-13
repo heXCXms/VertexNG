@@ -1,116 +1,536 @@
-<div class="ui-table-container">
-      <!-- Toolbar -->
-      @if (mergedConfig().globalFilter || mergedConfig().exportable) {
-        <div class="ui-table-toolbar">
-          <div class="toolbar-left">
-            @if (mergedConfig().globalFilter) {
-                <input
-                  type="text"
-                  [value]="globalFilterValue()"
-                  (input)="onGlobalFilter($event)"
-                  placeholder="Search..."
-                  class="global-search"
-                />
-            }
-          </div>
-          <div class="toolbar-right">
-            @if (globalFilterValue()) {
-              <button mat-button type="button" (click)="clearFilters()">Clear</button>
-            }
-            @if (mergedConfig().exportable) {
-              <button mat-stroked-button type="button" (click)="exportData()">Export</button>
-            }
-          </div>
-        </div>
-      }
+@let config = mergedConfig();
+@let loading = config.loading;
+@let selectionMode = config.selectionMode;
+@let hasFrozen = hasFrozenColumns();
+@let selectionLeft = selectionColumnLeft();
+@let colspan = tableColspan();
+@let presets = statePresetViews();
+@let activeFilters = activeFilterChips();
+@let columnToggles = columnToggleViews();
+@let columnViewList = columnViews();
+@let visibleRows = visibleData();
+@let pageSizeOptionList = pageSizeOptions();
+@let resolvedTableId = tableId();
+@let resolvedStatusId = tableStatusId();
+@let resolvedGlobalSearchId = globalSearchId();
+@let summary = tableSummary();
+@let rowExpansion = hasRowExpansion();
+@let columnFilters = hasColumnFilters();
+@let allRowsSelected = allVisibleSelected();
+@let someRowsSelected = someVisibleSelected();
+@let lastColumnIndex = lastDataColumnIndex();
+@let topSpacer = virtualTopSpacer();
+@let bottomSpacer = virtualBottomSpacer();
+@let renderedRows = rowViews();
+@let pageSize = effectivePageSize();
+@let first = firstRecord();
+@let last = lastRecord();
+@let total = totalFilteredRecords();
+@let canPrevious = canGoPrevious();
+@let canNext = canGoNext();
+@let hasFilterValue = globalFilterValue() || activeColumnFilterCount() > 0;
 
-      <!-- Table -->
-      <div class="ui-table-scroll" [style.maxHeight]="mergedConfig().scrollable ? mergedConfig().scrollHeight : null">
-        <table class="ui-table" [class.striped]="mergedConfig().stripedRows" [class.grid-lines]="mergedConfig().gridLines">
-          <thead>
-          <tr>
-            @if (mergedConfig().selectionMode === 'multiple') {
-              <th style="width: 4rem">
+<div class="ui-table-container" [class.is-column-resizing]="activeResizeField() != null" [attr.aria-busy]="loading ? 'true' : null">
+  <span class="sr-only" [id]="resolvedStatusId" aria-live="polite">{{ summary }}</span>
+  @if (presets.length > 0 || config.globalFilter || config.exportable || config.columnToggle) {
+    <div class="ui-table-toolbar">
+      <div class="toolbar-left">
+        @if (presets.length > 0) {
+          <label class="page-size-control table-view-select">
+            <span>View</span>
+            <select
+              [value]="activeStatePresetId()"
+              (change)="onStatePresetChange($event)"
+              [disabled]="loading"
+              aria-label="Table saved view"
+            >
+              <option value="">Manual</option>
+              @for (preset of presets; track preset.id) {
+                <option [value]="preset.id">{{ preset.label }}</option>
+              }
+            </select>
+          </label>
+        }
+        @if (config.globalFilter) {
+          <div class="global-search-wrap">
+            <ui-icon name="search" size="small" />
+            <input
+              [id]="resolvedGlobalSearchId"
+              type="search"
+              [value]="globalFilterValue()"
+              (input)="onGlobalFilter($event)"
+              [placeholder]="config.searchPlaceholder"
+              class="global-search"
+              aria-label="Search table records"
+              [attr.aria-controls]="resolvedTableId"
+              [attr.aria-describedby]="resolvedStatusId"
+              [disabled]="loading"
+            />
+          </div>
+        }
+      </div>
+      <div class="toolbar-right">
+        @if (hasFilterValue) {
+          <button mat-button type="button" (click)="clearFilters()" [disabled]="loading">Clear filters</button>
+        }
+        @if (config.columnToggle && columnToggles.length > 0) {
+          <details class="column-toggle">
+            <summary>
+              <ui-icon name="table" size="small" />
+              Columns
+            </summary>
+            <div class="column-toggle-panel">
+              @for (option of columnToggles; track option.column.field) {
+                <label class="column-toggle-option">
+                  <input
+                    type="checkbox"
+                    [checked]="option.checked"
+                    [disabled]="option.disabled || loading"
+                    (change)="toggleColumnVisibility(option.column, $event)"
+                  />
+                  <span>{{ option.label }}</span>
+                </label>
+              }
+            </div>
+          </details>
+        }
+        @if (config.exportable) {
+          <button mat-stroked-button type="button" (click)="exportData()" [disabled]="loading">
+            <ui-icon name="download" size="small" />
+            Export
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  @if (activeFilters.length > 0) {
+    <div class="ui-table-toolbar active-filter-bar">
+      <div class="toolbar-left active-filter-list">
+        <span class="page-report">Active filters</span>
+        @for (chip of activeFilters; track chip.id) {
+          <button
+            type="button"
+            class="status-tag status-secondary active-filter-chip"
+            [title]="chip.removeLabel"
+            [disabled]="loading"
+            (click)="removeFilterChip(chip)"
+          >
+            <span>{{ chip.label }}: {{ chip.value }}</span>
+            <ui-icon name="times" size="small" />
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  <div
+    #scrollViewport
+    class="ui-table-scroll"
+    [style.maxHeight]="config.scrollable ? config.scrollHeight : null"
+    (scroll)="onTableScroll($event)"
+  >
+    <table
+      [id]="resolvedTableId"
+      class="ui-table"
+      [class.striped]="config.stripedRows"
+      [class.grid-lines]="config.gridLines"
+      [class.has-frozen-columns]="hasFrozen"
+      [class.is-responsive-stack]="config.responsiveLayout === 'stack'"
+      [style.tableLayout]="config.resizableColumns ? 'fixed' : null"
+      [class.is-empty]="!loading && visibleRows.length === 0"
+      [attr.aria-describedby]="resolvedStatusId"
+    >
+      <caption class="sr-only">{{ caption() }}</caption>
+      <colgroup>
+        @if (rowExpansion) {
+          <col class="expansion-column-col" />
+        }
+        @if (selectionMode) {
+          <col class="selection-column-col" />
+        }
+        @for (col of columnViewList; track col.column.field) {
+          <col [style.width]="col.width" />
+        }
+      </colgroup>
+      <thead>
+        <tr
+          cdkDropList
+          cdkDropListOrientation="horizontal"
+          [cdkDropListData]="columnViewList"
+          [cdkDropListDisabled]="!config.reorderableColumns || loading"
+          (cdkDropListDropped)="dropColumn($event)"
+        >
+          @if (rowExpansion) {
+            <th
+              class="expansion-column"
+              [class.is-frozen-expansion]="hasFrozen"
+              [style.left.px]="hasFrozen ? 0 : null"
+              scope="col"
+            >
+              <span class="sr-only">Expand row</span>
+            </th>
+          }
+          @if (selectionMode) {
+            <th
+              class="selection-column"
+              [class.is-frozen-selection]="hasFrozen"
+              [style.left.px]="selectionLeft"
+              scope="col"
+            >
+              @if (selectionMode === 'multiple') {
+                <mat-checkbox
+                  [checked]="allRowsSelected"
+                  [indeterminate]="someRowsSelected && !allRowsSelected"
+                  (change)="toggleVisibleRows($event.checked)"
+                  [aria-label]="'Select all visible rows'"
+                />
+              } @else {
+                <span class="sr-only">Select row</span>
+              }
+            </th>
+          }
+          @for (col of columnViewList; track col.column.field) {
+            <th
+              #headerCell
+              cdkDrag
+              [cdkDragData]="col.column"
+              [cdkDragDisabled]="!config.reorderableColumns || loading"
+              [style.width]="col.width"
+              [style.text-align]="col.align"
+              [style.left]="col.frozenLeft"
+              [class.is-frozen]="col.frozen"
+              [class.is-resizable]="config.resizableColumns"
+              [class.is-column-draggable]="config.reorderableColumns && !loading"
+              [attr.aria-sort]="col.column.sortable ? col.sortAriaSort : null"
+              scope="col"
+            >
+              <div class="column-header-content">
+                @if (config.reorderableColumns) {
+                  <span cdkDragHandle class="column-drag-handle" [title]="col.dragLabel">
+                    <ui-icon name="bars" size="small" />
+                  </span>
+                }
+                @if (col.column.sortable) {
+                  <button class="sort-button" type="button" (click)="onSortColumn(col.column)" [attr.aria-label]="col.sortLabel">
+                    <span>{{ col.column.header }}</span>
+                    <ui-icon [name]="col.sortIcon" size="small" styleClass="sort-indicator" />
+                  </button>
+                } @else {
+                  <span class="column-title">{{ col.column.header }}</span>
+                }
+                @if (config.reorderableColumns) {
+                  <span class="column-reorder">
+                    <button
+                      #columnMoveButton
+                      type="button"
+                      [attr.data-column-field]="col.column.field"
+                      data-move-direction="-1"
+                      [attr.aria-label]="col.moveLeftLabel"
+                      [title]="col.moveLeftLabel"
+                      [disabled]="loading || $index === 0"
+                      (click)="moveColumn(col.column, -1)"
+                    >
+                      <ui-icon name="angle-left" size="small" />
+                    </button>
+                    <button
+                      #columnMoveButton
+                      type="button"
+                      [attr.data-column-field]="col.column.field"
+                      data-move-direction="1"
+                      [attr.aria-label]="col.moveRightLabel"
+                      [title]="col.moveRightLabel"
+                      [disabled]="loading || $index === lastColumnIndex"
+                      (click)="moveColumn(col.column, 1)"
+                    >
+                      <ui-icon name="angle-right" size="small" />
+                    </button>
+                  </span>
+                }
+              </div>
+              @if (config.resizableColumns) {
+                <button
+                  type="button"
+                  class="column-resizer"
+                  role="separator"
+                  [attr.aria-label]="col.resizeLabel"
+                  aria-orientation="vertical"
+                  [attr.aria-valuemin]="minColumnWidth"
+                  [attr.aria-valuenow]="col.resizeValue"
+                  [attr.aria-valuetext]="col.resizeValueText"
+                  (pointerdown)="startColumnResize($event, col.column, headerCell)"
+                  (keydown)="onColumnResizeKeydown($event, col.column, headerCell)"
+                >
+                  <span aria-hidden="true"></span>
+                </button>
+              }
+            </th>
+          }
+        </tr>
+        @if (columnFilters) {
+          <tr class="filter-row">
+            @if (rowExpansion) {
+              <th
+                class="expansion-column"
+                [class.is-frozen-expansion]="hasFrozen"
+                [style.left.px]="hasFrozen ? 0 : null"
+                scope="col"
+              >
+                <span class="sr-only">Expansion column</span>
               </th>
             }
-            @for (col of columns(); track col.field) {
+            @if (selectionMode) {
+              <th
+                class="selection-column"
+                [class.is-frozen-selection]="hasFrozen"
+                [style.left.px]="selectionLeft"
+                scope="col"
+              >
+                <span class="sr-only">Column filters</span>
+              </th>
+            }
+            @for (col of columnViewList; track col.column.field) {
               <th
                 [style.width]="col.width"
-                [style.text-align]="col.align || 'left'"
+                [style.left]="col.frozenLeft"
+                [class.is-frozen]="col.frozen"
+                scope="col"
               >
-                {{ col.header }}
+                @if (col.column.filterable) {
+                  <div class="column-filter-stack">
+                    <label class="column-filter">
+                      <span class="sr-only">Filter {{ col.column.header }}</span>
+                      <ui-icon name="filter" size="small" />
+                      <input
+                        [id]="col.filterId"
+                        type="search"
+                        [value]="col.filterValue"
+                        (input)="onColumnFilter(col.column.field, $event)"
+                        [placeholder]="'Filter ' + col.column.header"
+                        [attr.aria-controls]="resolvedTableId"
+                        [attr.aria-describedby]="resolvedStatusId"
+                        [disabled]="loading"
+                      />
+                    </label>
+                    @if (config.filterMatchModeSelector && col.filterMatchModeOptions.length > 1) {
+                      <select
+                        class="column-filter-mode"
+                        [disabled]="loading"
+                        [attr.aria-label]="'Match mode for ' + col.column.header + ' filter'"
+                        (change)="onColumnFilterMatchMode(col.column.field, $event)"
+                      >
+                        @for (mode of col.filterMatchModeOptions; track mode.value) {
+                          <option [value]="mode.value" [selected]="mode.value === col.filterMatchMode">{{ mode.label }}</option>
+                        }
+                      </select>
+                    }
+                  </div>
+                } @else {
+                  <span class="sr-only">No filter for {{ col.column.header }}</span>
+                }
               </th>
             }
           </tr>
-          </thead>
+        }
+      </thead>
 
-          <tbody>
-          @if (mergedConfig().loading) {
-            @for (_ of [1,2,3,4,5]; track $index) {
-              <tr>
-                @if (mergedConfig().selectionMode === 'multiple') {
-                  <td><span class="table-skeleton"></span></td>
-                }
-                @for (col of columns(); track col.field) {
-                  <td><span class="table-skeleton"></span></td>
-                }
+      <tbody>
+        @if (loading) {
+          @for (skeletonRow of skeletonRowViews; track skeletonRow.id) {
+            <tr>
+              @if (rowExpansion) {
+                <td
+                  class="expansion-column"
+                  [class.is-frozen-expansion]="hasFrozen"
+                  [style.left.px]="hasFrozen ? 0 : null"
+                ><span class="table-skeleton"></span></td>
+              }
+              @if (selectionMode) {
+                <td
+                  class="selection-column"
+                  [class.is-frozen-selection]="hasFrozen"
+                  [style.left.px]="selectionLeft"
+                ><span class="table-skeleton"></span></td>
+              }
+              @for (col of columnViewList; track col.column.field) {
+                <td
+                  [style.width]="col.width"
+                  [style.left]="col.frozenLeft"
+                  [class.is-frozen]="col.frozen"
+                  [attr.data-label]="col.column.header"
+                ><span class="table-skeleton"></span></td>
+              }
+            </tr>
+          }
+        } @else {
+          @if (topSpacer > 0) {
+            <tr class="virtual-spacer-row" aria-hidden="true">
+              <td [attr.colspan]="colspan" [style.height.px]="topSpacer"></td>
+            </tr>
+          }
+          @for (row of renderedRows; track row.key) {
+            @if (row.group) {
+              <tr class="group-row">
+                <th class="group-row-heading" [attr.colspan]="colspan" scope="colgroup">
+                  @if (rowGroupTemplate(); as template) {
+                    <ng-container *ngTemplateOutlet="template; context: row.group.context" />
+                  } @else {
+                    <span>{{ row.group.label }}</span>
+                    <small>{{ row.group.count }} records</small>
+                  }
+                </th>
               </tr>
             }
-          } @else {
-          @for (row of filteredData(); track $index) {
-          <tr>
-            @if (mergedConfig().selectionMode === 'multiple') {
-              <td>
-                <mat-checkbox [checked]="isSelected(row)" (change)="toggleRow(row, $event.checked)" />
-              </td>
-            }
-            @for (col of columns(); track col.field) {
-              <td [style.text-align]="col.align || 'left'">
-                @switch (col.type) {
-                  @case ('currency') {
-                    {{ formatCurrency(row[col.field]) }}
+            <tr [class.is-selected]="row.selected">
+              @if (rowExpansion) {
+                <td
+                  class="expansion-column"
+                  [class.is-frozen-expansion]="hasFrozen"
+                  [style.left.px]="hasFrozen ? 0 : null"
+                >
+                  <button
+                    type="button"
+                    class="row-expander"
+                    [attr.aria-label]="row.expansionLabel"
+                    [attr.aria-expanded]="row.expanded"
+                    [attr.aria-controls]="row.expanded ? row.expansionId : null"
+                    (click)="toggleRowExpansion(row)"
+                  >
+                    <ui-icon [name]="row.expanded ? 'chevron-down' : 'chevron-right'" size="small" />
+                  </button>
+                </td>
+              }
+              @if (selectionMode) {
+                <td
+                  class="selection-column"
+                  [class.is-frozen-selection]="hasFrozen"
+                  [style.left.px]="selectionLeft"
+                >
+                  <mat-checkbox
+                    [checked]="row.selected"
+                    (change)="toggleRow(row.row, $event.checked)"
+                    [aria-label]="row.selectionLabel"
+                  />
+                </td>
+              }
+              @for (cell of row.cells; track cell.column.field) {
+                <td
+                  [style.width]="cell.width"
+                  [style.text-align]="cell.align"
+                  [style.left]="cell.frozenLeft"
+                  [class.is-frozen]="cell.frozen"
+                  [attr.data-label]="cell.column.header"
+                >
+                  @switch (cell.column.type) {
+                    @case ('currency') {
+                      {{ cell.displayValue }}
+                    }
+                    @case ('date') {
+                      {{ cell.displayValue }}
+                    }
+                    @case ('boolean') {
+                      <span class="boolean-state" [class.is-true]="cell.booleanValue">
+                        {{ cell.booleanValue ? 'Yes' : 'No' }}
+                      </span>
+                    }
+                    @case ('status') {
+                      <span class="status-tag" [class]="cell.statusClass">
+                        {{ cell.displayValue }}
+                      </span>
+                    }
+                    @case ('avatar') {
+                      <img [src]="cell.displayValue" [alt]="cell.avatarAlt" class="avatar-img" />
+                    }
+                    @case ('actions') {
+                      <div class="action-buttons">
+                        @for (action of cell.actions; track action.id) {
+                          <button
+                            mat-button
+                            type="button"
+                            [disabled]="action.disabled"
+                            [color]="action.severity === 'danger' ? 'warn' : null"
+                            [attr.aria-label]="action.ariaLabel"
+                            (click)="onAction(action, row.row)"
+                          >
+                            @if (action.icon) {
+                              <ui-icon [name]="action.icon" size="small" />
+                            }
+                            {{ action.label }}
+                          </button>
+                        }
+                      </div>
+                    }
+                    @case ('template') {
+                      <ng-container *ngTemplateOutlet="cell.column.template; context: cell.templateContext" />
+                    }
+                    @default {
+                      {{ cell.displayValue }}
+                    }
                   }
-                  @case ('date') {
-                    {{ formatDate(row[col.field]) }}
-                  }
-                  @case ('boolean') {
-                    <span [style.color]="row[col.field] ? '#16a34a' : '#dc2626'">{{ row[col.field] ? 'Yes' : 'No' }}</span>
-                  }
-                  @case ('status') {
-                    <span class="status-tag" [class]="'status-' + getStatusSeverity(row[col.field])">{{ row[col.field] }}</span>
-                  }
-                  @case ('avatar') {
-                    <img [src]="row[col.field]" [alt]="row['name'] || 'Avatar'" class="avatar-img" />
-                  }
-                  @case ('actions') {
-                    <div class="action-buttons">
-                      <button mat-button type="button" (click)="onAction('view', row)">View</button>
-                      <button mat-button type="button" (click)="onAction('edit', row)">Edit</button>
-                      <button mat-button type="button" (click)="onAction('delete', row)">Delete</button>
+                </td>
+              }
+            </tr>
+            @if (row.expanded) {
+              <tr class="expansion-row" [id]="row.expansionId">
+                <td [attr.colspan]="colspan">
+                  @if (rowExpansionTemplate(); as template) {
+                    <ng-container *ngTemplateOutlet="template; context: row.expansionTemplateContext" />
+                  } @else {
+                    <div class="expansion-panel">
+                      @for (cell of row.cells; track cell.column.field) {
+                        <span>
+                          <strong>{{ cell.column.header }}</strong>
+                          {{ cell.displayValue }}
+                        </span>
+                      }
                     </div>
                   }
-                  @case ('template') {
-                    <ng-container *ngTemplateOutlet="col.template; context: { $implicit: row, column: col }" />
-                  }
-                  @default {
-                    {{ row[col.field] }}
-                  }
-                }
-              </td>
+                </td>
+              </tr>
             }
-          </tr>
           } @empty {
-          <tr>
-            <td [attr.colspan]="columns().length + (mergedConfig().selectionMode === 'multiple' ? 1 : 0)">
-              <div class="empty-message">
-                <p>{{ mergedConfig().emptyMessage }}</p>
-              </div>
-            </td>
-          </tr>
+            <tr>
+              <td [attr.colspan]="colspan">
+                <div class="empty-message">
+                  <strong>{{ config.emptyMessage }}</strong>
+                  @if (hasFilterValue) {
+                    <span>Try a different search term or clear the filter.</span>
+                  }
+                </div>
+              </td>
+            </tr>
           }
+          @if (bottomSpacer > 0) {
+            <tr class="virtual-spacer-row" aria-hidden="true">
+              <td [attr.colspan]="colspan" [style.height.px]="bottomSpacer"></td>
+            </tr>
           }
-          </tbody>
-        </table>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (config.paginator) {
+    <div class="ui-table-paginator" aria-label="Table pagination">
+      <div class="page-size-control">
+        <span>Rows</span>
+        <select [value]="pageSize" (change)="onPageSizeChange($event)" aria-label="Rows per page">
+          @for (option of pageSizeOptionList; track option) {
+            <option [value]="option">{{ option }}</option>
+          }
+        </select>
       </div>
 
+      @if (config.showCurrentPageReport) {
+        <span class="page-report">{{ first }}-{{ last }} of {{ total }}</span>
+      }
+
+      <div class="page-actions">
+        <button mat-button type="button" (click)="goToFirstPage()" [disabled]="!canPrevious" aria-label="First page">First</button>
+        <button mat-button type="button" (click)="goToPreviousPage()" [disabled]="!canPrevious">Previous</button>
+        <button mat-button type="button" (click)="goToNextPage()" [disabled]="!canNext">Next</button>
+        <button mat-button type="button" (click)="goToLastPage()" [disabled]="!canNext" aria-label="Last page">Last</button>
+      </div>
     </div>
+  }
+</div>

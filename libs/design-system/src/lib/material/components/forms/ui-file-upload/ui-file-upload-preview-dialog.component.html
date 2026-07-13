@@ -1,0 +1,24 @@
+<div class="ufp-backdrop" (click)="close.emit()">
+  <section
+    class="ufp"
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+    cdkTrapFocus
+    [cdkTrapFocusAutoCapture]="true"
+    [attr.aria-label]="'Preview ' + imageName()"
+    (click)="$event.stopPropagation()"
+    (keydown.escape)="close.emit()"
+  >
+    <button class="ufp-close" type="button" aria-label="Close preview" (click)="close.emit()">
+      <ui-icon name="times" size="small" />
+    </button>
+    <div class="ufp-stage">
+      @if (image()) {
+        <img [src]="imageUrl()" [alt]="imageName()" />
+      } @else {
+        <iframe [src]="trustedUrl()" [title]="imageName()"></iframe>
+      }
+    </div>
+  </section>
+</div>

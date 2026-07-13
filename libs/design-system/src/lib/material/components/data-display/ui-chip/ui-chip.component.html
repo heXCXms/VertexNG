@@ -1,12 +1,25 @@
-<span class="ui-chip" [class]="chipClass()">
-  @if (image()) {
-    <img [src]="image()" [alt]="alt()" />
+@let view = chipView();
+
+<span
+  [class]="'ui-chip ' + view.className"
+  [attr.role]="view.role"
+  [attr.tabindex]="view.tabIndex"
+  [attr.aria-label]="view.ariaLabel"
+  [attr.aria-pressed]="view.ariaPressed"
+  [attr.aria-disabled]="view.ariaDisabled"
+  (click)="onChipClick($event)"
+  (keydown)="onChipKeydown($event)"
+>
+  @if (view.image) {
+    <img [src]="view.image" [alt]="view.alt" />
   }
-  @if (icon()) {
-    <span class="ui-chip-icon" [class]="icon()"></span>
+  @if (view.icon) {
+    <ui-icon [name]="view.icon" size="small" styleClass="ui-chip-icon" />
   }
-  <span>{{ label() }}</span>
-  @if (removable()) {
-    <button type="button" aria-label="Remove" (click)="onRemoveEvent($event)">x</button>
+  <span class="ui-chip-label">{{ view.label }}</span>
+  @if (view.removable) {
+    <button type="button" [disabled]="view.disabled" [attr.aria-label]="view.removeAriaLabel" (click)="onRemoveEvent($event)">
+      <ui-icon name="times" size="small" />
+    </button>
   }
 </span>

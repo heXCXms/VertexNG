@@ -1,0 +1,13 @@
+{
+  "name": "@vertexng/design-system-types",
+  "version": "0.1.0",
+  "description": "Shared types and mappers for the Angular Signal Forms design system.",
+  "license": "MIT",
+  "sideEffects": false,
+  "peerDependencies": {
+    "@angular/core": "^22.0.0"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  }
+}

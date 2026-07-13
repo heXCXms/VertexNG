@@ -13,6 +13,37 @@ export interface UiFieldMessageOptions {
   customMessages?: Record<string, string>;
 }
 
+export interface UiCompositeFieldState<T> {
+  value: Signal<T>;
+  disabled: Signal<boolean>;
+  readonly: Signal<boolean>;
+  required: Signal<boolean>;
+  invalid: Signal<boolean>;
+  touched: Signal<boolean>;
+  dirty: Signal<boolean>;
+  showErrors: Signal<boolean>;
+  setValue(value: T): void;
+  touch(): void;
+  dirtyValue(): void;
+}
+
+export function createCompositeFieldState<T>(control: Signal<UiField<T>>): UiCompositeFieldState<T> {
+  const state = computed(() => control()());
+  return {
+    value: computed(() => state().value()),
+    disabled: computed(() => state().disabled()),
+    readonly: computed(() => state().readonly()),
+    required: computed(() => state().required()),
+    invalid: computed(() => state().invalid()),
+    touched: computed(() => state().touched()),
+    dirty: computed(() => state().dirty()),
+    showErrors: computed(() => shouldShowErrors(state())),
+    setValue: value => state().value.set(value),
+    touch: () => state().markAsTouched(),
+    dirtyValue: () => state().markAsDirty()
+  };
+}
+
 export function fieldState<T>(control: UiField<T>): FieldState<T> {
   return control();
 }

@@ -1,5 +1,5 @@
-export interface UIDataOptions<T = any> {
- id: string;
+export interface UIDataOptions<T = unknown> {
+ id: string | number;
  label: string;
  data?: T;
 }

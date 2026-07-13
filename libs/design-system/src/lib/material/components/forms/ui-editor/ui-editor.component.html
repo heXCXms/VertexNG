@@ -1,20 +1,80 @@
-<mat-form-field class="ui-editor-field" appearance="outline">
-  @if (label()) {
-    <mat-label>{{ label() }}</mat-label>
-  }
-  <textarea
-    matInput
-    [formField]="control()"
-    [style.height]="height()"
-    [placeholder]="placeholder()"
-    (input)="handleInput($event)"
-    (select)="handleSelectionChange($event)"
-  ></textarea>
+@let view = editorView();
 
-  @if (hint()) {
-    <mat-hint>{{ hint() }}</mat-hint>
+<div [class]="view.editorClass">
+  @if (view.showToolbar) {
+    <div class="ui-editor__toolbar" role="toolbar" [attr.aria-label]="view.toolbarLabel">
+      @for (action of view.toolbarActions; track action.format) {
+        <button
+          mat-icon-button
+          type="button"
+          class="ui-editor__tool"
+          [disabled]="view.toolDisabled"
+          [attr.aria-label]="action.label"
+          [matTooltip]="action.label"
+          (click)="applyFormat(action.format)"
+        >
+          @if (action.fallback) {
+            <span class="ui-editor__tool-text" aria-hidden="true">{{ action.fallback }}</span>
+          } @else {
+            <ui-icon [name]="action.icon" size="small" />
+          }
+        </button>
+      }
+    </div>
   }
-  @if (showErrors()) {
-    <mat-error>{{ errorMessage() }}</mat-error>
-  }
-</mat-form-field>
+
+  <div class="ui-editor__field">
+    @if (view.label) {
+      <label class="ui-editor__label" [id]="view.labelId" [for]="view.inputId">{{ view.label }}</label>
+    }
+
+    <div class="ui-editor__surface-wrap">
+      <div
+        #editorSurface
+        class="ui-editor__surface"
+        role="textbox"
+        [id]="view.inputId"
+        [style.height]="view.height"
+        [style.minHeight]="view.minHeight"
+        [attr.contenteditable]="view.contentEditable"
+        [attr.data-placeholder]="view.placeholder"
+        [attr.aria-label]="view.label ? null : view.placeholder || 'Editor'"
+        [attr.aria-labelledby]="view.labelId"
+        [attr.aria-describedby]="view.describedBy"
+        [attr.aria-invalid]="view.showErrors ? 'true' : null"
+        [attr.aria-required]="view.required ? 'true' : null"
+        [attr.aria-readonly]="view.readonly ? 'true' : null"
+        [attr.tabindex]="view.tabIndex"
+        (input)="handleInput($event)"
+        (beforeinput)="handleBeforeInput($event)"
+        (paste)="handlePaste($event)"
+        (drop)="handleLockedInteraction($event)"
+        (cut)="handleLockedInteraction($event)"
+        (mouseup)="handleSelectionChange($event)"
+        (keyup)="handleSelectionChange($event)"
+        (blur)="handleBlur()"
+        (focus)="handleFocus()"
+      ></div>
+
+      @if (view.canClear) {
+        <button class="ui-editor__clear" type="button" [attr.aria-label]="view.clearButtonAriaLabel" (click)="clearValue($event)">
+          <ui-icon name="times" size="small" styleClass="ui-editor__clear-icon" />
+        </button>
+      }
+    </div>
+
+    <div class="ui-editor__subscript">
+      <div class="ui-editor__messages">
+        @if (view.hint && !view.showErrors) {
+          <p class="ui-editor__hint" [id]="view.hintId">{{ view.hint }}</p>
+        }
+        @if (view.showErrors) {
+          <p class="ui-editor__error" [id]="view.errorId">{{ view.errorMessage }}</p>
+        }
+      </div>
+      @if (view.showCharacterCount) {
+        <p class="ui-editor__count" [id]="view.countId">{{ view.characterCount }} / {{ view.maxLength }}</p>
+      }
+    </div>
+  </div>
+</div>

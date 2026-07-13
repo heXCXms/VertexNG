@@ -1,0 +1,59 @@
+@let view = otpView();
+
+<fieldset
+  [class]="view.wrapperClasses"
+  [attr.aria-label]="view.ariaLabel"
+  [attr.aria-labelledby]="view.ariaLabelledBy"
+  [attr.aria-describedby]="view.ariaDescribedBy"
+  [attr.aria-invalid]="view.ariaInvalid"
+>
+  @if (view.label) {
+    <legend class="ui-otp-label" [id]="view.labelId">
+      {{ view.label }}
+      @if (view.required) {
+        <span class="ui-otp-label__required" aria-hidden="true">*</span>
+      }
+    </legend>
+  }
+
+  <div class="ui-otp-slots">
+    @for (slot of view.slots; track slot.index) {
+      <input
+        #otpInput
+        class="ui-otp-input"
+        [id]="slot.id"
+        [type]="slot.type"
+        [inputMode]="slot.inputMode"
+        [value]="slot.character"
+        [disabled]="slot.disabled"
+        [readonly]="slot.readonly"
+        [required]="slot.required"
+        [attr.aria-required]="slot.required"
+        [attr.autocomplete]="slot.autocomplete"
+        [attr.aria-label]="slot.ariaLabel"
+        [attr.aria-describedby]="slot.ariaDescribedBy"
+        [attr.aria-invalid]="slot.ariaInvalid"
+        [attr.aria-readonly]="slot.ariaReadonly"
+        autocapitalize="characters"
+        spellcheck="false"
+        maxlength="1"
+        (beforeinput)="handleBeforeInput(slot.index, $event)"
+        (input)="handleInput(slot.index, $event)"
+        (keydown)="handleKeyDown(slot.index, $event)"
+        (paste)="handlePaste(slot.index, $event)"
+        (focus)="handleFocus(slot.index)"
+        (blur)="handleBlur()"
+      />
+
+      @if (slot.showSeparator) {
+        <span class="ui-otp-separator" aria-hidden="true"></span>
+      }
+    }
+  </div>
+
+  @if (view.showErrors) {
+    <div class="ui-control-subscript ui-control-subscript-error" [id]="view.subscriptId" aria-live="polite">{{ view.errorMessage }}</div>
+  } @else if (view.hint) {
+    <div class="ui-control-subscript" [id]="view.subscriptId">{{ view.hint }}</div>
+  }
+</fieldset>

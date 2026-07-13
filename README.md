@@ -1,111 +1,162 @@
-# Angular Signal Form Design System
+<div align="center">
+  <img src="libs/design-system/src/lib/assets/icons/brand-mark.svg" width="88" height="88" alt="VertexNG logo">
 
-Angular 22 + Angular Material 22 workbench for building and validating a reusable signal-first form design system.
+  # VertexNG
 
-The shared component wrappers live under `libs/design-system`. Treat that folder as the design-system implementation area. The surrounding app is the documentation and testing workbench.
+  **A production-focused Angular design system built for Signal Forms.**
 
-## Stack
+  Angular Material foundations, typed component APIs, enterprise interaction patterns, and a dedicated documentation workbench.
 
-- Angular `22.0`
-- Angular Material `22.0`
-- Angular Material prebuilt theme
-- TanStack Angular Query for async demo data caching
-- Tailwind CSS with `tw-` prefix
-- Standalone Angular components and signal APIs
+  ![Angular](https://img.shields.io/badge/Angular-22-dd0031?logo=angular&logoColor=white)
+  ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178c6?logo=typescript&logoColor=white)
+  ![Nx](https://img.shields.io/badge/Nx-23-143055?logo=nx&logoColor=white)
+  ![License](https://img.shields.io/badge/license-MIT-a3e635)
+</div>
 
-## Commands
+> [!IMPORTANT]
+> VertexNG is currently a private pre-release workspace. The package names document the intended public API but are not yet published to npm.
 
-Start the workbench:
+## Why VertexNG
 
-```sh
+VertexNG provides a consistent Angular component layer for teams building dense, data-driven applications. It keeps Angular Material behavior and accessibility while exposing focused APIs designed around standalone components, signals, and Angular Signal Forms.
+
+- **Signal Forms first**: form wrappers accept typed signal fields rather than `FormControl`.
+- **Enterprise-ready controls**: forms, filters, data display, feedback, navigation, layout, and overlays.
+- **Material-backed behavior**: keyboard handling, focus management, overlays, and accessibility use proven Angular Material foundations.
+- **Typed integration**: shared option, document, table, menu, and mapper contracts live in a separate types package.
+- **Three production themes**: Light, Graphite, and Midnight use shared semantic tokens.
+- **Living documentation**: every route combines an interactive example, source snippets, and generated API tables.
+- **QA-oriented workbench**: responsive layouts and isolated examples make regressions visible before release.
+
+## Component Coverage
+
+| Area | Components |
+| --- | --- |
+| Forms | Input, number, password, OTP, phone, textarea, editor, checkbox, radio, toggle, slider, rating, signature |
+| Selection | Select, dropdown, multi-select, tree-select, autocomplete, select-search, segmented control, transfer list |
+| Date and time | Datepicker, date range, date-time range, time picker |
+| Workflows | File upload, color picker, filter builder, control group |
+| Data display | Table, virtual scroller, tree, list, image, gallery, avatar, chip, badge, empty state, icon |
+| Feedback | Toast, message, inline banner, progress bar, spinner, skeleton, loading overlay |
+| Layout and navigation | Card, accordion, divider, splitter, stepper, tabs, breadcrumb, paginator |
+| Overlays | Dialog, confirmation, drawer, menu, popover, tooltip |
+
+## Quick Start
+
+### Requirements
+
+- Node.js `^20.19.0 || ^22.12.0 || ^24.0.0`
+- npm `>=10`
+- Angular `22`
+
+### Run the workbench
+
+```bash
+git clone https://github.com/heXCXms/VertexNG.git
+cd VertexNG
+npm ci
 npm start
 ```
 
-Equivalent Nx command:
+Open `http://localhost:4200/design-system`.
 
-```sh
-npm run nx -- serve demo
-```
-
-Build for production:
-
-```sh
-npm run build
-```
-
-Equivalent Nx command:
-
-```sh
-npm run nx -- build demo
-```
-
-Run the default verification:
-
-```sh
-npm run check
-```
-
-Validate local agent skills:
-
-```sh
-npm run agent:check-skills
-```
-
-List pending agent learning notes:
-
-```sh
-npm run agent:learn -- list
-```
-
-Run tests when specs are present:
-
-```sh
-npm test
-```
-
-## Project Layout
-
-- `apps/demo`: single demo application that showcases the design-system examples.
-- `libs/design-system`: reusable UI component wrappers organized into `material` and `custom` areas.
-- `libs/design-system-types`: shared interfaces, models, mappers, helpers, and utilities.
-- `libs/design-system/src/lib/assets`: reusable SVG assets and the centralized icon registry.
-- `nx.json` and each `project.json`: Nx project graph and task metadata.
-- `apps/demo/src/app/component/all`: main design-system workbench page.
-- `apps/demo/src/app/component/test`: isolated playground for experiments before promoting examples.
-- `apps/demo/src/app/data`: deterministic demo data services for workbench scenarios.
-- `.codex/skills/angular-signal-form-design-system`: local Codex skill for this design-system repo.
-- `.agents`: repo-local agent workflows for design matching, styling, wrapper selection, self-review, and self-learning.
-
-## Working Rules
-
-- Do not make broad changes inside `libs/design-system` or `libs/design-system-types` unless the task is explicitly about reusable library behavior.
-- Use the workbench pages to document behavior, variants, and integration examples.
-- Keep examples realistic: forms, tables, overlays, navigation, loading states, validation, and empty states.
-- Run `npm run build` before handing off production-facing changes.
-
-## Angular Compatibility
-
-Angular 22 requires Node `^20.19.0 || ^22.12.0 || ^24.0.0`, TypeScript `>=6.0.0 <6.1.0`, and RxJS `^6.5.3 || ^7.4.0`.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+### Build the libraries
 
 ```bash
-ng test
+npm run build:libs
 ```
 
-## Running end-to-end tests
+The package outputs are written to:
 
-For end-to-end (e2e) testing, run:
+```text
+dist/libs/design-system-types
+dist/libs/design-system
+```
+
+## Signal Forms Example
+
+```ts
+import { Component, signal } from '@angular/core';
+import { form, required } from '@angular/forms/signals';
+import { UiInputComponent } from '@vertexng/design-system';
+
+@Component({
+  standalone: true,
+  imports: [UiInputComponent],
+  template: `
+    <ui-input
+      [control]="profileForm.fullName"
+      label="Full name"
+      autocomplete="name"
+      [showClear]="true"
+    />
+  `
+})
+export class ProfileEditorComponent {
+  private readonly model = signal({ fullName: '' });
+
+  protected readonly profileForm = form(this.model, path => {
+    required(path.fullName, { message: 'Full name is required' });
+  });
+}
+```
+
+Component selectors remain intentionally compact and framework-neutral:
+
+```html
+<ui-button label="Save" />
+<ui-select [control]="form.status" [options]="statusOptions" />
+<ui-toast position="top-right" />
+```
+
+## Packages
+
+| Package | Responsibility |
+| --- | --- |
+| `@vertexng/design-system` | Standalone components, services, themes, styles, and icon registry |
+| `@vertexng/design-system-types` | Shared interfaces, mappers, models, and utility types |
+
+## Workspace
+
+```text
+apps/demo/                  Documentation and QA workbench
+libs/design-system/         Reusable VertexNG components and styles
+libs/design-system-types/   Shared contracts and mapping utilities
+e2e/                        Browser and accessibility coverage
+scripts/                    Architecture and API validation
+docs/                       Migration and engineering documentation
+```
+
+## Quality Commands
 
 ```bash
-ng e2e
+npm run check          # Compile and validate the demo
+npm run build          # Production workbench build
+npm run build:libs     # Package both libraries
+npm run ds:validate    # Enforce design-system architecture rules
+npm run ds:api:check   # Verify generated API documentation is current
+npm test               # Run unit and regression specifications
+npm run test:e2e       # Run browser coverage when Playwright browsers are installed
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+## Themes and Icons
 
-## Additional Resources
+VertexNG uses semantic CSS tokens rather than component-specific palettes. Theme values are defined in `apps/demo/src/styles.css`, while reusable library tokens live under `libs/design-system/src/lib/styles`.
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Icons are resolved through the centralized VertexNG registry. The workbench uses local SVG assets and Lucide icons instead of PrimeIcons.
 
+## Documentation
+
+- [Library usage](libs/design-system/README.md)
+- [PrimeNG migration](docs/MIGRATION.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security](SECURITY.md)
+- **Engineering article:** Medium link will be added after publication.
+
+## Status
+
+VertexNG is under active development. APIs may change before the first stable release. Review generated API tables and migration guidance before integrating it into another application.
+
+## License
+
+Licensed under the [MIT License](LICENSE).

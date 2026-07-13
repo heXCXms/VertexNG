@@ -1,38 +1,66 @@
-<div class="ui-input-number-wrapper">
-  <mat-form-field class="ui-input-number-field" [class]="styleClass()" appearance="outline" [floatLabel]="floatLabel() ? 'always' : 'auto'">
+<div
+  [class]="wrapperClasses()"
+>
+  <mat-form-field class="ui-input-number-field" appearance="outline" [floatLabel]="shouldFloatLabel() ? 'always' : 'auto'">
     @if (label()) {
       <mat-label>{{ label() }}</mat-label>
     }
     @if (effectivePrefix()) {
-      <span matPrefix>{{ effectivePrefix() }}</span>
+      <span matTextPrefix class="ui-input-number-affix ui-input-number-affix--prefix">{{ effectivePrefix() }}</span>
     }
     <input
       matInput
-      [formField]="control()"
-      type="number"
-      [id]="inputId()"
+      type="text"
+      role="spinbutton"
+      [id]="resolvedInputId()"
+      [value]="inputValue()"
       [placeholder]="placeholder()"
-      [step]="step()"
+      [disabled]="isDisabled()"
+      [readonly]="isReadonly()"
+      [required]="isRequired()"
       [class]="inputStyleClass()"
+      [attr.inputmode]="allowDecimal() ? 'decimal' : 'numeric'"
+      [attr.aria-valuemin]="min()"
+      [attr.aria-valuemax]="max()"
+      [attr.aria-valuenow]="field().value()"
+      [attr.aria-invalid]="showErrors() ? 'true' : null"
+      [attr.aria-describedby]="subscriptId()"
+      (beforeinput)="handleBeforeInput($event)"
       (input)="handleInput($event)"
+      (paste)="handlePaste($event)"
       (blur)="handleBlur($event)"
-      (focus)="onFocus.emit($event)"
-      (keydown)="onKeyDown.emit($event)"
+      (focus)="handleFocus($event)"
+      (keydown)="handleKeyDown($event)"
     />
     @if (suffix()) {
-      <span matSuffix>{{ suffix() }}</span>
+      <span matTextSuffix class="ui-input-number-affix ui-input-number-affix--suffix">{{ suffix() }}</span>
+    }
+    @if (showClear() && hasValue() && !isReadonly()) {
+      <button mat-icon-button matSuffix type="button" [attr.aria-label]="clearButtonAriaLabel()" [disabled]="isDisabled()" (click)="clear($event)">
+        <ui-icon name="times" size="small" styleClass="ui-input-number-action-icon" />
+      </button>
     }
     @if (showButtons()) {
-      <button mat-icon-button matSuffix type="button" [disabled]="isDisabled()" (click)="stepBy(step())">+</button>
-    }
-    @if (showButtons()) {
-      <button mat-icon-button matSuffix type="button" [disabled]="isDisabled()" (click)="stepBy(-step())">-</button>
+      <span
+        matSuffix
+        class="ui-input-number-stepper"
+        [class.is-stacked]="buttonLayout() === 'stacked'"
+        [class.is-horizontal]="buttonLayout() === 'horizontal'"
+        [class.is-vertical]="buttonLayout() === 'vertical'"
+      >
+        <button mat-icon-button type="button" [attr.aria-label]="increaseButtonAriaLabel()" [disabled]="!canIncrement()" (click)="stepBy(step(), $event)">
+          <ui-icon name="plus" size="small" styleClass="ui-input-number-action-icon" />
+        </button>
+        <button mat-icon-button type="button" [attr.aria-label]="decreaseButtonAriaLabel()" [disabled]="!canDecrement()" (click)="stepBy(-step(), $event)">
+          <ui-icon name="minus" size="small" styleClass="ui-input-number-action-icon" />
+        </button>
+      </span>
     }
     @if (hint()) {
-      <mat-hint>{{ hint() }}</mat-hint>
+      <mat-hint [id]="subscriptId()">{{ hint() }}</mat-hint>
     }
     @if (showErrors()) {
-      <mat-error>{{ errorMessage() }}</mat-error>
+      <mat-error [id]="subscriptId()">{{ errorMessage() }}</mat-error>
     }
   </mat-form-field>
 </div>

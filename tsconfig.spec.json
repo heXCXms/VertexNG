@@ -7,12 +7,11 @@
       "jasmine"
     ]
   },
-  "files": [
-    "src/test.ts",
-  ],
   "include": [
-    "src/**/*.spec.ts",
-    "src/**/*.d.ts"
+    "apps/demo/src/**/*.spec.ts",
+    "apps/demo/src/**/*.d.ts",
+    "libs/**/*.spec.ts",
+    "libs/**/*.d.ts"
   ],
   "angularCompilerOptions": {
     "extendedDiagnostics": {

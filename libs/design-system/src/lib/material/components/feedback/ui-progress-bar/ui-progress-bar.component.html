@@ -1,21 +1,34 @@
-<div class="ui-progress-bar-wrapper">
-      @if (label() && showLabel()) {
-        <div class="ui-progress-header">
-          <span class="ui-progress-label">{{ label() }}</span>
-          @if (mode() === 'determinate' && showValue()) {
-            <span class="ui-progress-value">{{ value() }}%</span>
-          }
-        </div>
-      }
+@let view = progressView();
 
-      <mat-progress-bar
-        [value]="value()"
-        [mode]="mode()"
-        [class]="progressBarClass()"
-        [style.height]="height()"
-      />
-
-      @if (hint()) {
-        <small class="ui-progress-hint">{{ hint() }}</small>
+<div [id]="view.id" [class]="'ui-progress-bar-wrapper ' + view.wrapperClass" [attr.aria-disabled]="view.ariaDisabled">
+  @if (view.showLabel) {
+    <div class="ui-progress-header">
+      <span class="ui-progress-label" [id]="view.labelId">{{ view.label }}</span>
+      @if (view.showHeaderValue) {
+        <span class="ui-progress-value">{{ view.displayText }}</span>
       }
     </div>
+  }
+
+  <mat-progress-bar
+    [value]="view.value"
+    [bufferValue]="view.bufferValue"
+    [mode]="view.mode"
+    [class]="view.progressClass"
+    [style.height]="view.height"
+    [attr.aria-label]="view.accessibleLabel"
+    [attr.aria-labelledby]="view.ariaLabelledBy"
+    [attr.aria-describedby]="view.ariaDescribedBy"
+    [attr.aria-busy]="view.ariaBusy"
+    [attr.aria-disabled]="view.ariaDisabled"
+    [attr.aria-valuetext]="view.accessibleValueText"
+  />
+
+  @if (view.showBufferText) {
+    <div class="ui-progress-buffer" [id]="view.bufferId">{{ view.bufferText }}</div>
+  }
+
+  @if (view.hint) {
+    <small class="ui-progress-hint" [id]="view.hintId">{{ view.hint }}</small>
+  }
+</div>

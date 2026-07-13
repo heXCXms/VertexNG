@@ -1,31 +1,48 @@
-<div class="ui-checkbox-wrapper">
-  @if (useNativeFormField()) {
+@let view = checkboxView();
+
+<div [class]="view.wrapperClasses">
+  @if (view.useNativeFormField) {
     <mat-checkbox
       [formField]="control()"
-      [id]="inputId()"
-      [name]="name()"
-      [class]="styleClass()"
+      [id]="view.inputId"
+      [name]="view.name"
+      [class]="view.styleClass"
+      [attr.aria-label]="view.ariaLabel"
+      [attr.aria-describedby]="view.describedBy"
+      (change)="handleNativeChange($event)"
       (blur)="handleBlur()"
     >
-      {{ label() }}
+      {{ view.label }}
+      @if (view.required) {
+        <span class="ui-checkbox-required" aria-hidden="true">*</span>
+      }
     </mat-checkbox>
   } @else {
     <mat-checkbox
-      [id]="inputId()"
-      [name]="name()"
-      [checked]="isChecked()"
-      [disabled]="isDisabled()"
-      [class]="styleClass()"
+      [id]="view.inputId"
+      [name]="view.name"
+      [checked]="view.checked"
+      [indeterminate]="view.indeterminate"
+      [disabled]="view.disabled"
+      [class]="view.styleClass"
+      [attr.aria-label]="view.ariaLabel"
+      [attr.aria-describedby]="view.describedBy"
+      [attr.aria-required]="view.required"
+      [attr.aria-invalid]="view.showErrors"
+      [attr.aria-readonly]="view.readonly"
       (change)="handleChange($event)"
       (blur)="handleBlur()"
     >
-      {{ label() }}
+      {{ view.label }}
+      @if (view.required) {
+        <span class="ui-checkbox-required" aria-hidden="true">*</span>
+      }
     </mat-checkbox>
   }
 
-  @if (showErrors()) {
-    <div class="ui-control-subscript ui-control-subscript-error" aria-live="polite">{{ errorMessage() }}</div>
-  } @else if (hint()) {
-    <div class="ui-control-subscript">{{ hint() }}</div>
+  @if (view.showErrors) {
+    <div class="ui-control-subscript ui-control-subscript-error" [id]="view.subscriptId" aria-live="polite">{{ view.errorMessage }}</div>
+  } @else if (view.hint) {
+    <div class="ui-control-subscript" [id]="view.subscriptId">{{ view.hint }}</div>
   }
 </div>

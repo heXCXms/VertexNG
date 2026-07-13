@@ -1,5 +1,106 @@
 @use '../shared/form-control-theme' as form;
 
+.ui-tree-select-wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
 .ui-tree-select-field {
   @include form.premium-form-field;
+}
+
+.ui-tree-select-trigger,
+.ui-tree-select-node {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  gap: 0.5rem;
+}
+
+.ui-tree-select-trigger__label,
+.ui-tree-select-node__label,
+.ui-tree-select-node__path {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-tree-select-chips {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  gap: 0.25rem;
+  overflow: hidden;
+}
+
+.ui-tree-select-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 9rem;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  overflow: hidden;
+  border: 1px solid var(--ds-border, #e4e4e7);
+  border-radius: 999px;
+  background: var(--ds-surface-muted, #f4f4f5);
+  color: var(--ds-text, #09090b);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-tree-select-node {
+  width: 100%;
+  padding-left: calc(var(--ui-tree-select-node-depth, 0) * 1rem);
+}
+
+.ui-tree-select-node__icon {
+  flex: 0 0 auto;
+  color: var(--ds-text-muted, #71717a);
+  font-size: 0.875rem;
+}
+
+.ui-tree-select-node__content {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ui-tree-select-node__path {
+  color: var(--ds-text-muted, #71717a);
+  font-size: 0.75rem;
+  line-height: 1.1;
+}
+
+.ui-tree-select-filter {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--ds-border, #e4e4e7);
+  background: var(--ds-surface-card, #ffffff);
+  color: var(--ds-text-muted, #71717a);
+}
+
+.ui-tree-select-filter__input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ds-text, #09090b);
+  font: inherit;
+
+  &::placeholder {
+    color: var(--ds-text-muted, #71717a);
+  }
 }

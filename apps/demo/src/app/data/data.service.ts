@@ -13,8 +13,6 @@ export interface IDataRequestOptions {
 export type IUserPage = IPageableData<IUserData>;
 
 const USER_COUNT = 500;
-const DEFAULT_DELAY_MS = 250;
-const SEARCH_DELAY_MS = 150;
 
 const FIRST_NAMES = [
   'James', 'Mary', 'John', 'Patricia', 'Robert', 'Jennifer', 'Michael', 'Linda',
@@ -61,7 +59,7 @@ export class DataService {
   }
 
   async getUsers(options: IDataRequestOptions): Promise<IUserPage> {
-    return delay(pageUsers(this.users, normalizeRequestOptions(options)), DEFAULT_DELAY_MS);
+    return pageUsers(this.users, normalizeRequestOptions(options));
   }
 
   async searchUsers(query: string, limit = 10): Promise<IUserData[]> {
@@ -71,12 +69,9 @@ export class DataService {
       return [];
     }
 
-    return delay(
-      this.users
-        .filter(user => userMatchesSearch(user, search))
-        .slice(0, limit),
-      SEARCH_DELAY_MS
-    );
+    return this.users
+      .filter(user => userMatchesSearch(user, search))
+      .slice(0, limit);
   }
 }
 
@@ -144,22 +139,28 @@ function compareValues(a: unknown, b: unknown, sortOrder: 'asc' | 'desc' = 'asc'
 }
 
 function createUsers(count: number): IUserData[] {
+  const joinDateStart = new Date(2018, 0, 1);
+  const joinDateEnd = new Date(2026, 0, 1);
+
   return Array.from({length: count}, (_, index) => {
-    const firstName = randomItem(FIRST_NAMES);
-    const lastName = randomItem(LAST_NAMES);
+    const firstName = itemAt(FIRST_NAMES, index, 7);
+    const lastName = itemAt(LAST_NAMES, index, 11);
     const id = `usr-${String(index + 1).padStart(4, '0')}`;
+    const areaCode = deterministicInt(index, 200, 999, 13);
+    const exchange = deterministicInt(index, 100, 999, 29);
+    const lineNumber = deterministicInt(index, 1000, 9999, 47);
 
     return {
       id,
       firstName,
       lastName,
       email: `${firstName.toLowerCase()}.${lastName.toLowerCase()}${index + 1}@company.com`,
-      phone: `+1 (${randomInt(200, 999)}) ${randomInt(100, 999)}-${randomInt(1000, 9999)}`,
-      department: randomItem(DEPARTMENTS),
-      role: randomItem(ROLES),
-      status: randomItem(USER_STATUSES),
-      joinDate: randomDate(new Date(2018, 0, 1), new Date()),
-      salary: randomInt(30000, 150000),
+      phone: `+1 (${areaCode}) ${exchange}-${lineNumber}`,
+      department: itemAt(DEPARTMENTS, index, 3),
+      role: itemAt(ROLES, index, 5),
+      status: itemAt(USER_STATUSES, index, 2),
+      joinDate: deterministicDate(index, joinDateStart, joinDateEnd),
+      salary: deterministicInt(index, 30000, 150000, 71),
       avatar: `https://i.pravatar.cc/150?u=${id}`
     };
   });
@@ -169,18 +170,19 @@ function normalizeSearch(value: string): string {
   return value.trim().toLowerCase();
 }
 
-function delay<T>(value: T, ms: number): Promise<T> {
-  return new Promise(resolve => setTimeout(() => resolve(value), ms));
+function deterministicInt(index: number, min: number, max: number, salt: number): number {
+  const range = max - min + 1;
+  const value = ((index + 1) * 9301 + salt * 49297) % range;
+  return min + value;
 }
 
-function randomInt(min: number, max: number): number {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
+function itemAt<T>(array: readonly T[], index: number, multiplier: number): T {
+  return array[(index * multiplier + multiplier) % array.length];
 }
 
-function randomItem<T>(array: readonly T[]): T {
-  return array[Math.floor(Math.random() * array.length)];
-}
-
-function randomDate(start: Date, end: Date): Date {
-  return new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));
+function deterministicDate(index: number, start: Date, end: Date): Date {
+  const duration = end.getTime() - start.getTime();
+  const day = 24 * 60 * 60 * 1000;
+  const offset = ((index + 1) * 37 * day) % duration;
+  return new Date(start.getTime() + offset);
 }

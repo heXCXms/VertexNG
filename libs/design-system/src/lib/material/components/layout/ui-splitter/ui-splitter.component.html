@@ -1,3 +1,32 @@
-<div class="ui-splitter" [class]="layout() + ' ' + styleClass()" [ngStyle]="style()">
+@let view = splitterView();
+
+<div
+  #splitter
+  [class]="view.className"
+  [ngStyle]="view.style"
+  [style.--ui-splitter-gutter-size]="view.gutterSize"
+  [attr.aria-label]="view.ariaLabel"
+>
   <ng-content />
+  @for (handle of view.handles; track handle.index) {
+    <button
+      type="button"
+      class="ui-splitter-gutter"
+      [class.ui-splitter-gutter--active]="handle.active"
+      [style.--ui-splitter-handle-position]="handle.position"
+      role="separator"
+      [disabled]="view.disabled"
+      [attr.aria-orientation]="handle.orientation"
+      [attr.aria-valuemin]="handle.valueMin"
+      [attr.aria-valuemax]="handle.valueMax"
+      [attr.aria-valuenow]="handle.valueNow"
+      [attr.aria-valuetext]="handle.valueText"
+      [attr.aria-label]="handle.label"
+      [attr.aria-controls]="handle.controls"
+      (pointerdown)="startResize($event, handle.index)"
+      (keydown)="onGutterKeydown($event, handle.index)"
+    >
+      <span aria-hidden="true"></span>
+    </button>
+  }
 </div>

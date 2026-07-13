@@ -1,18 +1,52 @@
 @if (visible()) {
-  <div class="ui-dialog-backdrop" [class.modal]="modal()" (click)="dismissableMask() && onHideDialog()"></div>
-  <section class="ui-dialog" [class]="position() + ' ' + styleClass()" [ngStyle]="dialogStyle()">
-    <header class="ui-dialog-header">
+  <div
+    class="ui-dialog-backdrop"
+    [class.modal]="modal()"
+    [attr.aria-hidden]="true"
+    (click)="dismissableMask() && onHideDialog()"
+  ></div>
+  <section
+    #dialogPanel
+    [id]="dialogPanelId"
+    [class]="dialogClasses()"
+    [ngStyle]="dialogStyle()"
+    role="dialog"
+    [attr.aria-modal]="modal()"
+    [attr.aria-label]="header() ? null : dialogAriaLabel()"
+    [attr.aria-labelledby]="header() ? dialogTitleId : null"
+    [attr.aria-describedby]="dialogDescribedBy()"
+    [cdkTrapFocus]="modal()"
+    [cdkTrapFocusAutoCapture]="modal()"
+    tabindex="-1"
+  >
+    <header class="ui-dialog-header" (pointerdown)="startDrag($event)">
       @if (showHeaderTemplate()) {
         <ng-content select="[dialog-header]" />
       } @else {
-        <h2>{{ header() }}</h2>
+        <h2 [id]="dialogTitleId">{{ header() }}</h2>
       }
-      @if (closable()) {
-        <button mat-button type="button" aria-label="Close" (click)="onHideDialog()">x</button>
-      }
+      <div class="ui-dialog-header-actions">
+        @if (maximizable()) {
+          <button
+            mat-button
+            type="button"
+            class="ui-dialog-icon-button"
+            [attr.aria-label]="maximizeAriaLabel()"
+            [attr.aria-pressed]="maximized()"
+            (click)="toggleMaximized()"
+          >
+            <ui-icon [name]="maximized() ? 'window-minimize' : 'window-maximize'" size="small" />
+          </button>
+        }
+        @if (closable()) {
+          <button mat-button type="button" class="ui-dialog-icon-button" aria-label="Close dialog" (click)="onHideDialog()">
+            <ui-icon name="times" size="small" />
+          </button>
+        }
+      </div>
     </header>
 
-    <div class="ui-dialog-content" [ngStyle]="contentStyle()">
+    <div class="ui-dialog-content" [id]="dialogContentId" [ngStyle]="contentStyle()">
       <ng-content />
     </div>
 
@@ -25,9 +59,16 @@
               <button mat-stroked-button type="button" (click)="onCancel()">{{ cancelLabel() }}</button>
             }
             @if (showConfirmButton()) {
-              <button mat-flat-button type="button" (click)="onConfirmClick()" [disabled]="confirmLoading()">
+              <button
+                mat-flat-button
+                type="button"
+                [class]="confirmButtonClasses()"
+                (click)="onConfirmClick()"
+                [disabled]="confirmLoading()"
+                [attr.aria-busy]="confirmLoading() ? 'true' : null"
+              >
                 @if (confirmLoading()) {
-                  <mat-progress-spinner diameter="16" mode="indeterminate" />
+                  <mat-progress-spinner diameter="16" mode="indeterminate" aria-hidden="true" />
                 }
                 {{ confirmLabel() }}
               </button>
@@ -35,6 +76,27 @@
           </div>
         }
       </footer>
+    }
+
+    @if (resizable() && !maximized()) {
+      <button
+        type="button"
+        class="ui-dialog-resize-handle"
+        [id]="dialogResizeHandleId"
+        role="separator"
+        aria-label="Resize dialog"
+        aria-orientation="vertical"
+        [attr.aria-controls]="dialogPanelId"
+        [attr.aria-valuemin]="resizeValueMin()"
+        [attr.aria-valuemax]="resizeValueMax()"
+        [attr.aria-valuenow]="resizeValueNow()"
+        [attr.aria-valuetext]="resizeValueText()"
+        aria-keyshortcuts="ArrowRight ArrowLeft ArrowDown ArrowUp Home End"
+        (pointerdown)="startResize($event)"
+        (keydown)="onResizeHandleKeydown($event)"
+      >
+        <span aria-hidden="true"></span>
+      </button>
     }
   </section>
 }

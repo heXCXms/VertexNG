@@ -1,26 +1,75 @@
-<div class="ui-textarea-wrapper">
-  <mat-form-field class="ui-textarea-field" appearance="outline" [floatLabel]="floatLabel() ? 'always' : 'auto'">
-    @if (label()) {
-      <mat-label>{{ label() }}</mat-label>
+@let view = textareaView();
+
+<div
+  [class]="view.wrapperClasses"
+>
+  <mat-form-field class="ui-textarea-field" appearance="outline" [floatLabel]="view.floatLabel">
+    @if (view.label) {
+      <mat-label>
+        {{ view.label }}
+        @if (view.required) {
+          <span class="ui-textarea-required" aria-hidden="true">*</span>
+        }
+      </mat-label>
     }
-    <textarea
-      matInput
-      [formField]="control()"
-      [id]="inputId()"
-      [placeholder]="placeholder()"
-      [rows]="rows()"
-      [cols]="cols()"
-      (blur)="handleBlur()"
-      (focus)="onFocus.emit()"
-    ></textarea>
-    @if (hint()) {
-      <mat-hint>{{ hint() }}</mat-hint>
+    @if (view.useNativeFormField) {
+      <textarea
+        matInput
+        [uiMaterialInputErrorState]="view.showErrors"
+        [formField]="control()"
+        [id]="view.inputId"
+        [placeholder]="view.placeholder"
+        [rows]="view.rows"
+        [cols]="view.cols"
+        [cdkTextareaAutosize]="view.autoResize"
+        [cdkAutosizeMinRows]="view.autoResizeMinRows"
+        [cdkAutosizeMaxRows]="view.autoResizeMaxRows"
+        (input)="handleInput($event)"
+        (beforeinput)="handleBeforeInput($event)"
+        (paste)="handleLockedInteraction($event)"
+        (drop)="handleLockedInteraction($event)"
+        (cut)="handleLockedInteraction($event)"
+        (blur)="handleBlur()"
+        (focus)="onFocus.emit()"
+      ></textarea>
+    } @else {
+      <textarea
+        matInput
+        [uiMaterialInputErrorState]="view.showErrors"
+        [id]="view.inputId"
+        [value]="view.value"
+        [placeholder]="view.placeholder"
+        [readonly]="view.readonly"
+        [disabled]="view.disabled"
+        [rows]="view.rows"
+        [cols]="view.cols"
+        [cdkTextareaAutosize]="view.autoResize"
+        [cdkAutosizeMinRows]="view.autoResizeMinRows"
+        [cdkAutosizeMaxRows]="view.autoResizeMaxRows"
+        [attr.aria-readonly]="view.readonly ? 'true' : null"
+        [attr.tabindex]="view.disabled ? -1 : null"
+        (input)="handleInput($event)"
+        (beforeinput)="handleBeforeInput($event)"
+        (paste)="handleLockedInteraction($event)"
+        (drop)="handleLockedInteraction($event)"
+        (cut)="handleLockedInteraction($event)"
+        (blur)="handleBlur()"
+        (focus)="onFocus.emit()"
+      ></textarea>
     }
-    @if (hasCharacterCount()) {
-      <mat-hint align="end">{{ characterCount() }} / {{ maxLength() }}</mat-hint>
+    @if (view.canClear) {
+      <button mat-icon-button matSuffix type="button" [attr.aria-label]="view.clearButtonAriaLabel" (click)="clear($event)">
+        <ui-icon name="times" size="small" styleClass="ui-textarea-action-icon" />
+      </button>
     }
-    @if (showErrors()) {
-      <mat-error>{{ errorMessage() }}</mat-error>
+    @if (view.hint) {
+      <mat-hint class="ui-textarea-hint" [id]="view.hintId">{{ view.hint }}</mat-hint>
+    }
+    @if (view.showCharacterCount) {
+      <mat-hint class="ui-textarea-count" [id]="view.countId" align="end">{{ view.characterCount }} / {{ view.maxLength }}</mat-hint>
+    }
+    @if (view.showErrors) {
+      <mat-error [id]="view.errorId">{{ view.errorMessage }}</mat-error>
     }
   </mat-form-field>
 </div>

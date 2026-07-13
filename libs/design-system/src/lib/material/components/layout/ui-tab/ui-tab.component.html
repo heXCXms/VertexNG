@@ -1,21 +1,75 @@
-<div class="ui-tabs" [class.scrollable]="scrollable()">
-  <div class="ui-tab-list" role="tablist">
-    @for (tab of tabs(); track tab.value) {
-      <button
-        type="button"
-        class="ui-tab"
-        [class.active]="value() === tab.value"
-        [disabled]="tab.disabled"
-        (click)="value.set(tab.value)"
-      >
-        {{ tab.label }}
+@let view = tabsView();
+
+<div [class]="view.className">
+  <div class="ui-tab-list-shell">
+    @if (view.showNavigators) {
+      <button type="button" class="ui-tab-navigator" aria-label="Scroll tabs left" (click)="scrollTabs(-1)">
+        <ui-icon name="chevron-left" size="small" />
+      </button>
+    }
+
+    <div #tabList class="ui-tab-list" role="tablist" [attr.aria-label]="view.ariaLabel">
+      @for (tabView of view.tabViews; track tabView.tab.value) {
+        <span class="ui-tab-item" [class.ui-tab-item--active]="tabView.active" [class.ui-tab-item--disabled]="tabView.tab.disabled">
+          <button
+            #tabButton
+            type="button"
+            class="ui-tab"
+            role="tab"
+            [id]="tabView.tabId"
+            [class.ui-tab--active]="tabView.active"
+            [disabled]="tabView.tab.disabled"
+            [attr.aria-label]="tabView.ariaLabel"
+            [attr.aria-selected]="tabView.active"
+            [attr.aria-controls]="tabView.ariaControls"
+            [attr.tabindex]="tabView.tabIndex"
+            (click)="selectTab(tabView.tab)"
+            (focus)="onTabFocus(tabView.tab)"
+            (keydown)="onTabKeydown($event, tabView.index)"
+          >
+            @if (tabView.iconClass) {
+              <ui-icon [name]="tabView.iconClass" size="small" />
+            }
+            <span class="ui-tab__label">{{ tabView.tab.label }}</span>
+            @if (tabView.tab.badge != null) {
+              <span class="ui-tab__badge" aria-hidden="true">{{ tabView.tab.badge }}</span>
+            }
+          </button>
+          @if (tabView.canClose) {
+            <button
+              type="button"
+              class="ui-tab__close"
+              [attr.aria-label]="tabView.closeLabel"
+              (click)="closeTab($event, tabView.tab, tabView.index)"
+            >
+              <ui-icon [name]="tabView.closeIconClass" size="small" />
+            </button>
+          }
+        </span>
+      }
+    </div>
+
+    @if (view.showNavigators) {
+      <button type="button" class="ui-tab-navigator" aria-label="Scroll tabs right" (click)="scrollTabs(1)">
+        <ui-icon name="chevron-right" size="small" />
       </button>
     }
   </div>
+
   <div class="ui-tab-panels">
-    @for (tab of tabs(); track tab.value) {
-      @if (value() === tab.value) {
-        <ng-container *ngTemplateOutlet="contentTemplate(); context: { $implicit: tab }" />
+    @for (tabView of view.tabViews; track tabView.tab.value) {
+      @if (!view.lazy || tabView.active) {
+        <section
+          class="ui-tab-panel"
+          role="tabpanel"
+          [id]="tabView.panelId"
+          [attr.aria-labelledby]="tabView.tabId"
+          [hidden]="!tabView.active"
+        >
+          @if (view.contentTemplate) {
+            <ng-container *ngTemplateOutlet="view.contentTemplate; context: tabView.context" />
+          }
+        </section>
       }
     }
   </div>

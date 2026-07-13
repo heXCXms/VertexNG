@@ -1,3 +1,4 @@
+import { A11yModule } from '@angular/cdk/a11y';
 import {
 	ChangeDetectionStrategy,
 	Component,
@@ -5,15 +6,17 @@ import {
 	OnDestroy,
 	OnInit,
 	TemplateRef,
-	ViewChild,
 	effect,
 	inject,
 	input,
 	output,
 	signal,
-	ViewContainerRef, ChangeDetectorRef,
+	ViewContainerRef,
+	ChangeDetectorRef,
+	computed,
+	ElementRef,
+	viewChild,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import {
 	ConnectedPosition,
 	FlexibleConnectedPositionStrategy,
@@ -23,12 +26,16 @@ import {
 	OverlayRef,
 } from '@angular/cdk/overlay';
 import { PortalModule, TemplatePortal } from '@angular/cdk/portal';
+import { ViewportRuler } from '@angular/cdk/scrolling';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { Subscription } from 'rxjs';
 
-import { popoverAnimations } from '@angular-signal-form-design-system/design-system/material/overlays/ui-popover/ui-popover.animations';
-import { ArrowConfig, SpaceAvailable } from '@angular-signal-form-design-system/design-system/material/overlays/ui-popover/ui-popover.interface';
-import { PopoverRegistry } from '@angular-signal-form-design-system/design-system/material/overlays/ui-popover/ui-popover.registry';
-import { ArrowSide, MobileDisplayMode, PopoverPosition } from '@angular-signal-form-design-system/design-system/material/overlays/ui-popover/ui-popover.types';
+import { popoverAnimations } from './ui-popover.animations';
+import { ArrowConfig, SpaceAvailable } from './ui-popover.interface';
+import { PopoverRegistry } from './ui-popover.registry';
+import { ArrowSide, MobileDisplayMode, PopoverPosition } from './ui-popover.types';
+import { createUiId } from '@vertexng/design-system-types';
+import { UiOverlayEnvironment } from '../../shared/overlay-environment';
 
 const MIN_SPACE = 100;
 const DEFAULT_OFFSET = 12;
@@ -36,9 +43,9 @@ const DEFAULT_ARROW_SIZE = 8;
 const DEFAULT_VIEWPORT_MARGIN = 8;
 
 @Component({
-	selector: 'app-ui-popover',
+	selector: 'app-ui-popover, ui-popover',
 	standalone: true,
-	imports: [CommonModule, OverlayModule, PortalModule, MatProgressSpinner],
+	imports: [A11yModule, OverlayModule, PortalModule, MatProgressSpinner],
 	templateUrl: './ui-popover.component.html',
 	styleUrls: ['./ui-popover.component.scss'],
 	changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,9 +54,15 @@ const DEFAULT_VIEWPORT_MARGIN = 8;
 export class UiPopoverComponent implements OnInit, OnDestroy {
 	private readonly overlay = inject(Overlay);
 	private readonly viewContainerRef = inject(ViewContainerRef);
+	private readonly cdr = inject(ChangeDetectorRef);
+	private readonly viewportRuler = inject(ViewportRuler);
+	private readonly overlayEnvironment = inject(UiOverlayEnvironment);
 	private readonly registry = PopoverRegistry.getInstance();
 
-	@ViewChild('popoverTemplate') popoverTemplate!: TemplateRef<unknown>;
+	private readonly popoverTemplate = viewChild.required<TemplateRef<unknown>>('popoverTemplate');
+	private readonly popoverPanel = viewChild<ElementRef<HTMLElement>>('popoverPanel');
+	private readonly popoverContent = viewChild<ElementRef<HTMLElement>>('popoverContent');
+	private readonly popoverArrow = viewChild<ElementRef<HTMLElement>>('popoverArrow');
 
 	// ==================== INPUTS ====================
 	readonly position = input<PopoverPosition>('auto');
@@ -64,6 +77,10 @@ export class UiPopoverComponent implements OnInit, OnDestroy {
 	readonly closeOnOutsideClick = input(true);
 
 	readonly panelClass = input('');
+	readonly ariaLabel = input('Popover');
+	readonly ariaDescribedBy = input('');
+	readonly role = input<'dialog' | 'menu' | 'tooltip'>('dialog');
+	readonly focusOnOpen = input(true);
 	readonly minWidth = input<string | number>(100);
 	readonly maxWidth = input<string | number>('90vw');
 	readonly maxHeight = input<string | number>('80vh');
@@ -93,14 +110,24 @@ export class UiPopoverComponent implements OnInit, OnDestroy {
 	readonly arrowOffset = signal(50);
 	readonly computedMaxHeight = signal('80vh');
 	readonly contentState = signal<'loading' | 'loaded'>('loading');
+	private readonly idPrefix = createUiId('ui-popover');
+	readonly popoverId = `${this.idPrefix}-panel`;
+	readonly contentId = `${this.idPrefix}-content`;
+	readonly loaderClasses = computed(() => this.loaderClass());
+	readonly popoverDescribedBy = computed(() => this.ariaDescribedBy() || this.contentId);
+	readonly popoverAriaModal = computed(() => this.role() === 'dialog' && (this.showBackdrop() || this.isMobile()) ? 'true' : null);
+	readonly shouldTrapFocus = computed(() => this.role() === 'dialog' && (this.showBackdrop() || this.isMobile()));
 
 	private overlayRef: OverlayRef | null = null;
 	private portal: TemplatePortal<unknown> | null = null;
 	private targetElement: HTMLElement | null = null;
-	private resizeObserver: ResizeObserver | null = null;
+	private previouslyFocusedElement: HTMLElement | null = null;
+	private releaseBodyResizeObserver: (() => void) | null = null;
+	private overlaySubscriptions = new Subscription();
+	private releaseMobileScrollLock: (() => void) | null = null;
 	private prevLoading = true;
 
-	constructor(private cdr: ChangeDetectorRef) {
+	constructor() {
 		effect(() => {
 			const isLoading = this.loading();
 			this.contentState.set(isLoading ? 'loading' : 'loaded');
@@ -121,9 +148,9 @@ export class UiPopoverComponent implements OnInit, OnDestroy {
 
 	ngOnDestroy(): void {
 		this.registry.unregister(this);
-		this.resizeObserver?.disconnect();
+		this.releaseBodyResizeObserver?.();
 		this.destroyOverlay();
-		document.body.style.overflow = '';
+		this.unlockMobileBodyScroll();
 	}
 
 	// ==================== PUBLIC API ====================
@@ -133,11 +160,13 @@ export class UiPopoverComponent implements OnInit, OnDestroy {
 			return;
 		}
 
+		this.targetElement = target;
+		this.previouslyFocusedElement = target;
+
 		if (this.closeOthersOnOpen()) {
 			this.registry.closeAllExcept(this);
 		}
 
-		this.targetElement = target;
 		this.prevLoading = this.loading();
 		this.checkMobile();
 		this.createOverlay();
@@ -145,7 +174,7 @@ export class UiPopoverComponent implements OnInit, OnDestroy {
 		this.opened.emit();
 
 		if (this.isMobile()) {
-			document.body.style.overflow = 'hidden';
+			this.lockMobileBodyScroll();
 		}
 
 		requestAnimationFrame(() => this.updateArrow());
@@ -161,7 +190,8 @@ export class UiPopoverComponent implements OnInit, OnDestroy {
 		this.destroyOverlay();
 		this.isOpen.set(false);
 		this.closed.emit();
-		document.body.style.overflow = '';
+		this.unlockMobileBodyScroll();
+		this.restoreFocus();
 	}
 
 	toggle(event: Event, target: HTMLElement): void {
@@ -206,11 +236,11 @@ export class UiPopoverComponent implements OnInit, OnDestroy {
 	}
 
 	private getPopoverElement(): HTMLElement | null {
-		return this.overlayRef?.overlayElement?.querySelector('.ui-popover') as HTMLElement;
+		return this.popoverPanel()?.nativeElement ?? null;
 	}
 
-	private applyContentMaxHeight(popoverEl: HTMLElement, maxHeight: number): void {
-		const contentEl = popoverEl.querySelector('.ui-popover-content') as HTMLElement;
+	private applyContentMaxHeight(_popoverEl: HTMLElement, maxHeight: number): void {
+		const contentEl = this.popoverContent()?.nativeElement;
 		if (contentEl) {
 			contentEl.style.maxHeight = `${maxHeight - 20}px`;
 		}
@@ -222,14 +252,15 @@ export class UiPopoverComponent implements OnInit, OnDestroy {
 		}
 
 		const rect = this.targetElement.getBoundingClientRect();
+		const viewport = this.viewportRuler.getViewportSize();
 		const margin = this.viewportMargin();
 		const off = this.offset();
 
 		return {
 			top: rect.top - margin - off,
-			bottom: window.innerHeight - rect.bottom - margin - off,
+			bottom: viewport.height - rect.bottom - margin - off,
 			left: rect.left - margin - off,
-			right: window.innerWidth - rect.right - margin - off,
+			right: viewport.width - rect.right - margin - off,
 		};
 	}
 
@@ -285,7 +316,7 @@ export class UiPopoverComponent implements OnInit, OnDestroy {
 	}
 
 	private calculateMaxHeight(pos: PopoverPosition, space: SpaceAvailable): number {
-		const maxVh = window.innerHeight * 0.8;
+		const maxVh = this.viewportRuler.getViewportSize().height * 0.8;
 
 		switch (pos) {
 			case 'bottom':
@@ -312,7 +343,7 @@ export class UiPopoverComponent implements OnInit, OnDestroy {
 		if (!this.overlayRef || !this.targetElement || !this.showArrow() || this.isMobile()) return;
 
 		const popoverEl = this.getPopoverElement();
-		const arrowEl = popoverEl?.querySelector('.ui-popover-arrow') as HTMLElement;
+		const arrowEl = this.popoverArrow()?.nativeElement;
 		if (!popoverEl || !arrowEl) return;
 
 		const targetRect = this.targetElement.getBoundingClientRect();
@@ -378,6 +409,7 @@ export class UiPopoverComponent implements OnInit, OnDestroy {
 			hasBackdrop: this.showBackdrop() || isMobile,
 			backdropClass: this.getBackdropClasses(),
 			panelClass: this.getPanelClasses(),
+			usePopover: false,
 			width: this.getWidth(),
 			minWidth: isMobile ? undefined : this.minWidth(),
 			maxWidth: this.getMaxWidth(),
@@ -385,36 +417,51 @@ export class UiPopoverComponent implements OnInit, OnDestroy {
 
 		this.setupOverlayListeners(positionStrategy, isMobile);
 
-		this.portal = new TemplatePortal(this.popoverTemplate, this.viewContainerRef);
+		this.portal = new TemplatePortal(this.popoverTemplate(), this.viewContainerRef);
 		this.overlayRef.attach(this.portal);
+
+		if (this.focusOnOpen() && this.role() !== 'tooltip') {
+			requestAnimationFrame(() => this.focusPopover());
+		}
 	}
 
 	private setupOverlayListeners(strategy: unknown, isMobile: boolean): void {
 		if (!this.overlayRef) return;
 
 		if (!isMobile && strategy instanceof FlexibleConnectedPositionStrategy) {
-			strategy.positionChanges.subscribe(change => {
+			this.overlaySubscriptions.add(strategy.positionChanges.subscribe(change => {
 				this.currentPosition.set(this.mapPosition(change.connectionPair));
 				this.updateArrow();
-			});
+			}));
 		} else if (isMobile) {
 			this.currentPosition.set('bottom');
 		}
 
 		if (this.showBackdrop() || isMobile) {
-			this.overlayRef.backdropClick().subscribe(() => {
+			this.overlaySubscriptions.add(this.overlayRef.backdropClick().subscribe(() => {
 				if (this.closeOnBackdropClick()) this.hide();
-			});
+			}));
 		}
 
 		if (this.closeOnOutsideClick() && !this.showBackdrop() && !isMobile) {
-			this.overlayRef.outsidePointerEvents().subscribe(event => {
-				if (!this.targetElement?.contains(event.target as Node)) this.hide();
-			});
+			this.overlaySubscriptions.add(this.overlayRef.outsidePointerEvents().subscribe(event => {
+				if (!this.isEventFromTarget(event)) this.hide();
+			}));
 		}
 	}
 
+	private isEventFromTarget(event: Event): boolean {
+		const target = this.targetElement;
+		if (!target) {
+			return false;
+		}
+
+		return event.composedPath().includes(target);
+	}
+
 	private destroyOverlay(): void {
+		this.overlaySubscriptions.unsubscribe();
+		this.overlaySubscriptions = new Subscription();
 		this.overlayRef?.dispose();
 		this.overlayRef = null;
 		this.portal = null;
@@ -425,10 +472,10 @@ export class UiPopoverComponent implements OnInit, OnDestroy {
 			.position()
 			.flexibleConnectedTo(this.targetElement!)
 			.withPositions(this.getPositions())
-			.withPush(true)
+			.withPush(false)
 			.withViewportMargin(this.viewportMargin())
-			.withFlexibleDimensions(true)
-			.withGrowAfterOpen(true);
+			.withFlexibleDimensions(false)
+			.withGrowAfterOpen(false);
 	}
 
 	private createMobileStrategy(): GlobalPositionStrategy {
@@ -520,23 +567,48 @@ export class UiPopoverComponent implements OnInit, OnDestroy {
 		return this.mobileDisplayMode() === 'center' ? this.mobileMaxWidth() : '100%';
 	}
 
+	private focusPopover(): void {
+		const popoverEl = this.getPopoverElement();
+		if (!popoverEl) return;
+
+		popoverEl.focus({ preventScroll: true });
+	}
+
+	private restoreFocus(): void {
+		this.overlayEnvironment.restoreFocus(this.previouslyFocusedElement);
+		this.previouslyFocusedElement = null;
+	}
+
+	private lockMobileBodyScroll(): void {
+		if (this.releaseMobileScrollLock) {
+			return;
+		}
+
+		this.releaseMobileScrollLock = this.overlayEnvironment.lockBodyScroll();
+	}
+
+	private unlockMobileBodyScroll(): void {
+		if (!this.releaseMobileScrollLock) {
+			return;
+		}
+
+		this.releaseMobileScrollLock();
+		this.releaseMobileScrollLock = null;
+	}
+
 	private checkMobile(): void {
 		if (this.mobileEnabled()) {
-			this.isMobile.set(window.innerWidth < this.mobileBreakpoint());
+			this.isMobile.set(this.viewportRuler.getViewportSize().width < this.mobileBreakpoint());
 		}
 	}
 
 	private initResizeObserver(): void {
-		if (typeof window === 'undefined') return;
-
-		this.resizeObserver = new ResizeObserver(() => {
+		this.releaseBodyResizeObserver = this.overlayEnvironment.observeBodyResize(() => {
 			this.checkMobile();
 			if (this.isOpen() && !this.loading()) {
 				this.recalculateLayout();
 			}
 		});
-
-		this.resizeObserver.observe(document.body);
 	}
 
 	// ==================== EVENT HANDLERS ====================

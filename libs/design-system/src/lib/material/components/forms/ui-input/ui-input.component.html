@@ -1,32 +1,48 @@
-<div class="ui-input-wrapper">
-  <mat-form-field class="ui-input-field" appearance="outline" [floatLabel]="floatLabel() ? 'always' : 'auto'">
-    @if (label()) {
-      <mat-label>{{ label() }}</mat-label>
+@let view = inputView();
+
+<div [class]="view.wrapperClasses">
+  <mat-form-field [class]="view.fieldClass" appearance="outline" [floatLabel]="view.floatLabel">
+    @if (view.label) {
+      <mat-label>{{ view.label }}</mat-label>
     }
-    @if (leftIcon()) {
-      <span matPrefix class="ui-input-icon" [class]="leftIcon()"></span>
+    @if (view.leftIconClass) {
+      <ui-icon matPrefix [name]="view.leftIconClass" size="small" styleClass="ui-input-icon" />
     }
     <input
       matInput
       [formField]="control()"
-      [type]="type()"
-      [id]="inputId()"
-      [placeholder]="placeholder()"
+      [type]="view.type"
+      [id]="view.inputId"
+      [class]="view.inputClass"
+      [placeholder]="view.placeholder"
+      [attr.autocomplete]="view.autocomplete"
+      [attr.autocapitalize]="view.autocapitalize"
+      [attr.inputmode]="view.inputMode"
+      [spellcheck]="view.spellcheck"
+      [attr.aria-label]="view.ariaLabel"
+      [attr.aria-labelledby]="view.ariaLabelledBy"
+      (beforeinput)="handleBeforeInput($event)"
       (input)="handleInput($event)"
+      (paste)="handlePaste($event)"
       (blur)="handleBlur()"
       (focus)="onFocus.emit()"
     />
-    @if (rightIcon()) {
-      <span matSuffix class="ui-input-icon" [class]="rightIcon()"></span>
+    @if (view.rightIconClass) {
+      <ui-icon matSuffix [name]="view.rightIconClass" size="small" styleClass="ui-input-icon" />
     }
-    @if (hint()) {
-      <mat-hint>{{ hint() }}</mat-hint>
+    @if (view.canClear) {
+      <button mat-icon-button matSuffix type="button" [attr.aria-label]="view.clearButtonAriaLabel" (click)="clear($event)">
+        <ui-icon name="close" size="small" styleClass="ui-input-action-icon" />
+      </button>
     }
-    @if (hasCharacterCount()) {
-      <mat-hint align="end">{{ characterCount() }} / {{ maxLength() }}</mat-hint>
+    @if (view.hint) {
+      <mat-hint class="ui-input-hint" [id]="view.hintId">{{ view.hint }}</mat-hint>
     }
-    @if (showErrors()) {
-      <mat-error>{{ errorMessage() }}</mat-error>
+    @if (view.showCharacterCount) {
+      <mat-hint class="ui-input-count" align="end" [id]="view.countId">{{ view.characterCount }} / {{ view.maxLength }}</mat-hint>
+    }
+    @if (view.showErrors) {
+      <mat-error [id]="view.errorId">{{ view.errorMessage }}</mat-error>
     }
   </mat-form-field>
 </div>

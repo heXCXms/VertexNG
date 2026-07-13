@@ -1,4 +1,4 @@
-import { ArrowSide } from '@angular-signal-form-design-system/design-system/material/overlays/ui-popover/ui-popover.types';
+import { ArrowSide } from './ui-popover.types';
 
 export interface SpaceAvailable {
 	top: number;

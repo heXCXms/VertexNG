@@ -1,0 +1,59 @@
+<div class="ui-phone" [class.is-disabled]="isDisabled()" [class.is-invalid]="showError()">
+  <mat-form-field appearance="outline" floatLabel="always">
+    @if (label()) { <mat-label>{{ label() }}</mat-label> }
+    <button
+      matPrefix
+      type="button"
+      class="ui-phone__country-trigger"
+      [matMenuTriggerFor]="countryMenu"
+      aria-label="Choose calling country"
+    >
+      <span class="ui-phone__flag" aria-hidden="true">{{ selectedCountry().flag }}</span>
+      <span class="ui-phone__dial-code">{{ selectedCountry().dialCode }}</span>
+      <ui-icon name="chevron-down" size="small" />
+    </button>
+
+    <input
+      matInput
+      type="tel"
+      inputmode="tel"
+      [id]="resolvedId()"
+      [value]="visibleValue()"
+      [required]="isRequired()"
+      [readonly]="isReadonly()"
+      [disabled]="isDisabled()"
+      [placeholder]="placeholder()"
+      [attr.autocomplete]="autocomplete()"
+      (input)="handleInput($event)"
+      (blur)="handleBlur()"
+      (focus)="onFocus.emit()"
+    />
+
+    @if (hint() && !showError()) { <mat-hint>{{ hint() }}</mat-hint> }
+    @if (showError()) { <mat-error>{{ errorMessage() }}</mat-error> }
+  </mat-form-field>
+</div>
+
+<mat-menu #countryMenu="matMenu" class="ui-phone-country-menu" (closed)="clearSearch()">
+  <div class="ui-phone__search" (click)="$event.stopPropagation()">
+    <ui-icon name="search" size="small" />
+    <input
+      type="search"
+      [placeholder]="searchPlaceholder()"
+      aria-label="Search countries"
+      (input)="updateSearch($event)"
+      (keydown)="$event.stopPropagation()"
+    />
+  </div>
+  <div class="ui-phone__country-list" role="listbox" [attr.aria-label]="label() + ' countries'">
+    @for (country of filteredCountries(); track country.code) {
+      <button mat-menu-item type="button" (click)="selectCountry(country)" [class.is-selected]="country.code === selectedCountryCode()">
+        <span class="ui-phone__flag" aria-hidden="true">{{ country.flag }}</span>
+        <span class="ui-phone__country-name">{{ country.name }}</span>
+        <span class="ui-phone__country-code">{{ country.dialCode }}</span>
+      </button>
+    } @empty {
+      <p class="ui-phone__empty">No countries found</p>
+    }
+  </div>
+</mat-menu>

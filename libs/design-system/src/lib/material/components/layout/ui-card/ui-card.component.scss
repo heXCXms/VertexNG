@@ -1,1 +1,83 @@
-:host { display: block; }
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.ui-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--ds-card-radius);
+  background: var(--ds-surface-card);
+  color: var(--ds-text);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.ui-card--outlined {
+  border: 1px solid var(--ds-border);
+  box-shadow: none;
+}
+
+.ui-card--elevated {
+  border: 1px solid color-mix(in srgb, var(--ds-border) 68%, transparent);
+  box-shadow: var(--ds-card-shadow);
+}
+
+.ui-card--filled {
+  border: 1px solid transparent;
+  background: var(--ds-surface-muted);
+  box-shadow: none;
+}
+
+.ui-card--interactive:not(.ui-card--disabled):hover {
+  border-color: color-mix(in srgb, var(--ds-primary) 32%, var(--ds-border));
+  box-shadow: var(--ds-card-shadow);
+  transform: translateY(-1px);
+}
+
+.ui-card--disabled {
+  opacity: 0.62;
+}
+
+.ui-card__header,
+.ui-card__content,
+.ui-card__footer {
+  min-width: 0;
+}
+
+.ui-card--padding-none .ui-card__content {
+  padding: 0;
+}
+
+.ui-card--padding-small .ui-card__content {
+  padding: 0.75rem;
+}
+
+.ui-card--padding-medium .ui-card__content {
+  padding: 1rem;
+}
+
+.ui-card--padding-large .ui-card__content {
+  padding: 1.25rem;
+}
+
+.ui-card__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem 1rem;
+}
+
+.ui-card__loading-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.1875rem;
+  background: linear-gradient(90deg, var(--ds-primary), var(--ds-info), var(--ds-primary));
+  background-size: 200% 100%;
+  animation: ui-card-loading 1.2s ease-in-out infinite;
+}
+
+@keyframes ui-card-loading {
+  to {
+    background-position-x: -200%;
+  }
+}

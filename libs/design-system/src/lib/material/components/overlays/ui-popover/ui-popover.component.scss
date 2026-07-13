@@ -3,15 +3,26 @@
   min-width: 12rem;
   max-height: var(--computed-max-height);
   border: 1px solid var(--ds-control-border);
-  border-radius: 12px;
-  background: var(--ds-surface-card, #fff);
-  color: var(--ds-text, #0f172a);
-  box-shadow: var(--ds-control-shadow);
+  border-radius: var(--ds-card-radius);
+  background: var(--ds-surface-card);
+  color: var(--ds-text);
+  box-shadow: var(--ds-overlay-shadow);
   overflow: hidden;
+}
+
+.ui-popover:focus-visible {
+  outline: 0;
+  box-shadow: var(--ds-focus-ring), var(--ds-overlay-shadow);
+}
+
+.ui-popover.has-arrow {
+  overflow: visible;
 }
 
 .ui-popover-content {
   padding: 1rem;
+  border-radius: inherit;
+  background: inherit;
   overflow: auto;
 }
 
@@ -28,10 +39,15 @@
   background: inherit;
   border: inherit;
   rotate: 45deg;
+  z-index: -1;
 }
 
 .ui-popover--mobile {
   width: 100%;
   max-width: none;
   border-radius: 16px 16px 0 0;
+}
+
+.ui-popover--centered {
+  border-radius: var(--ds-card-radius);
 }

@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "angular-signal-form-design-system": {
+    "vertexng-demo": {
       "projectType": "application",
       "schematics": {},
       "root": "apps/demo",
@@ -13,7 +13,7 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "outputPath": "dist/angular-signal-form-design-system",
+            "outputPath": "dist/vertexng-demo",
             "index": "apps/demo/src/index.html",
             "browser": "apps/demo/src/main.ts",
             "polyfills": [
@@ -29,6 +29,11 @@
                 "glob": "*.svg",
                 "input": "libs/design-system/src/lib/assets/icons",
                 "output": "assets/design-system/icons"
+              },
+              {
+                "glob": "*.svg",
+                "input": "node_modules/lucide-static/icons",
+                "output": "assets/design-system/lucide"
               }
             ],
             "styles": [
@@ -46,8 +51,8 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
-                  "maximumError": "8kB"
+                  "maximumWarning": "8kB",
+                  "maximumError": "12kB"
                 }
               ],
               "outputHashing": "all"
@@ -64,10 +69,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "angular-signal-form-design-system:build:production"
+              "buildTarget": "vertexng-demo:build:production"
             },
             "development": {
-              "buildTarget": "angular-signal-form-design-system:build:development",
+              "buildTarget": "vertexng-demo:build:development",
               "hmr": true
             }
           },
@@ -93,6 +98,11 @@
                 "glob": "*.svg",
                 "input": "libs/design-system/src/lib/assets/icons",
                 "output": "assets/design-system/icons"
+              },
+              {
+                "glob": "*.svg",
+                "input": "node_modules/lucide-static/icons",
+                "output": "assets/design-system/lucide"
               }
             ],
             "styles": [

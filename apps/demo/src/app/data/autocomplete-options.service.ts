@@ -1,6 +1,6 @@
 import {Injectable, inject} from '@angular/core';
 import {queryOptions} from '@tanstack/angular-query-experimental';
-import {UIAutocompleteOption} from '@angular-signal-form-design-system/design-system-types/interface/UIAutocompleteOption';
+import {UIAutocompleteOption} from '@vertexng/design-system-types/interface/UIAutocompleteOption';
 import {DataService} from './data.service';
 import {IUserData} from './data';
 

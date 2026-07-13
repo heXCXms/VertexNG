@@ -1,48 +1,44 @@
-<div class="ui-avatar-container">
-      @if (loading() || (image() && imageLoading())) {
-        <span class="ui-avatar-skeleton" [class.circle]="shape() === 'circle'" [style.width]="skeletonSize()" [style.height]="skeletonSize()"></span>
-      }
+<div class="ui-avatar-container" role="img" [attr.aria-label]="avatarLabel()">
+  @if (loading() || (image() && imageLoading())) {
+    <span [class]="'ui-avatar-skeleton ' + skeletonClasses()" [style.width]="avatarSizeValue()" [style.height]="avatarSizeValue()" aria-hidden="true"></span>
+  }
 
-      @if (!loading()) {
-        @if (image() && !imageError()) {
-          <div class="ui-avatar-image-wrapper" [class.hidden]="imageLoading()">
-            <img
-              [src]="image()"
-              [alt]="alt()"
-              class="ui-avatar-img"
-              [class.circle]="shape() === 'circle'"
-              [style.width]="imageSizeValue()"
-              [style.height]="imageSizeValue()"
-              (load)="onImageLoad()"
-              (error)="onImageLoadError()"
-            />
-          </div>
-        } @else if (icon()) {
-          <span class="ui-avatar-fallback" [class]="styleClass()" [class.circle]="shape() === 'circle'" [style.width]="imageSizeValue()" [style.height]="imageSizeValue()" [style]="style()">
-            <i [class]="icon()"></i>
-          </span>
-        } @else if (label()) {
-          <span class="ui-avatar-fallback" [class]="styleClass()" [class.circle]="shape() === 'circle'" [style.width]="imageSizeValue()" [style.height]="imageSizeValue()" [style]="style()">{{ label() }}</span>
-        } @else if (imageError()) {
-          <span class="ui-avatar-fallback" [class]="styleClass()" [class.circle]="shape() === 'circle'" [style.width]="imageSizeValue()" [style.height]="imageSizeValue()" [style]="style()">
-            @if (fallbackIcon()) {
-              <i [class]="fallbackIcon()"></i>
-            } @else {
-              {{ fallbackLabel() }}
-            }
-          </span>
+  @if (!loading()) {
+    @if (image() && !imageError()) {
+      <div class="ui-avatar-image-wrapper" [class.hidden]="imageLoading()">
+        <img
+          [src]="image()"
+          alt=""
+          aria-hidden="true"
+          [class]="'ui-avatar-img ' + imageClasses()"
+          [style.width]="avatarSizeValue()"
+          [style.height]="avatarSizeValue()"
+          (load)="onImageLoad()"
+          (error)="onImageLoadError()"
+        />
+      </div>
+    } @else {
+      <span [class]="'ui-avatar-fallback ' + fallbackClasses()" [style.width]="avatarSizeValue()" [style.height]="avatarSizeValue()" [ngStyle]="style()" aria-hidden="true">
+        @if (icon()) {
+          <ui-icon [name]="icon()" size="large" />
+        } @else if (displayLabel()) {
+          {{ displayLabel() }}
+        } @else if (fallbackIcon()) {
+          <ui-icon [name]="fallbackIcon()" size="large" />
         }
-      }
+      </span>
+    }
+  }
 
-      @if (badge()) {
-        <span class="ui-avatar-badge" [class]="badgeClass()">
-          {{ badge() }}
-        </span>
-      }
+  @if (badge()) {
+    <span [class]="'ui-avatar-badge ' + badgeClass()" aria-hidden="true">
+      {{ badge() }}
+    </span>
+  }
 
-      @if (badgeIcon()) {
-        <span class="ui-avatar-badge-icon" [class]="badgeClass()">
-          <i [class]="badgeIcon()"></i>
-        </span>
-      }
-    </div>
+  @if (badgeIcon()) {
+    <span [class]="'ui-avatar-badge-icon ' + badgeIconClass()" aria-hidden="true">
+      <ui-icon [name]="badgeIcon()" size="small" />
+    </span>
+  }
+</div>

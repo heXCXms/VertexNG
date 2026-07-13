@@ -1,0 +1,165 @@
+@let view = renderView();
+
+<section
+  [id]="view.galleryId"
+  [class]="view.rootClasses"
+  [attr.aria-label]="view.ariaLabel"
+  [attr.aria-busy]="view.loading ? 'true' : null"
+  [attr.aria-disabled]="view.disabled ? 'true' : null"
+  [attr.tabindex]="view.interactive ? 0 : null"
+  (keydown)="onGalleryKeydown($event)"
+>
+  @if (view.loading) {
+    <div class="ui-gallery-empty" [style.minHeight]="view.height" role="status" [attr.aria-label]="view.loadingMessage">
+      <ui-icon name="spinner" size="small" />
+      <strong>{{ view.loadingMessage }}</strong>
+    </div>
+  } @else if (view.hasItems) {
+    @let current = view.currentItem;
+    <div class="ui-gallery-stage" [style.height]="view.height">
+      <button
+        type="button"
+        class="ui-gallery-nav ui-gallery-nav--previous"
+        [disabled]="!view.canGoPrevious"
+        aria-label="Previous image"
+        (click)="goPrevious()"
+      >
+        <ui-icon name="chevron-left" size="small" />
+      </button>
+
+      <button
+        type="button"
+        class="ui-gallery-image-action"
+        [disabled]="!view.previewEnabled || view.disabled"
+        [attr.aria-label]="view.previewEnabled ? view.previewLabel : view.currentAlt"
+        (click)="showPreview()"
+      >
+        <img
+          class="ui-gallery-image"
+          [src]="current?.src"
+          [alt]="view.currentAlt"
+          [style.objectFit]="view.objectFit"
+        />
+        @if (view.previewEnabled) {
+          <span class="ui-gallery-preview-icon" aria-hidden="true">
+            <ui-icon name="search-plus" size="small" />
+          </span>
+        }
+      </button>
+
+      <button
+        type="button"
+        class="ui-gallery-nav ui-gallery-nav--next"
+        [disabled]="!view.canGoNext"
+        aria-label="Next image"
+        (click)="goNext()"
+      >
+        <ui-icon name="chevron-right" size="small" />
+      </button>
+
+      @if (view.showItemDetails && (current?.title || current?.description)) {
+        <div class="ui-gallery-caption">
+          @if (current?.title) {
+            <strong>{{ current.title }}</strong>
+          }
+          @if (current?.description) {
+            <span>{{ current.description }}</span>
+          }
+        </div>
+      }
+    </div>
+
+    @if (view.showThumbnails) {
+      <div class="ui-gallery-thumbnails" [style.--ui-gallery-thumbnail-height]="view.thumbnailHeight">
+        @for (item of view.items; track item.src; let index = $index) {
+          <button
+            type="button"
+            class="ui-gallery-thumbnail"
+            [class.is-active]="index === view.currentIndex"
+            [attr.aria-label]="'Show image ' + (index + 1)"
+            [attr.aria-current]="index === view.currentIndex ? 'true' : null"
+            [disabled]="view.disabled"
+            (click)="selectIndex(index)"
+          >
+            <img [src]="item.thumbnailSrc || item.src" [alt]="item.alt || item.title || 'Gallery thumbnail'" />
+          </button>
+        }
+      </div>
+    }
+
+    @if (view.showIndicators) {
+      <div class="ui-gallery-indicators" aria-label="Gallery position">
+        @for (item of view.items; track item.src; let index = $index) {
+          <button
+            type="button"
+            [class.is-active]="index === view.currentIndex"
+            [attr.aria-label]="'Show image ' + (index + 1)"
+            [attr.aria-current]="index === view.currentIndex ? 'true' : null"
+            [disabled]="view.disabled"
+            (click)="selectIndex(index)"
+          ></button>
+        }
+      </div>
+    }
+  } @else {
+    <div class="ui-gallery-empty" [style.minHeight]="view.height" role="status">
+      <ui-icon name="images" size="small" />
+      <strong>{{ view.emptyMessage }}</strong>
+    </div>
+  }
+</section>
+
+@if (view.previewVisible) {
+  @let previewItem = view.currentItem;
+  @if (previewItem) {
+  <div class="ui-gallery-preview-backdrop" (click)="hidePreview()">
+    <div
+      #previewDialog
+      class="ui-gallery-preview-dialog"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="previewItem.title ? null : view.previewLabel"
+      [attr.aria-labelledby]="previewItem.title ? view.previewTitleId : null"
+      [attr.aria-describedby]="view.previewDescribedBy"
+      tabindex="-1"
+      (click)="$event.stopPropagation()"
+      (keydown)="onPreviewDialogKeydown($event)"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+    >
+      <button type="button" class="ui-gallery-preview-close" aria-label="Close gallery preview" (click)="hidePreview()">
+        <ui-icon name="times" size="small" />
+      </button>
+      <button
+        type="button"
+        class="ui-gallery-preview-nav ui-gallery-preview-nav--previous"
+        [disabled]="!view.canGoPrevious"
+        aria-label="Previous image"
+        (click)="goPrevious()"
+      >
+        <ui-icon name="chevron-left" size="small" />
+      </button>
+      <img [src]="previewItem.previewSrc || previewItem.src" [alt]="view.currentAlt" class="ui-gallery-preview-image" />
+      @if (previewItem.title || previewItem.description) {
+        <div class="ui-gallery-preview-caption">
+          @if (previewItem.title) {
+            <strong [id]="view.previewTitleId">{{ previewItem.title }}</strong>
+          }
+          @if (previewItem.description) {
+            <span [id]="view.previewDescriptionId">{{ previewItem.description }}</span>
+          }
+        </div>
+      }
+      <button
+        type="button"
+        class="ui-gallery-preview-nav ui-gallery-preview-nav--next"
+        [disabled]="!view.canGoNext"
+        aria-label="Next image"
+        (click)="goNext()"
+      >
+        <ui-icon name="chevron-right" size="small" />
+      </button>
+    </div>
+  </div>
+  }
+}

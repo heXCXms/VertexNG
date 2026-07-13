@@ -1,10 +1,18 @@
-<div class="ui-message" [class]="'message-' + severity() + ' ' + styleClass()">
-  @if (icon()) {
-    <span class="ui-message-icon" [class]="icon()"></span>
-  }
-  <span>{{ text() }}</span>
-  <ng-content />
-  @if (closable()) {
-    <button type="button" aria-label="Close">x</button>
-  }
-</div>
+@let view = messageView();
+
+@if (view.visible) {
+  <div [class]="'ui-message ' + view.className" [attr.role]="view.role" [attr.aria-live]="view.ariaLive">
+    <ui-icon [name]="view.iconClass" size="small" styleClass="ui-message-icon" />
+    <div class="ui-message-content">
+      @if (view.text) {
+        <span>{{ view.text }}</span>
+      }
+      <ng-content />
+    </div>
+    @if (view.closable) {
+      <button type="button" class="ui-message-close" [attr.aria-label]="view.closeAriaLabel" (click)="close()">
+        <ui-icon name="times" size="small" />
+      </button>
+    }
+  </div>
+}

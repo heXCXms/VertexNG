@@ -2,23 +2,70 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  color: var(--ds-text, #0f172a);
+  color: var(--ds-text);
   font-size: 0.875rem;
-  --mdc-radio-state-layer-size: 2rem;
-  --mdc-radio-selected-icon-color: var(--ds-primary, #18181b);
-  --mdc-radio-selected-focus-icon-color: var(--ds-primary, #18181b);
-  --mdc-radio-selected-hover-icon-color: var(--ds-primary, #18181b);
-  --mdc-radio-selected-pressed-icon-color: var(--ds-primary, #18181b);
-  --mdc-radio-selected-focus-state-layer-color: var(--ds-primary, #18181b);
-  --mdc-radio-selected-hover-state-layer-color: var(--ds-primary, #18181b);
-  --mdc-radio-selected-pressed-state-layer-color: var(--ds-primary, #18181b);
-  --mdc-radio-unselected-icon-color: var(--ds-border-strong, #d4d4d8);
-  --mdc-radio-unselected-hover-icon-color: var(--ds-text, #09090b);
-  --mdc-radio-unselected-pressed-icon-color: var(--ds-text, #09090b);
-  --mat-radio-label-text-size: 0.875rem;
+}
+
+.ui-radio {
+  display: inline-grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.ui-radio input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.ui-radio-mark {
+  display: grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--ds-border-strong);
+  border-radius: 999px;
+  background: var(--ds-surface-card);
+}
+
+.ui-radio-mark::after {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--ds-primary);
+  content: '';
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.ui-radio input:checked + .ui-radio-mark {
+  border-color: var(--ds-primary);
+}
+
+.ui-radio input:checked + .ui-radio-mark::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ui-radio input:focus-visible + .ui-radio-mark {
+  box-shadow: var(--ds-focus-ring);
+}
+
+.ui-radio:has(input:disabled) {
+  cursor: default;
+  opacity: 0.62;
 }
 
 .ui-radio-label {
-  cursor: pointer;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   user-select: none;
+  white-space: nowrap;
 }

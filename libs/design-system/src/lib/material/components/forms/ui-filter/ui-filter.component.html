@@ -1,0 +1,56 @@
+<section [class]="rootClass()" [style.--ui-filter-columns]="columns()" aria-label="Filters" (keydown.enter)="handleEnter($event)">
+  <div class="ui-filter-grid">
+    @for (config of configs(); track config.key) {
+      @if (!config.hidden) {
+        <div [class]="widthClass(config)">
+          @switch (config.kind) {
+            @case ('text') {
+              <ui-input [control]="textControl(config)" [label]="config.label ?? ''" [placeholder]="config.placeholder ?? ''" [hint]="config.hint ?? ''" [disabled]="isDisabled(config)" [required]="config.required ?? false" [showClear]="config.showClear ?? true" [maxLength]="config.maxLength ?? null" (onValueChange)="handleChange(config)" />
+            }
+            @case ('search') {
+              <ui-input [control]="textControl(config)" type="search" leftIcon="search" [label]="config.label ?? ''" [placeholder]="config.placeholder ?? ''" [hint]="config.hint ?? ''" [disabled]="isDisabled(config)" [showClear]="config.showClear ?? true" (onValueChange)="handleChange(config)" />
+            }
+            @case ('number') {
+              <ui-input-number [control]="numberControl(config)" [label]="config.label ?? ''" [placeholder]="config.placeholder ?? ''" [hint]="config.hint ?? ''" [disabled]="isDisabled(config)" [required]="config.required ?? false" [min]="config.min" [max]="config.max" [step]="config.step ?? 1" [prefix]="config.prefix ?? ''" [suffix]="config.suffix ?? ''" [showClear]="true" (onValueChange)="handleChange(config)" />
+            }
+            @case ('select') {
+              <ui-select [control]="unknownControl(config)" [options]="config.options" [label]="config.label ?? ''" [placeholder]="config.placeholder ?? 'Select...'" [hint]="config.hint ?? ''" [disabled]="isDisabled(config)" [required]="config.required ?? false" [filter]="config.searchable ?? false" [showClear]="config.showClear ?? true" (selectionChange)="handleChange(config)" />
+            }
+            @case ('autocomplete') {
+              <ui-autocomplete [control]="autocompleteControl(config)" [options]="config.options" [label]="config.label ?? ''" [placeholder]="config.placeholder ?? ''" [hint]="config.hint ?? ''" [disabled]="isDisabled(config)" [required]="config.required ?? false" [multiple]="config.multiple ?? false" [loading]="config.loading ?? false" [minQueryLength]="config.minQueryLength ?? 0" [dropdown]="true" (selectionChange)="handleChange(config)" />
+            }
+            @case ('checkbox') {
+              <ui-checkbox [control]="unknownControl(config)" [label]="config.label ?? ''" [hint]="config.hint ?? ''" [disabled]="isDisabled(config)" [required]="config.required ?? false" [trueValue]="config.trueValue ?? true" [falseValue]="config.falseValue ?? false" (valueChange)="handleChange(config)" />
+            }
+            @case ('radio') {
+              <ui-radio-group [control]="unknownControl(config)" [options]="config.options" [label]="config.label ?? ''" [hint]="config.hint ?? ''" [disabled]="isDisabled(config)" [required]="config.required ?? false" [layout]="config.layout ?? 'horizontal'" (valueChange)="handleChange(config)" />
+            }
+            @case ('date') {
+              <ui-datepicker [control]="dateControl(config)" [label]="config.label ?? ''" [placeholder]="config.placeholder ?? ''" [hint]="config.hint ?? ''" [disabled]="isDisabled(config)" [required]="config.required ?? false" [minDate]="config.minDate" [maxDate]="config.maxDate" [showClear]="config.showClear ?? true" (valueChange)="handleChange(config)" />
+            }
+            @case ('date-range') {
+              <ui-date-range [control]="dateRangeControl(config)" [label]="config.label ?? ''" [hint]="config.hint ?? ''" [disabled]="isDisabled(config)" [required]="config.required ?? false" [minDate]="config.minDate ?? null" [maxDate]="config.maxDate ?? null" (valueChange)="handleChange(config)" />
+            }
+            @case ('time') {
+              <ui-time-picker [control]="timeControl(config)" [label]="config.label ?? ''" [placeholder]="config.placeholder ?? ''" [hint]="config.hint ?? ''" [disabled]="isDisabled(config)" [required]="config.required ?? false" [min]="config.min ?? ''" [max]="config.max ?? ''" [hourFormat]="config.hourFormat ?? '12'" [minuteStep]="config.minuteStep ?? 1" [showClear]="config.showClear ?? true" (valueChange)="handleChange(config)" />
+            }
+            @case ('phone') {
+              <ui-phone-input [control]="textControl(config)" [label]="config.label ?? ''" [placeholder]="config.placeholder ?? ''" [hint]="config.hint ?? ''" [disabled]="isDisabled(config)" [required]="config.required ?? false" [defaultCountry]="config.defaultCountry ?? 'US'" [preferredCountries]="config.preferredCountries ?? ['US', 'GB', 'IN']" (valueChange)="handleChange(config)" />
+            }
+          }
+        </div>
+      }
+    }
+  </div>
+
+  @if (showReset() || showSubmit()) {
+    <footer class="ui-filter-actions">
+      @if (showReset()) {
+        <ui-button [label]="compactActions() ? '' : resetLabel()" [ariaLabel]="resetLabel()" [tooltip]="compactActions() ? resetLabel() : ''" [icon]="resetIcon()" variant="secondary" [outlined]="true" (onClick)="reset()" />
+      }
+      @if (showSubmit()) {
+        <ui-button [label]="compactActions() ? '' : submitLabel()" [ariaLabel]="submitLabel()" [tooltip]="compactActions() ? submitLabel() : ''" [icon]="submitIcon()" (onClick)="submit()" />
+      }
+    </footer>
+  }
+</section>

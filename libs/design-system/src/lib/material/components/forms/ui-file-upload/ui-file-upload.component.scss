@@ -1,0 +1,473 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+:host.ui-file-upload-host--profile {
+  width: 12.5rem;
+  height: 12.5rem;
+}
+
+.uf {
+  display: grid;
+  gap: 0.625rem;
+  min-width: 0;
+  color: var(--ds-text);
+}
+
+.uf-i {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.uf-h-meta {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.uf-l {
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+  font-weight: 800;
+}
+
+.uf-m,
+.uf-hint,
+.uf-empty,
+.uf-dc > span {
+  margin: 0;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.uf-dz {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0.625rem;
+  min-width: 0;
+  min-height: 11rem;
+  padding: 0.75rem;
+  border: 1px dashed color-mix(in srgb, var(--ds-primary) 44%, var(--ds-border));
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--ds-surface-muted) 82%, var(--ds-surface-card));
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.uf-capture {
+  position: static;
+  z-index: 2;
+  grid-column: 2;
+  grid-row: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0.375rem 0.5rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--ds-primary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  box-shadow: none;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.uf-capture:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ds-primary) 8%, transparent);
+}
+
+.uf-capture:focus-visible {
+  outline: 0;
+  box-shadow: var(--ds-focus-ring);
+}
+
+.uf-capture:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.uf-dz:focus-within {
+  border-color: var(--ds-primary);
+  box-shadow: var(--ds-focus-ring);
+}
+
+.uf-dz.has-files {
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 0;
+  border-style: solid;
+  background: color-mix(in srgb, var(--ds-surface-muted) 74%, var(--ds-surface-card));
+}
+
+.uf-dz.has-files .uf-capture {
+  position: static;
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  min-width: 5.5rem;
+  min-height: 2.75rem;
+}
+
+.uf-da {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 7rem;
+  padding: 1.25rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--ds-text);
+  cursor: pointer;
+  font: inherit;
+}
+
+.uf-da:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.uf-di {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ds-primary);
+  color: var(--ds-primary-contrast, #fff);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--ds-primary) 24%, transparent);
+}
+
+.uf-dc {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  text-align: center;
+}
+
+.uf-dc strong {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.uf-choose {
+  justify-self: center;
+  margin-top: 0.125rem;
+  padding-block: 0.125rem;
+  border-bottom: 1px solid currentColor;
+  color: var(--ds-primary) !important;
+  font-size: 0.75rem !important;
+  font-weight: 800;
+}
+
+.uf-dz.has-files .uf-da {
+  grid-column: 1;
+  grid-row: 1;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.625rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  place-items: center start;
+  border: 1px solid var(--ds-border);
+  background: var(--ds-surface-card);
+}
+
+.uf-dz.has-files .uf-pg {
+  grid-column: 1 / -1;
+}
+
+.uf-dz.has-files .uf-di {
+  width: 2.125rem;
+  height: 2.125rem;
+  box-shadow: none;
+}
+
+.uf-dz.has-files .uf-dc {
+  text-align: left;
+}
+
+.uf-dz:not(.has-files):not(.is-profile) .uf-capture {
+  min-width: 0;
+  min-height: auto;
+  margin-top: -0.25rem;
+  padding: 0.125rem 0;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.uf-dz:not(.has-files):not(.is-profile) .uf-capture:hover:not(:disabled) {
+  background: transparent;
+}
+
+.uf-dz:not(.has-files):not(.is-profile) .uf-capture ui-icon {
+  display: none;
+}
+
+.uf-pg {
+  display: grid;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.uf-pg--grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 16rem));
+  justify-content: start;
+}
+
+.uf-da:focus-visible {
+  outline: 0;
+  box-shadow: var(--ds-focus-ring);
+}
+
+.uf-sum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.875rem;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.uf-hint,
+.uf-err,
+.uf-empty {
+  margin: 0;
+}
+
+.uf-err {
+  color: var(--ds-danger);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.uf.is-disabled,
+.uf.is-readonly {
+  --uf-state-color: var(--ds-text-muted);
+}
+
+.uf.is-invalid .uf-dz {
+  border-color: var(--ds-danger);
+}
+
+.uf.is-profile,
+.uf-dz.is-profile,
+.uf-pg.is-profile {
+  width: 12.5rem;
+  height: 12.5rem;
+  min-height: 12.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.uf-dz.is-profile.has-files {
+  overflow: hidden;
+}
+
+.uf-dz.is-profile.has-files .uf-capture {
+  display: none;
+}
+
+.uf.is-profile .uf-capture {
+  position: absolute;
+  grid-column: auto;
+  grid-row: auto;
+  right: auto;
+  bottom: 3rem;
+  left: 0.75rem;
+  width: 2rem;
+  min-width: 2rem;
+  height: 2rem;
+  min-height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  transform: none;
+  background: rgb(8 12 18 / 0.66);
+  color: #fff;
+  backdrop-filter: blur(8px);
+}
+
+.uf.is-profile .uf-capture:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+}
+
+.uf.is-profile .uf-capture span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.uf-dz.is-profile:not(.has-files) .uf-capture {
+  right: auto;
+  bottom: 3rem;
+  left: 50%;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  min-height: auto;
+  padding: 0.125rem 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ds-primary);
+  box-shadow: none;
+  backdrop-filter: none;
+  transform: translateX(-50%);
+}
+
+.uf-dz.is-profile:not(.has-files) .uf-capture:hover:not(:disabled) {
+  background: transparent;
+  color: var(--ds-primary);
+}
+
+.uf-dz.is-profile:not(.has-files) .uf-capture ui-icon {
+  display: none;
+}
+
+.uf-dz.is-profile:not(.has-files) .uf-capture span {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+}
+
+.uf-da.is-profile {
+  min-height: 12.5rem;
+  border: 1px dashed var(--ds-border);
+  border-radius: 999px;
+  background: var(--ds-surface-muted);
+}
+
+.uf-profile-actions {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 0.25rem;
+}
+
+.uf.is-profile .uf-profile-actions {
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.uf-dz.is-profile.has-files::after {
+  content: none;
+}
+
+.uf.is-profile .uf-profile-action {
+  position: absolute;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  background: rgb(8 12 18 / 0.66);
+  color: #fff;
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+
+.uf.is-profile .uf-profile-action--preview {
+  bottom: 2rem;
+  left: 2rem;
+}
+
+.uf.is-profile .uf-profile-action--edit {
+  bottom: 0.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.uf.is-profile .uf-profile-action--clear {
+  right: 2rem;
+  bottom: 2rem;
+}
+
+.uf.is-profile .uf-profile-action:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.uf.is-profile .uf-profile-action--danger {
+  color: #ff7585;
+}
+
+.uf-profile-action {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--ds-border);
+  border-radius: 999px;
+  background: var(--ds-surface-card);
+  color: var(--ds-text);
+  cursor: pointer;
+}
+
+.uf-profile-action span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.uf-profile-action--danger {
+  color: var(--ds-danger);
+}
+
+@media (max-width: 520px) {
+  .uf-dz {
+    padding: 0.75rem;
+  }
+
+  .uf-dz.has-files .uf-da {
+    min-height: 3rem;
+    padding: 0.5rem;
+  }
+
+  .uf-dz.has-files .uf-dc > span {
+    display: none;
+  }
+
+  .uf-dz.has-files .uf-dc strong {
+    font-size: 0.8125rem;
+  }
+
+  .uf-dz.has-files .uf-capture {
+    width: 3rem;
+    min-width: 3rem;
+    min-height: 3rem;
+    padding-inline: 0;
+  }
+
+  .uf-dz.has-files .uf-capture span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+}

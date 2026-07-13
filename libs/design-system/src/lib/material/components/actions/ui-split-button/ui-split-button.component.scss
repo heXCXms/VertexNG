@@ -1,19 +1,31 @@
-:host {
-  display: inline-flex;
+:host{display:inline-flex}
+
+:host(.ui-split-button-host--full-width) {
+  display: flex;
+  width: 100%;
 }
 
 .ui-split-button {
   display: inline-flex;
   align-items: stretch;
-  min-height: var(--ds-control-height, 2.5rem);
+  min-height: var(--ds-control-height);
+  max-width: 100%;
   border: 1px solid var(--ds-border);
   border-radius: var(--ds-control-radius);
-  background: var(--ds-surface-card);
-  box-shadow: none;
+  background: var(--sbg);
   overflow: hidden;
-  --split-bg: var(--ds-surface-card);
-  --split-color: var(--ds-text);
-  --split-border: var(--ds-border);
+  --st: var(--ds-primary);
+  --sbg: var(--ds-surface-card);
+  --sc: var(--ds-text);
+  --sbr: var(--ds-border);
+}
+
+.is-full-width {
+  width: 100%;
+}
+
+.is-full-width .ui-split-button__main {
+  flex: 1 1 auto;
 }
 
 .ui-split-button__main,
@@ -21,10 +33,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--ds-control-height, 2.5rem);
+  min-height: var(--ds-control-height);
   border: 0;
-  background: var(--split-bg);
-  color: var(--split-color);
+  background: var(--sbg);
+  color: var(--sc);
   font: inherit;
   font-size: 0.875rem;
   font-weight: 500;
@@ -33,17 +45,38 @@
 
 .ui-split-button__main {
   gap: 0.5rem;
+  min-width: 0;
   padding: 0 1rem;
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
+}
+
+.ui-split-button__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.is-label-wrap .ui-split-button__main {
+  min-height: auto;
+  padding-block: 0.625rem;
+}
+
+.is-label-wrap .ui-split-button__label {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  line-height: 1.3;
+}
+
+.ui-split-button__icon,
+.ui-split-button mat-progress-spinner {
+  flex: none;
 }
 
 .ui-split-button__trigger {
   min-width: 2.5rem;
   padding: 0;
-  border-left: 1px solid var(--split-border);
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
+  border-left: 1px solid var(--sbr);
 }
 
 .ui-split-button__main:hover:not(:disabled),
@@ -51,10 +84,16 @@
   filter: brightness(0.96);
 }
 
+.ui-split-button__main:focus-visible,
+.ui-split-button__trigger:focus-visible {
+  outline: 0;
+  box-shadow: inset var(--ds-focus-ring);
+}
+
 .ui-split-button__main:disabled,
 .ui-split-button__trigger:disabled {
-  color: var(--ds-text-soft);
-  cursor: default;
+  color: var(--ds-text-disabled);
+  cursor: not-allowed;
 }
 
 .ui-split-button__chevron {
@@ -65,54 +104,33 @@
   transform: translateY(-0.12rem) rotate(45deg);
 }
 
-.variant-primary,
-.variant-contrast {
-  --split-bg: var(--ds-primary);
-  --split-color: var(--ds-primary-contrast);
-  --split-border: color-mix(in srgb, var(--ds-primary-contrast) 22%, transparent);
-  border-color: var(--ds-primary);
-}
-
-.variant-success {
-  --split-bg: var(--ds-success);
-  --split-color: var(--ds-primary-contrast);
-  --split-border: color-mix(in srgb, var(--ds-primary-contrast) 22%, transparent);
-  border-color: var(--ds-success);
-}
-
-.variant-info {
-  --split-bg: var(--ds-info);
-  --split-color: var(--ds-primary-contrast);
-  --split-border: color-mix(in srgb, var(--ds-primary-contrast) 22%, transparent);
-  border-color: var(--ds-info);
-}
-
-.variant-warn {
-  --split-bg: var(--ds-warning);
-  --split-color: var(--ds-text);
-  --split-border: color-mix(in srgb, var(--ds-text) 18%, transparent);
-  border-color: var(--ds-warning);
-}
-
-.variant-danger {
-  --split-bg: var(--ds-danger);
-  --split-color: var(--ds-primary-contrast);
-  --split-border: color-mix(in srgb, var(--ds-primary-contrast) 22%, transparent);
-  border-color: var(--ds-danger);
-}
+.variant-primary { --sbg: var(--ds-primary); --sc: var(--ds-primary-contrast); --sbr: color-mix(in srgb, var(--ds-primary-contrast) 22%, #0000); }
+.variant-contrast { --st: var(--ds-text); --sbg: var(--ds-text); --sc: var(--ds-surface-card); }
+.variant-success { --st: color-mix(in srgb, var(--ds-success) 68%, black); --sbg: var(--st); --sc: var(--ds-success-action-foreground); --sbr: color-mix(in srgb, var(--ds-success-action-foreground) 22%, #0000); }
+.variant-info { --st: var(--ds-info); --sbg: var(--ds-info); --sc: var(--ds-primary-contrast); --sbr: color-mix(in srgb, var(--ds-primary-contrast) 22%, #0000); }
+.variant-warn { --st: var(--ds-warning); --sbg: var(--ds-warning); --sc: var(--ds-warning-action-foreground); --sbr: color-mix(in srgb, var(--ds-warning-action-foreground) 18%, #0000); }
+.variant-danger { --st: var(--ds-danger); --sbg: var(--ds-danger); --sc: var(--ds-primary-contrast); --sbr: color-mix(in srgb, var(--ds-primary-contrast) 22%, #0000); }
+.variant-primary,.variant-contrast,.variant-success,.variant-info,.variant-warn,.variant-danger { border-color: var(--sbg); }
 
 .variant-help,
-.variant-secondary,
-.is-outlined,
-.is-text {
-  --split-bg: var(--ds-surface-card);
-  --split-color: var(--ds-text);
-  --split-border: var(--ds-border);
+.variant-secondary {
+  --st: var(--ds-text-muted);
+  --sbg: var(--ds-surface-muted);
+  --sc: var(--ds-text);
+  --sbr: var(--ds-border);
   border-color: var(--ds-border);
 }
 
+.is-outlined,
 .is-text {
-  border-color: transparent;
+  --sbg: #0000;
+  --sc: var(--st);
+  --sbr: color-mix(in srgb, var(--st) 45%, #0000);
+  border-color: var(--st);
+}
+
+.is-text {
+  border-color: #0000;
 }
 
 .is-rounded {
@@ -141,3 +159,45 @@
   border: 0;
   border-top: 1px solid var(--ds-border);
 }
+
+.ui-split-menu__icon {
+  flex: 0 0 auto;
+  margin-right: 0.5rem;
+}
+
+.ui-split-menu__content {
+  display: grid;
+  min-width: 0;
+  margin-right: 0.75rem;
+}
+
+.ui-split-menu__label,
+.ui-split-menu__description {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ui-split-menu__description {
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
+}
+
+.ui-split-menu__badge {
+  margin-left: auto;
+  min-width: 1.25rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: 999px;
+  background: var(--ds-primary);
+  color: var(--ds-primary-contrast);
+  font-size: 0.75rem;
+}
+
+.ui-split-menu__shortcut {
+  margin-left: 0.5rem;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
+}
+
+.item-warn{color:var(--ds-warning)}
+.item-danger{color:var(--ds-danger)}

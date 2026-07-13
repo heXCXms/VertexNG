@@ -7,19 +7,19 @@
     "build": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "ng build angular-signal-form-design-system"
+        "command": "ng build vertexng-demo"
       }
     },
     "serve": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "ng serve angular-signal-form-design-system --host 127.0.0.1 --port 4300"
+        "command": "ng serve vertexng-demo --host 127.0.0.1 --port 4300"
       }
     },
     "check": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "ng build angular-signal-form-design-system"
+        "command": "ng build vertexng-demo"
       }
     }
   },

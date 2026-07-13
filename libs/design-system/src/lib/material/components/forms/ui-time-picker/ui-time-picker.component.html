@@ -1,0 +1,217 @@
+@let view = timePickerView();
+
+<div [class]="view.containerClasses" cdkOverlayOrigin #timePickerOrigin="cdkOverlayOrigin">
+  <div
+    [class]="view.fieldClasses"
+    [class.is-invalid]="view.isInvalid"
+    [class.is-filled]="view.hasValue"
+    [class.is-focused]="view.panelOpen"
+    [class.is-label-floating]="view.shouldFloatLabel"
+    [attr.aria-disabled]="view.isDisabled ? 'true' : null"
+  >
+    @if (view.label) {
+      <label class="tp-float" [for]="view.resolvedInputId">
+        {{ view.label }}
+        @if (view.isRequired) {
+          <span class="tp-required" aria-hidden="true">*</span>
+        }
+      </label>
+    }
+
+    <div class="tp-control ant-picker" (click)="openPanel()">
+      <div class="tp-segments" role="group" [attr.aria-label]="view.label || 'Time'">
+        <input
+          #hourInput
+          class="tp-segment"
+          type="text"
+          autocomplete="off"
+          [id]="view.resolvedInputId"
+          [value]="view.displayHour"
+          [placeholder]="view.placeholder || 'HH'"
+          [readonly]="view.isReadonly"
+          [disabled]="view.isDisabled"
+          [inputMode]="view.inputMode"
+          [attr.aria-readonly]="view.isReadonly ? 'true' : null"
+          [attr.aria-label]="view.label ? view.label + ' hour' : 'Hour'"
+          [attr.aria-required]="view.isRequired ? 'true' : null"
+          [attr.aria-invalid]="view.isInvalid ? 'true' : null"
+          [attr.aria-describedby]="view.describedBy"
+          [attr.aria-expanded]="view.panelOpen"
+          [attr.aria-controls]="view.panelOpen ? view.panelId : null"
+          (focus)="handleFocus()"
+          (blur)="handleBlur($event)"
+          (input)="handleSegmentInput($event, 'hour')"
+          (change)="handleSegmentInput($event, 'hour')"
+          (keydown)="handleSegmentKeydown($event, 'hour')"
+          (keyup)="handleSegmentKeyup()"
+          (beforeinput)="handleBeforeInput($event)"
+        />
+        <span class="tp-sep">:</span>
+        <input
+          #minuteInput
+          class="tp-segment"
+          type="text"
+          autocomplete="off"
+          [value]="view.displayMinute"
+          placeholder="MM"
+          [readonly]="view.isReadonly"
+          [disabled]="view.isDisabled"
+          inputmode="numeric"
+          [attr.aria-label]="view.label ? view.label + ' minute' : 'Minute'"
+          [attr.aria-invalid]="view.isInvalid ? 'true' : null"
+          (focus)="handleFocus()"
+          (blur)="handleBlur($event)"
+          (input)="handleSegmentInput($event, 'minute')"
+          (change)="handleSegmentInput($event, 'minute')"
+          (keydown)="handleSegmentKeydown($event, 'minute')"
+          (keyup)="handleSegmentKeyup()"
+          (beforeinput)="handleBeforeInput($event)"
+        />
+        @if (view.showSeconds) {
+          <span class="tp-sep">:</span>
+          <input
+            #secondInput
+            class="tp-segment"
+            type="text"
+            autocomplete="off"
+            [value]="view.displaySecond"
+            placeholder="SS"
+            [readonly]="view.isReadonly"
+            [disabled]="view.isDisabled"
+            inputmode="numeric"
+            [attr.aria-label]="view.label ? view.label + ' second' : 'Second'"
+            [attr.aria-invalid]="view.isInvalid ? 'true' : null"
+            (focus)="handleFocus()"
+            (blur)="handleBlur($event)"
+            (input)="handleSegmentInput($event, 'second')"
+            (change)="handleSegmentInput($event, 'second')"
+            (keydown)="handleSegmentKeydown($event, 'second')"
+            (keyup)="handleSegmentKeyup()"
+            (beforeinput)="handleBeforeInput($event)"
+          />
+        }
+      </div>
+
+      @if (view.hourFormat === '12') {
+        <button type="button" class="tp-period" [attr.aria-label]="view.label ? view.label + ' period' : 'Period'" [disabled]="view.isDisabled || view.isReadonly" (click)="toggleMeridiem($event)">
+          {{ view.displayMeridiem }}
+        </button>
+      }
+
+      <div class="tp-suffix" [class.has-clear]="view.canClear">
+        @if (view.showIcon) {
+          <button type="button" class="tp-icon tp-clock" aria-label="Open time picker" [disabled]="view.isDisabled || view.isReadonly" (click)="togglePanel($event)">
+            <ui-icon name="clock" size="small" />
+          </button>
+        }
+        @if (view.canClear) {
+          <button type="button" class="tp-icon tp-clear" aria-label="Clear time" (click)="clearValue($event)">
+            <ui-icon name="times" size="small" />
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (view.hint && !view.showErrors && !view.localValidationMessage) {
+    <div class="tp-hint" [id]="view.hintId">{{ view.hint }}</div>
+  }
+  @if (view.showErrors) {
+    <div class="tp-error" [id]="view.errorId">{{ view.errorMessage }}</div>
+  } @else if (view.localValidationMessage) {
+    <div class="tp-error" [id]="view.helpId">{{ view.localValidationMessage }}</div>
+  }
+
+  <ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="timePickerOrigin"
+    [cdkConnectedOverlayOpen]="view.panelOpen"
+    [cdkConnectedOverlayPositions]="view.panelPositions"
+    [cdkConnectedOverlayMinWidth]="view.panelMinWidth"
+    [cdkConnectedOverlayPush]="true"
+    [cdkConnectedOverlayFlexibleDimensions]="true"
+    [cdkConnectedOverlayViewportMargin]="8"
+    (overlayOutsideClick)="closePanel()"
+    (overlayKeydown)="$event.key === 'Escape' && closePanel()"
+  >
+    <div
+      #panel
+      [id]="view.panelId"
+      class="tp-panel"
+      role="dialog"
+      aria-modal="false"
+      aria-label="Choose time"
+      (keydown.escape)="closePanel()"
+    >
+      <div class="tp-cols" [class.has-seconds]="view.showSeconds">
+        <div class="tp-col">
+          <span class="tp-label">Hours</span>
+          <div class="tp-scroll">
+            @for (hour of view.hourOptionViews; track hour.value) {
+              <button
+                type="button"
+                class="tp-option"
+                [class.is-selected]="hour.selected"
+                [disabled]="hour.disabled"
+                (click)="selectHour(hour, $event)"
+              >
+                {{ hour.label }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="tp-col">
+          <span class="tp-label">Minutes</span>
+          <div class="tp-scroll">
+            @for (minute of view.minuteOptionViews; track minute.value) {
+              <button
+                type="button"
+                class="tp-option"
+                [class.is-selected]="minute.selected"
+                [disabled]="minute.disabled"
+                (click)="selectMinute(minute, $event)"
+              >
+                {{ minute.label }}
+              </button>
+            }
+          </div>
+        </div>
+
+        @if (view.showSeconds) {
+          <div class="tp-col">
+            <span class="tp-label">Seconds</span>
+            <div class="tp-scroll">
+              @for (second of view.secondOptionViews; track second.value) {
+                <button
+                  type="button"
+                  class="tp-option"
+                  [class.is-selected]="second.selected"
+                  [disabled]="second.disabled"
+                  (click)="selectSecond(second, $event)"
+                >
+                  {{ second.label }}
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="tp-actions">
+        @if (view.showNowButton) {
+          <button mat-button type="button" class="tp-action" [disabled]="view.isDisabled || view.isReadonly" (click)="setNow($event)">Now</button>
+        }
+        <button
+          mat-flat-button
+          type="button"
+          class="tp-action tp-action--primary"
+          [disabled]="view.hasValidationIssue"
+          (click)="applyDraft($event)"
+        >
+          OK
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</div>

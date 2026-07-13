@@ -1,0 +1,72 @@
+.ufp-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:1390;
+  display:grid;
+  place-items:center;
+  padding:1rem;
+  background:color-mix(in srgb,var(--ds-text) 58%,transparent)
+}
+
+.ufp{
+  position:relative;
+  width:min(58rem,calc(100vw - 2rem));
+  max-height:calc(100vh - 2rem);
+  overflow:auto;
+  border:1px solid var(--ds-border);
+  border-radius:.55rem;
+  padding:1rem;
+  background:var(--ds-surface-card);
+  box-shadow:0 1.25rem 3rem rgb(15 23 42 / .28)
+}
+
+.ufp-close{
+  position:absolute;
+  top:1.6rem;
+  right:1.6rem;
+  z-index:2;
+  display:grid;
+  place-items:center;
+  width:2.55rem;
+  height:2.55rem;
+  border:1px solid color-mix(in srgb,var(--ds-border) 82%,transparent);
+  border-radius:999px;
+  background:color-mix(in srgb,var(--ds-surface-card) 96%,transparent);
+  color:var(--ds-text);
+  cursor:pointer;
+  font:inherit;
+  font-size:1.05rem;
+  box-shadow:0 .55rem 1.35rem rgb(15 23 42 / .18);
+  transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease
+}
+
+.ufp-close:not(:disabled):hover{
+  border-color:color-mix(in srgb,var(--ds-primary) 44%,var(--ds-border));
+  background:color-mix(in srgb,var(--ds-primary) 10%,var(--ds-surface-card));
+  box-shadow:0 .7rem 1.55rem rgb(15 23 42 / .22)
+}
+
+.ufp-stage{
+  display:grid;
+  place-items:center;
+  min-height:min(72vh,42rem);
+  overflow:hidden;
+  border-radius:.4rem;
+  background:color-mix(in srgb,var(--ds-surface-muted) 86%,var(--ds-surface-card))
+}
+
+.ufp-stage iframe{
+  width:100%;
+  height:min(76vh,44rem);
+  border:0;
+  background:var(--ds-surface-card)
+}
+
+.ufp-stage img{
+  display:block;
+  max-width:100%;
+  max-height:min(76vh,44rem);
+  object-fit:contain
+}
+
+.ufp-close:focus-visible{outline:0;box-shadow:var(--ds-focus-ring)}

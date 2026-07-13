@@ -1,40 +1,135 @@
+:host {
+  display: contents;
+}
+
 .ui-divider {
+  --ui-divider-color: var(--ds-border);
+  --ui-divider-gap: 0.75rem;
+  --ui-divider-inset: 1rem;
+  --ui-divider-thickness: 1px;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  color: #64748b;
+  min-width: 0;
+  color: var(--ds-text-muted);
 }
 
-.ui-divider::before,
-.ui-divider::after {
-  content: "";
-  flex: 1;
-  border-top: 1px solid var(--ds-border);
+.ui-divider--horizontal {
+  width: 100%;
 }
 
-.ui-divider.vertical {
+.ui-divider--vertical {
   display: inline-flex;
-  width: 1px;
+  flex-direction: column;
+  align-self: stretch;
+  min-width: var(--ui-divider-thickness);
   min-height: 2rem;
-  border-left: 1px solid var(--ds-border);
 }
 
-.ui-divider.vertical::before,
-.ui-divider.vertical::after {
-  display: none;
+.ui-divider--spacing-none {
+  margin: 0;
 }
 
-.ui-divider.dashed::before,
-.ui-divider.dashed::after {
+.ui-divider--spacing-small.ui-divider--horizontal {
+  margin-block: 0.5rem;
+}
+
+.ui-divider--spacing-medium.ui-divider--horizontal {
+  margin-block: 1rem;
+}
+
+.ui-divider--spacing-large.ui-divider--horizontal {
+  margin-block: 1.5rem;
+}
+
+.ui-divider--spacing-small.ui-divider--vertical {
+  margin-inline: 0.5rem;
+}
+
+.ui-divider--spacing-medium.ui-divider--vertical {
+  margin-inline: 1rem;
+}
+
+.ui-divider--spacing-large.ui-divider--vertical {
+  margin-inline: 1.5rem;
+}
+
+.ui-divider-line {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  border-color: var(--ui-divider-color);
+}
+
+.ui-divider--horizontal .ui-divider-line {
+  border-top-width: var(--ui-divider-thickness);
+  border-top-style: solid;
+}
+
+.ui-divider--vertical .ui-divider-line {
+  min-height: 0;
+  border-left-width: var(--ui-divider-thickness);
+  border-left-style: solid;
+}
+
+.ui-divider--dashed.ui-divider--horizontal .ui-divider-line {
   border-top-style: dashed;
 }
 
-.ui-divider.dotted::before,
-.ui-divider.dotted::after {
+.ui-divider--dotted.ui-divider--horizontal .ui-divider-line {
   border-top-style: dotted;
 }
 
-.ui-divider-label {
-      font-size: 0.875rem;
-      color: #64748b;
-    }
+.ui-divider--dashed.ui-divider--vertical .ui-divider-line {
+  border-left-style: dashed;
+}
+
+.ui-divider--dotted.ui-divider--vertical .ui-divider-line {
+  border-left-style: dotted;
+}
+
+.ui-divider--inset.ui-divider--horizontal {
+  padding-inline: var(--ui-divider-inset);
+}
+
+.ui-divider--inset.ui-divider--vertical {
+  padding-block: var(--ui-divider-inset);
+}
+
+.ui-divider-label,
+.ui-divider-content:not(:empty) {
+  flex: 0 0 auto;
+  color: var(--ds-text-muted);
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.ui-divider-content:empty {
+  display: none;
+}
+
+.ui-divider--horizontal .ui-divider-label,
+.ui-divider--horizontal .ui-divider-content:not(:empty) {
+  margin-inline: var(--ui-divider-gap);
+}
+
+.ui-divider--vertical .ui-divider-label,
+.ui-divider--vertical .ui-divider-content:not(:empty) {
+  margin-block: var(--ui-divider-gap);
+  white-space: nowrap;
+}
+
+.ui-divider--align-left .ui-divider-line--start,
+.ui-divider--align-top .ui-divider-line--start {
+  flex: 0 0 2rem;
+}
+
+.ui-divider--align-right .ui-divider-line--end,
+.ui-divider--align-bottom .ui-divider-line--end {
+  flex: 0 0 2rem;
+}
+
+.ui-divider--align-center .ui-divider-line,
+.ui-divider--align-middle .ui-divider-line {
+  flex-basis: 0;
+}

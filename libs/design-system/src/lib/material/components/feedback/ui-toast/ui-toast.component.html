@@ -1,17 +1,18 @@
-<div class="ui-toast-container" [class]="position() + ' ' + styleClass()">
-  @for (message of messages(); track message.id) {
-    <section class="ui-toast-message" [class]="'toast-' + message.severity">
-      <div class="ui-toast-content">
-        @if (message.summary) {
-          <strong>{{ message.summary }}</strong>
-        }
-        @if (message.detail) {
-          <span>{{ message.detail }}</span>
-        }
-      </div>
-      @if (message.closable !== false) {
-        <button type="button" class="ui-toast-close" aria-label="Close" (click)="toastService.remove(message.id)">x</button>
-      }
-    </section>
+<div [id]="containerId()" [class]="containerClass()" [style.z-index]="baseZIndex()" role="region" [attr.aria-label]="ariaLabel()">
+  @if (headlessTemplate(); as headless) {
+    @for (toast of toastView(); track toast.message.id) {
+      <section
+        [id]="toast.id"
+        [class]="toast.sectionClass"
+        [attr.role]="toast.role"
+        [attr.aria-live]="toast.ariaLive"
+        (mouseenter)="pause(toast.message)"
+        (mouseleave)="resume(toast.message)"
+        (focusin)="pause(toast.message)"
+        (focusout)="resume(toast.message)"
+      >
+        <ng-container [ngTemplateOutlet]="headless" [ngTemplateOutletContext]="toast.context" />
+      </section>
+    }
   }
 </div>

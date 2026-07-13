@@ -1,14 +1,34 @@
-<div class="ui-toggle-wrapper">
-  <mat-slide-toggle
-    [formField]="control()"
-    [id]="inputId()"
-  >
-    {{ label() }}
-  </mat-slide-toggle>
+@let view = toggleView();
 
-  @if (showErrors()) {
-    <div class="ui-control-subscript ui-control-subscript-error" aria-live="polite">{{ errorMessage() }}</div>
-  } @else if (hint()) {
-    <div class="ui-control-subscript">{{ hint() }}</div>
+<div class="ui-toggle-wrapper">
+  <label class="ui-toggle" [for]="view.inputId">
+    <input
+      type="checkbox"
+      role="switch"
+      [id]="view.inputId"
+      [checked]="view.checked"
+      [disabled]="view.disabled"
+      [attr.aria-describedby]="view.subscriptId"
+      [attr.aria-required]="view.required"
+      [attr.aria-invalid]="view.showErrors ? 'true' : null"
+      [attr.aria-readonly]="view.readonly"
+      (change)="handleValueChange($event)"
+      (blur)="handleBlur()"
+    />
+    <span class="ui-toggle-track" aria-hidden="true">
+      <span class="ui-toggle-thumb"></span>
+    </span>
+    <span class="ui-toggle-label">
+      {{ view.label }}
+      @if (view.required) {
+        <span class="ui-toggle-required" aria-hidden="true">*</span>
+      }
+    </span>
+  </label>
+
+  @if (view.showErrors) {
+    <div class="ui-control-subscript ui-control-subscript-error" [id]="view.subscriptId" aria-live="polite">{{ view.errorMessage }}</div>
+  } @else if (view.hint) {
+    <div class="ui-control-subscript" [id]="view.subscriptId">{{ view.hint }}</div>
   }
 </div>

@@ -5,21 +5,39 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.35rem;
-  color: var(--ds-text, #0f172a);
+  min-width: 0;
+  color: var(--ds-text);
   font-size: 0.875rem;
   --mdc-checkbox-state-layer-size: 2rem;
-  --mdc-checkbox-selected-checkmark-color: var(--ds-primary-contrast, #ffffff);
-  --mdc-checkbox-selected-focus-icon-color: var(--ds-primary, #18181b);
-  --mdc-checkbox-selected-hover-icon-color: var(--ds-primary, #18181b);
-  --mdc-checkbox-selected-icon-color: var(--ds-primary, #18181b);
-  --mdc-checkbox-selected-pressed-icon-color: var(--ds-primary, #18181b);
-  --mdc-checkbox-selected-focus-state-layer-color: var(--ds-primary, #18181b);
-  --mdc-checkbox-selected-hover-state-layer-color: var(--ds-primary, #18181b);
-  --mdc-checkbox-selected-pressed-state-layer-color: var(--ds-primary, #18181b);
-  --mdc-checkbox-unselected-icon-color: var(--ds-border-strong, #d4d4d8);
-  --mdc-checkbox-unselected-hover-icon-color: var(--ds-text, #09090b);
-  --mdc-checkbox-unselected-pressed-icon-color: var(--ds-text, #09090b);
+  --mdc-checkbox-selected-checkmark-color: var(--ds-primary-contrast);
+  --mdc-checkbox-selected-focus-icon-color: var(--ds-primary);
+  --mdc-checkbox-selected-hover-icon-color: var(--ds-primary);
+  --mdc-checkbox-selected-icon-color: var(--ds-primary);
+  --mdc-checkbox-selected-pressed-icon-color: var(--ds-primary);
+  --mdc-checkbox-selected-focus-state-layer-color: var(--ds-primary);
+  --mdc-checkbox-selected-hover-state-layer-color: var(--ds-primary);
+  --mdc-checkbox-selected-pressed-state-layer-color: var(--ds-primary);
+  --mdc-checkbox-unselected-icon-color: var(--ds-border-strong);
+  --mdc-checkbox-unselected-hover-icon-color: var(--ds-text);
+  --mdc-checkbox-unselected-pressed-icon-color: var(--ds-text);
   --mat-checkbox-label-text-size: 0.875rem;
+}
+
+.ui-checkbox-wrapper.is-readonly {
+  cursor: default;
+}
+
+.ui-checkbox-wrapper.is-disabled {
+  color: var(--ds-text-disabled);
+}
+
+.ui-checkbox-wrapper.is-invalid {
+  --mdc-checkbox-unselected-icon-color: var(--ds-danger);
+  --mdc-checkbox-unselected-hover-icon-color: var(--ds-danger);
+}
+
+.ui-checkbox-required {
+  color: var(--ds-danger);
 }
 
 .ui-control-subscript {

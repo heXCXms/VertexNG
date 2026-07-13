@@ -1,0 +1,7 @@
+<fieldset class="ui-control-group" [class.has-error]="invalid()" [disabled]="disabled()">
+  @if (label()) {
+    <legend>{{ label() }}@if (required()) {<span aria-hidden="true">*</span>}</legend>
+  }
+  <div class="ui-control-group__content"><ng-content /></div>
+  @if (hint()) {<p>{{ hint() }}</p>}
+</fieldset>

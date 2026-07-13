@@ -1,8 +1,19 @@
-<img
-  class="ui-icon"
-  [src]="src()"
-  [alt]="label()"
-  [attr.aria-hidden]="label() ? null : 'true'"
-  [style.width.px]="size()"
-  [style.height.px]="size()"
-/>
+@if (loading()) {
+  <span
+    [class]="'ui-icon ' + iconClasses()"
+    [style.width.px]="pixelSize()"
+    [style.height.px]="pixelSize()"
+    role="status"
+    [attr.aria-label]="accessibleLabel() || 'Loading icon'"
+  ></span>
+} @else {
+  <span
+    [class]="'ui-icon ' + iconClasses()"
+    [style.--ui-icon-url]="'url(' + src() + ')'"
+    [style.width.px]="pixelSize()"
+    [style.height.px]="pixelSize()"
+    [attr.role]="isDecorative() ? null : 'img'"
+    [attr.aria-label]="isDecorative() ? null : accessibleLabel()"
+    [attr.aria-hidden]="isDecorative() ? 'true' : null"
+  ></span>
+}

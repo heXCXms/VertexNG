@@ -5,13 +5,78 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.45rem;
-  color: var(--ds-text, #0f172a);
+  color: var(--ds-text);
   font-size: 0.875rem;
-  --mdc-switch-selected-track-color: var(--ds-primary, #18181b);
-  --mdc-switch-selected-handle-color: var(--ds-primary-contrast, #ffffff);
-  --mdc-switch-unselected-track-color: var(--ds-surface-muted, #f1f3f6);
-  --mdc-switch-unselected-handle-color: var(--ds-text-muted, #71717a);
-  --mat-slide-toggle-label-text-size: 0.875rem;
+}
+
+.ui-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.ui-toggle input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.ui-toggle-track {
+  position: relative;
+  display: inline-flex;
+  width: 2.35rem;
+  height: 1.25rem;
+  flex: 0 0 auto;
+  border: 1px solid var(--ds-border);
+  border-radius: 999px;
+  background: var(--ds-surface-muted);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ui-toggle-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0.16rem;
+  width: 0.86rem;
+  height: 0.86rem;
+  border-radius: 999px;
+  background: var(--ds-text-muted);
+  transform: translateY(-50%);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.ui-toggle input:checked + .ui-toggle-track {
+  border-color: var(--ds-primary);
+  background: color-mix(in srgb, var(--ds-primary) 24%, var(--ds-surface-card));
+}
+
+.ui-toggle input:checked + .ui-toggle-track .ui-toggle-thumb {
+  background: var(--ds-primary);
+  transform: translate(1.08rem, -50%);
+}
+
+.ui-toggle input:focus-visible + .ui-toggle-track {
+  box-shadow: var(--ds-focus-ring);
+}
+
+.ui-toggle:has(input:disabled) {
+  cursor: default;
+  opacity: 0.62;
+}
+
+.ui-toggle-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-toggle-required {
+  color: var(--ds-danger);
 }
 
 .ui-control-subscript {

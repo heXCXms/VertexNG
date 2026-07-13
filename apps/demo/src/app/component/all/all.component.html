@@ -1,10 +1,10 @@
 <div class="docs-shell">
   <aside class="docs-sidebar" aria-label="Component navigation">
     <div class="docs-sidebar__brand">
-      <span class="docs-logo">DS</span>
+      <span class="docs-logo" aria-hidden="true"><ui-icon name="brand-mark" size="small" /></span>
       <div>
-        <p>Design System</p>
-        <strong>Components</strong>
+        <p>VertexNG registry</p>
+        <strong>{{ componentCount }} components</strong>
       </div>
     </div>
 
@@ -13,6 +13,7 @@
         class="docs-nav__link"
         [routerLink]="overview.route"
         routerLinkActive="is-active"
+        ariaCurrentWhenActive="page"
         [routerLinkActiveOptions]="{ exact: true }"
       >
         {{ overview.label }}
@@ -25,6 +26,7 @@
             class="docs-nav__link"
             [routerLink]="item.route"
             routerLinkActive="is-active"
+            ariaCurrentWhenActive="page"
             [routerLinkActiveOptions]="{ exact: item.exact ?? true }"
           >
             {{ item.label }}

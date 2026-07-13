@@ -1,14 +1,92 @@
 .ui-splitter {
+  --ui-splitter-gutter-hit-size: max(var(--ui-splitter-gutter-size), 0.875rem);
   display: flex;
-  gap: 1rem;
+  position: relative;
   min-width: 0;
+  min-height: 12rem;
   padding: 1rem;
   border: 1px solid var(--ds-control-border);
-  border-radius: 12px;
-  background: var(--ds-surface-card, #fff);
+  border-radius: var(--ds-card-radius);
+  background: var(--ds-surface-card);
   box-shadow: var(--ds-control-shadow);
 }
 
-.ui-splitter.vertical {
+.ui-splitter--vertical {
   flex-direction: column;
+}
+
+.ui-splitter--disabled {
+  opacity: 0.68;
+}
+
+.ui-splitter-gutter {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--ds-text-muted);
+  outline: 0;
+  padding: 0;
+}
+
+.ui-splitter--horizontal .ui-splitter-gutter {
+  top: 0.75rem;
+  bottom: 0.75rem;
+  left: calc(var(--ui-splitter-handle-position) - (var(--ui-splitter-gutter-hit-size) / 2));
+  width: var(--ui-splitter-gutter-hit-size);
+  cursor: col-resize;
+}
+
+.ui-splitter--vertical .ui-splitter-gutter {
+  right: 0.75rem;
+  left: 0.75rem;
+  top: calc(var(--ui-splitter-handle-position) - (var(--ui-splitter-gutter-hit-size) / 2));
+  height: var(--ui-splitter-gutter-hit-size);
+  cursor: row-resize;
+}
+
+.ui-splitter-gutter span {
+  display: block;
+  border-radius: 999px;
+  background: var(--ds-border);
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.ui-splitter--horizontal .ui-splitter-gutter span {
+  width: var(--ui-splitter-gutter-size);
+  min-width: 0.1875rem;
+  height: 3rem;
+}
+
+.ui-splitter--vertical .ui-splitter-gutter span {
+  width: 3rem;
+  height: var(--ui-splitter-gutter-size);
+  min-height: 0.1875rem;
+}
+
+.ui-splitter-gutter:hover span,
+.ui-splitter-gutter:focus-visible span,
+.ui-splitter-gutter--active span {
+  background: var(--ds-primary);
+  transform: scale(1.08);
+}
+
+.ui-splitter-gutter:focus-visible {
+  box-shadow: none;
+}
+
+.ui-splitter-gutter:focus-visible span {
+  box-shadow: var(--ds-focus-ring);
+}
+
+.ui-splitter-gutter:disabled {
+  cursor: not-allowed;
+}
+
+.ui-splitter-gutter:disabled span {
+  background: var(--ds-border);
+  opacity: 0.5;
 }

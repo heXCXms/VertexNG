@@ -1,33 +1,188 @@
-<div class="ui-slider-wrapper">
+<div
+  [class]="'ui-slider-wrapper ' + wrapperStyleClass()"
+  [class.is-invalid]="showErrors()"
+  [class.is-readonly]="isReadonly()"
+  [class.is-disabled]="isDisabled()"
+>
   @if (label()) {
     <div class="ui-slider-header">
-      <div class="ui-label">{{ label() }}</div>
+      <div class="ui-label" [id]="labelId()">
+        {{ label() }}
+        @if (isRequired()) {
+          <span class="ui-slider-required" aria-hidden="true">*</span>
+        }
+      </div>
       @if (showValue()) {
         <span class="ui-slider-value">{{ displayValue() }}</span>
       }
     </div>
   }
 
-  <mat-slider
-    class="ui-slider"
-    [class]="styleClass()"
-    [min]="min()"
-    [max]="max()"
-    [step]="step()"
-    [disabled]="isDisabled()"
-    [discrete]="showValue()"
+  <div
+    [class]="'ui-slider ' + styleClass()"
+    [class.ui-slider--vertical]="orientation() === 'vertical'"
+    [class.ui-slider--range]="isRange()"
+    [class.ui-slider--marked]="showMarks() && visibleMarks().length"
+    [style.--ui-slider-track-background]="trackBackground() || null"
+    [style.--ui-slider-active-color]="activeMarkColor()"
   >
-    <input
-      matSliderThumb
-      [formField]="control()"
-      (valueChange)="handleValueChange($event)"
-      (dragEnd)="handleSlideEnd($event)"
-    />
-  </mat-slider>
+    @if (isRange()) {
+      <input
+        class="ui-slider-range-input ui-slider-range-input--start"
+        type="range"
+        [id]="resolvedInputId() + '-start'"
+        [min]="min()"
+        [max]="max()"
+        [step]="step()"
+        [value]="rangeStartValue()"
+        [disabled]="isDisabled() || isReadonly()"
+        [attr.aria-label]="label() ? label() + ' start' : ariaLabel() ? ariaLabel() + ' start' : 'Range start'"
+        [attr.aria-describedby]="subscriptId()"
+        [attr.aria-required]="isRequired()"
+        [attr.aria-invalid]="showErrors() ? 'true' : null"
+        [attr.aria-valuetext]="rangeStartAriaValueText()"
+        (input)="handleRangeInput('start', $event)"
+        (change)="handleRangeSlideEnd()"
+        (blur)="handleBlur()"
+      />
+      <input
+        class="ui-slider-range-input ui-slider-range-input--end"
+        type="range"
+        [id]="resolvedInputId() + '-end'"
+        [min]="min()"
+        [max]="max()"
+        [step]="step()"
+        [value]="rangeEndValue()"
+        [disabled]="isDisabled() || isReadonly()"
+        [attr.aria-label]="label() ? label() + ' end' : ariaLabel() ? ariaLabel() + ' end' : 'Range end'"
+        [attr.aria-describedby]="subscriptId()"
+        [attr.aria-required]="isRequired()"
+        [attr.aria-invalid]="showErrors() ? 'true' : null"
+        [attr.aria-valuetext]="rangeEndAriaValueText()"
+        (input)="handleRangeInput('end', $event)"
+        (change)="handleRangeSlideEnd()"
+        (blur)="handleBlur()"
+      />
+    } @else {
+      <input
+        class="ui-slider-range-input"
+        type="range"
+        [id]="resolvedInputId()"
+        [min]="min()"
+        [max]="max()"
+        [step]="step()"
+        [value]="sliderValue()"
+        [disabled]="isDisabled() || isReadonly()"
+        [attr.aria-labelledby]="labelId()"
+        [attr.aria-label]="labelId() ? null : ariaLabel() || valueInputLabel()"
+        [attr.aria-describedby]="subscriptId()"
+        [attr.aria-valuetext]="sliderAriaValueText()"
+        (input)="handleValueInput($event)"
+        (change)="handleSlideEnd()"
+        (blur)="handleBlur()"
+      />
+    }
+  </div>
+
+  @if (showMarks() && visibleMarks().length) {
+    <div class="ui-slider-marks" aria-hidden="true" [style.--ui-slider-mark-count]="visibleMarks().length">
+      @for (mark of visibleMarks(); track mark.value) {
+        <div
+          class="ui-slider-mark"
+          [class.is-active]="mark.isActive"
+          [style.--ui-slider-mark-color]="mark.color || null"
+          [style.--ui-slider-mark-position.%]="mark.position"
+        >
+          <span class="ui-slider-mark__label">{{ mark.label }}</span>
+          @if (mark.description) {
+            <span class="ui-slider-mark__description">{{ mark.description }}</span>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (showInput()) {
+    <div class="ui-slider-inputs">
+      @if (isRange()) {
+        <label class="ui-slider-input">
+          <span>Start</span>
+          <input
+            type="number"
+            [id]="resolvedInputId() + '-start-input'"
+            [min]="min()"
+            [max]="max()"
+            [step]="step()"
+            [value]="rangeStartValue()"
+            [disabled]="isDisabled()"
+            [readonly]="isReadonly()"
+            [attr.aria-readonly]="isReadonly()"
+            [attr.aria-label]="rangeStartInputLabel()"
+            [attr.aria-describedby]="subscriptId()"
+            [attr.aria-invalid]="showErrors() ? 'true' : null"
+            (input)="handleRangeInput('start', $event)"
+            (change)="handleRangeSlideEnd()"
+            (keydown.enter)="handleRangeInput('start', $event)"
+            (blur)="handleBlur()"
+          />
+        </label>
+        <label class="ui-slider-input">
+          <span>End</span>
+          <input
+            type="number"
+            [id]="resolvedInputId() + '-end-input'"
+            [min]="min()"
+            [max]="max()"
+            [step]="step()"
+            [value]="rangeEndValue()"
+            [disabled]="isDisabled()"
+            [readonly]="isReadonly()"
+            [attr.aria-readonly]="isReadonly()"
+            [attr.aria-label]="rangeEndInputLabel()"
+            [attr.aria-describedby]="subscriptId()"
+            [attr.aria-invalid]="showErrors() ? 'true' : null"
+            (input)="handleRangeInput('end', $event)"
+            (change)="handleRangeSlideEnd()"
+            (keydown.enter)="handleRangeInput('end', $event)"
+            (blur)="handleBlur()"
+          />
+        </label>
+      } @else {
+        <label class="ui-slider-input ui-slider-input--single">
+          <span>Value</span>
+          <input
+            type="number"
+            [id]="resolvedInputId() + '-input'"
+            [min]="min()"
+            [max]="max()"
+            [step]="step()"
+            [value]="sliderValue()"
+            [disabled]="isDisabled()"
+            [readonly]="isReadonly()"
+            [attr.aria-readonly]="isReadonly()"
+            [attr.aria-label]="valueInputLabel()"
+            [attr.aria-describedby]="subscriptId()"
+            [attr.aria-invalid]="showErrors() ? 'true' : null"
+            (input)="handleValueInput($event)"
+            (change)="handleSlideEnd()"
+            (keydown.enter)="handleValueInput($event)"
+            (blur)="handleBlur()"
+          />
+        </label>
+      }
+    </div>
+  }
+
+  @if (showRangeLabels()) {
+    <div class="ui-slider-range-labels" aria-hidden="true">
+      <span>{{ minDisplayValue() }}</span>
+      <span>{{ maxDisplayValue() }}</span>
+    </div>
+  }
 
   @if (showErrors()) {
-    <div class="ui-control-subscript ui-control-subscript-error" aria-live="polite">{{ errorMessage() }}</div>
+    <div class="ui-control-subscript ui-control-subscript-error" [id]="subscriptId()" aria-live="polite">{{ errorMessage() }}</div>
   } @else if (hint()) {
-    <div class="ui-control-subscript">{{ hint() }}</div>
+    <div class="ui-control-subscript" [id]="subscriptId()">{{ hint() }}</div>
   }
 </div>

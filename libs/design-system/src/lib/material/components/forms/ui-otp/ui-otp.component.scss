@@ -1,0 +1,115 @@
+@use '../shared/form-control-theme' as form;
+
+.ui-otp-wrapper {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  gap: 0.4rem;
+}
+
+.ui-otp-label {
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.ui-otp-label__required {
+  color: var(--ds-danger);
+}
+
+.ui-otp-slots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.ui-otp-input {
+  width: 2.25rem;
+  height: 2.625rem;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-control-radius);
+  outline: 0;
+  background: var(--ds-surface-card);
+  color: var(--ds-text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.ui-otp-input:hover:not(:disabled):not([readonly]) {
+  border-color: var(--ds-border-strong);
+}
+
+.ui-otp-input:focus {
+  border-color: var(--ds-primary);
+  box-shadow: var(--ds-focus-ring);
+}
+
+.ui-otp-wrapper.is-invalid .ui-otp-input {
+  border-color: var(--ds-danger);
+}
+
+.ui-otp-wrapper.is-invalid .ui-otp-input:focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-danger) 14%, transparent);
+}
+
+.ui-otp-input:disabled {
+  background: var(--ds-surface-muted);
+  color: var(--ds-text-disabled);
+  cursor: not-allowed;
+}
+
+.ui-otp-input[readonly] {
+  background: var(--ds-surface-muted);
+  color: var(--ds-text-muted);
+  cursor: default;
+}
+
+.ui-otp-wrapper--sm .ui-otp-input {
+  width: 2rem;
+  height: 2.25rem;
+  font-size: 0.875rem;
+}
+
+.ui-otp-wrapper--lg .ui-otp-input {
+  width: 2.5rem;
+  height: 2.875rem;
+  font-size: 1.125rem;
+}
+
+.ui-otp-separator {
+  width: 0.375rem;
+  height: 0.125rem;
+  border-radius: 999px;
+  background: var(--ds-border-strong);
+}
+
+@media (max-width: 520px) {
+  .ui-otp-slots {
+    gap: 0.25rem;
+  }
+
+  .ui-otp-input {
+    width: 2rem;
+    height: 2.375rem;
+  }
+
+  .ui-otp-wrapper--lg .ui-otp-input {
+    width: 2.25rem;
+    height: 2.625rem;
+  }
+}
+
+.ui-control-subscript {
+  @include form.control-subscript;
+}
+
+.ui-control-subscript-error {
+  @include form.control-subscript-error;
+}

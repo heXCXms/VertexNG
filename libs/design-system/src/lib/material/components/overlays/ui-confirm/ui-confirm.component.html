@@ -1,0 +1,1 @@
+<ui-dialog [(visible)]="visible" [header]="title()" [width]="width()" [confirmLabel]="confirmLabel()" [cancelLabel]="cancelLabel()" [confirmSeverity]="severity()" [confirmLoading]="loading()" [dismissableMask]="dismissableMask()" (confirm)="confirm.emit()" (cancel)="cancel.emit()"><p class="ui-confirm__message">{{message()}}</p><ng-content /></ui-dialog>

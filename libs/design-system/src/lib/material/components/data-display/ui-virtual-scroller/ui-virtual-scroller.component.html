@@ -1,26 +1,68 @@
 <cdk-virtual-scroll-viewport
-      [itemSize]="itemSize()"
-      [style.height]="scrollHeight()"
-      [style.width]="scrollWidth() || '100%'"
-      [class]="styleClass()"
-      [ngStyle]="style()"
-      (scrolledIndexChange)="onScrollIndexChangeEvent($event)"
-    >
-      <div *cdkVirtualFor="let item of items(); let index = index" class="virtual-scroller-item" [style.height.px]="itemSize()">
-        @if (itemTemplate) {
-          <ng-container *ngTemplateOutlet="itemTemplate; context: { $implicit: item, options: { index } }" />
-        } @else {
-            {{ item }}
-        }
-      </div>
+  [id]="scrollerId()"
+  [itemSize]="safeItemSize()"
+  [minBufferPx]="minBufferPx()"
+  [maxBufferPx]="maxBufferPx()"
+  [orientation]="resolvedOrientation()"
+  [style.height]="scrollHeight()"
+  [style.width]="scrollWidth() || '100%'"
+  [class]="'ui-virtual-scroller ' + viewportClass()"
+  [ngStyle]="style()"
+  [attr.role]="resolvedRole()"
+  [attr.aria-label]="ariaLabel()"
+  [attr.aria-describedby]="statusId()"
+  [attr.aria-busy]="isLoading()"
+  [attr.aria-disabled]="disabled()"
+  tabindex="0"
+  (scroll)="onScrollEvent($event)"
+  (scrolledIndexChange)="onScrollIndexChangeEvent($event)"
+>
+  <span class="ui-virtual-scroller-status" [id]="statusId()">{{ statusText() }}</span>
 
-      @if (loading()) {
-        @if (loaderTemplate) {
-          <ng-container *ngTemplateOutlet="loaderTemplate; context: { options: {} }" />
-        } @else {
-          <div class="virtual-scroller-loader" [style.height.px]="itemSize()">
-            Loading...
-          </div>
-        }
-      }
-    </cdk-virtual-scroll-viewport>
+  <div
+    *cdkVirtualFor="let view of itemViews(); trackBy: trackByItemView"
+    class="virtual-scroller-item"
+    [class.virtual-scroller-item--selectable]="isSelectable()"
+    [class.is-selected]="view.selected"
+    [attr.id]="view.id"
+    [attr.data-ui-index]="view.index"
+    [style.height.px]="view.height"
+    [style.width.px]="view.width"
+    [attr.role]="resolvedItemRole()"
+    [attr.aria-label]="view.label"
+    [attr.aria-posinset]="view.index + 1"
+    [attr.aria-setsize]="itemCount()"
+    [attr.aria-selected]="view.ariaSelected"
+    [attr.tabindex]="view.tabIndex"
+    (click)="selectItem(view.item)"
+    (keydown)="onItemKeydown($event, view.item)"
+  >
+    @if (itemTemplate(); as template) {
+      <ng-container *ngTemplateOutlet="template; context: view.context" />
+    } @else {
+      {{ view.item }}
+    }
+  </div>
+
+  @if (!hasItems() && !isLoading()) {
+    @if (emptyTemplate(); as template) {
+      <ng-container *ngTemplateOutlet="template; context: emptyTemplateContext()" />
+    } @else {
+      <div class="virtual-scroller-empty" [attr.role]="resolvedItemRole()">
+        <ui-icon name="inbox" size="small" />
+        <strong>{{ emptyMessage() }}</strong>
+      </div>
+    }
+  }
+
+  @if (isLoading()) {
+    @if (loaderTemplate(); as template) {
+      <ng-container *ngTemplateOutlet="template; context: loaderTemplateContext()" />
+    } @else {
+      <div class="virtual-scroller-loader" [attr.role]="resolvedItemRole()" [style.minHeight.px]="safeItemSize()">
+        <span class="virtual-scroller-loader__bar" aria-hidden="true"></span>
+        <span>{{ loadingMessage() }}</span>
+      </div>
+    }
+  }
+</cdk-virtual-scroll-viewport>

@@ -1,11 +1,15 @@
-<mat-radio-button
-  [id]="inputId()"
-  [name]="name()"
-  [value]="radioValue()"
-  [checked]="isChecked()"
-  [disabled]="isDisabled()"
-  (change)="selectValue()"
-  (blur)="handleBlur()"
->
-  {{ label() }}
-</mat-radio-button>
+@let view = radioView();
+
+<label class="ui-radio" [for]="view.inputId">
+  <input
+    type="radio"
+    [id]="view.inputId"
+    [name]="view.name"
+    [checked]="view.checked"
+    [disabled]="view.disabled"
+    (change)="selectValue($event)"
+    (blur)="handleBlur()"
+  />
+  <span class="ui-radio-mark" aria-hidden="true"></span>
+  <span class="ui-radio-label">{{ view.label }}</span>
+</label>
