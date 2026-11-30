@@ -175,6 +175,44 @@ VertexNG is under active development. APIs may change before the first stable re
 
 The `0.1.2` component package is 281 KB compressed and 2.1 MB unpacked. Published source maps are excluded while application source and type declarations remain available, cutting the tarball by about 48% from `0.1.1`.
 
+
+## Community & Contributions
+
+VertexNG is now public! If you're interested in the project, feel free to explore the code, try out the components, and share your feedback.
+
+I'm still working on improving the library, so feedback from other developers is always welcome.
+
+- Found a bug? [Open an issue](https://github.com/heXCXms/VertexNG/issues).
+- Have an idea for a new component or improvement? I'd love to hear it.
+- Want to contribute? Pull requests are welcome. Please check the [Contributing Guide](CONTRIBUTING.md) before submitting.
+- Have a question? You can reach me at [msuthar.work@gmail.com](mailto:msuthar.work@gmail.com).
+
+Whether you use VertexNG, report an issue, or contribute something, thanks for taking the time to check it out.
+
+## Support VertexNG
+
+I work on VertexNG independently in my spare time. If you find it useful and would like to support its development, you can buy me a coffee.
+
+It helps me spend more time working on the library, fixing issues, improving existing components, and adding new features.
+
+There's no pressure at all. Using the library, giving feedback, and sharing it with other developers are already great ways to support the project.
+
+<div align="center">
+
+  <a href="https://www.buymeacoffee.com/msuthar">
+    <img
+      src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png"
+      alt="Buy Me a Coffee"
+      width="200"
+    />
+  </a>
+
+  <p>Thanks for stopping by and supporting my work! ❤️</p>
+
+</div>
+
+---
+
 ## License
 
 Licensed under the [MIT License](LICENSE).
