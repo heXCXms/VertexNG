@@ -13,8 +13,10 @@
   ![License](https://img.shields.io/badge/license-MIT-a3e635)
 </div>
 
+
 > [!NOTE]
-> VertexNG is available on npm as `@vertexng/design-system` and `@vertexng/design-system-types`. The repository remains private while the first public API line is hardened.
+> VertexNG is available on npm as `@vertexng/design-system` and `@vertexng/design-system-types`. The source repository is now public, and feedback, issues, and contributions are welcome.
+
 
 ## Why VertexNG
 
